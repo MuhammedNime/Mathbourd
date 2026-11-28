@@ -137,7 +137,7 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
             className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer transition-colors"
           >
             <CircleDot className="w-4 h-4" />
-            <span>بدء التسجيل</span>
+            <span>بدء التسجيل (3-2-1)</span>
           </button>
         ) : (
           <>
@@ -223,7 +223,7 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
         <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <span className="flex items-center gap-1.5 font-semibold">
             <EyeOff className="w-3.5 h-3.5 text-sky-500" />
-            <span>وضع التسجيل النظيف (إخفاء الأشرطة)</span>
+            <span>شريط القلم على اليسار (مخفي عن الفيديو)</span>
           </span>
           <input
             type="checkbox"

@@ -63,6 +63,8 @@ import {
   Pause,
   Play,
   Square,
+  Mic,
+  MicOff,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -83,7 +85,11 @@ import {
   StudioTool,
   TextBoardElement,
 } from '../../types/studio';
-import { createPageFromTemplate, makeId } from '../../data/templates';
+import {
+  createPageFromTemplate,
+  createProportionCoverPage,
+  makeId,
+} from '../../data/templates';
 import {
   GeometryRenderer,
   ProtractorWidget,
@@ -102,6 +108,7 @@ import {
   drawTextElementOnContext,
   exportProjectPdf,
   renderPageToDataUrl,
+  roundRectPath,
 } from '../../export/exportBoard';
 
 const PdfImportModal = React.lazy(() =>
@@ -142,6 +149,48 @@ const PEN_COLORS = [
   '#d97706',
   '#7c3aed',
   '#ffffff',
+];
+
+const DOCK_COLORS = [
+  '#dc2626',
+  '#0284c7',
+  '#d97706',
+  '#059669',
+  '#7c3aed',
+  '#0f172a',
+  '#ffffff',
+];
+
+const DOCK_WIDTHS = [2, 5, 9, 14];
+
+const MATH_PALETTE_SYMBOLS = [
+  '÷',
+  '×',
+  '=',
+  '≠',
+  '≈',
+  '±',
+  '²',
+  '³',
+  '√',
+  'π',
+  '°',
+  '∠',
+  '△',
+  '⊥',
+  '∥',
+  '≅',
+  '∼',
+  '½',
+  'sin',
+  'cos',
+  'tan',
+  'α',
+  'θ',
+  '(',
+  ')',
+  ':',
+  '→',
 ];
 
 const GEOMETRY_CATALOG: { kind: GeometryKind; label: string }[] = [
@@ -228,6 +277,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [pptxModalOpen, setPptxModalOpen] = useState(false);
   const [mediaModalOpen, setMediaModalOpen] = useState(false);
   const [slideStripOpen, setSlideStripOpen] = useState(true);
+  const [mathPaletteOpen, setMathPaletteOpen] = useState(false);
 
   // Gradual Step-by-Step Reveal ("شوي شوي") & Screen Curtain ("ستارة الشرح")
   const [stepRevealActive, setStepRevealActive] = useState(true);
@@ -266,6 +316,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
+  const [recCountdown, setRecCountdown] = useState<number | null>(null);
   const [micMuted, setMicMuted] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [cameraConfig, setCameraConfig] = useState<CameraOverlayConfig>({
@@ -279,6 +330,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
   // Live drawing/panning refs
   const activeStrokeRef = useRef<InkStroke | null>(null);
+  const inkRafRef = useRef<number>(0);
   const isPanningRef = useRef(false);
   const panStartRef = useRef({ clientX: 0, clientY: 0, vx: 0, vy: 0 });
   const activePointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(new Map());
@@ -293,6 +345,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const spaceDownRef = useRef(false);
   const laserPointsRef = useRef<{ x: number; y: number; t: number }[]>([]);
   const isLaserDownRef = useRef(false);
+  const startLaserLoopRef = useRef<() => void>(() => {});
+  const focusedTextElRef = useRef<{ id: string; dom: HTMLDivElement } | null>(null);
 
   // Recording refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -302,6 +356,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const recRafRef = useRef<number>(0);
   const recElapsedRef = useRef(0);
   const micTrackRef = useRef<MediaStreamTrack | null>(null);
+  const recCountdownCancelRef = useRef(false);
+  const wakeLockRef = useRef<{ release?: () => Promise<void> } | null>(null);
 
   // Export PDF & PowerPoint options
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -330,6 +386,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   curtainActiveRef.current = curtainActive;
   const curtainPercentRef = useRef(curtainPercent);
   curtainPercentRef.current = curtainPercent;
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const cameraConfigRef = useRef(cameraConfig);
+  cameraConfigRef.current = cameraConfig;
   const imgCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
 
   const pageMaxStep = useMemo(
@@ -499,6 +559,59 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     }
   }, [page, project.viewport, selectedStrokeId]);
 
+  // O(1) incremental segment draw during active pen move so tablet writing stays zero-lag even while recording
+  const drawIncrementalStrokeSegment = useCallback((s: InkStroke) => {
+    const cv = inkCanvasRef.current;
+    const wrap = viewportRef.current;
+    if (!cv || !wrap || s.points.length === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
+      redrawInkCanvas();
+      return;
+    }
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const { x, y, zoom } = projectRef.current.viewport;
+    ctx.save();
+    ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * x, dpr * y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = s.opacity;
+    ctx.strokeStyle = s.color;
+    ctx.fillStyle = s.color;
+
+    const len = s.points.length;
+    if (len === 1) {
+      const pt = s.points[0];
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, (s.width * pt.p) / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const i = len - 1;
+      const prev = s.points[i - 1];
+      const curr = s.points[i];
+      const pressure = s.tool === 'highlighter' ? 1 : 0.45 + curr.p * 0.85;
+      ctx.lineWidth = s.width * pressure;
+      ctx.beginPath();
+      if (i === 1) {
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo((prev.x + curr.x) / 2, (prev.y + curr.y) / 2);
+      } else {
+        const p0 = s.points[i - 2];
+        const m1x = (p0.x + prev.x) / 2;
+        const m1y = (p0.y + prev.y) / 2;
+        const m2x = (prev.x + curr.x) / 2;
+        const m2y = (prev.y + curr.y) / 2;
+        ctx.moveTo(m1x, m1y);
+        ctx.quadraticCurveTo(prev.x, prev.y, m2x, m2y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }, [redrawInkCanvas]);
+
   useLayoutEffect(() => {
     redrawInkCanvas();
   }, [redrawInkCanvas]);
@@ -511,10 +624,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     return () => ro.disconnect();
   }, [redrawInkCanvas]);
 
-  // Laser animation loop
+  // Lazy laser animation loop (only runs while laser points are visible)
   useEffect(() => {
     let raf = 0;
     const tick = () => {
+      raf = 0;
       const cv = laserCanvasRef.current;
       const wrap = viewportRef.current;
       if (cv && wrap) {
@@ -545,10 +659,17 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           }
         }
       }
-      raf = requestAnimationFrame(tick);
+      if (laserPointsRef.current.length > 0 || isLaserDownRef.current) {
+        raf = requestAnimationFrame(tick);
+      }
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    startLaserLoopRef.current = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      if (inkRafRef.current) cancelAnimationFrame(inkRafRef.current);
+    };
   }, []);
 
   // Coordinate conversions
@@ -704,6 +825,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         y: e.clientY - rect.top,
         t: performance.now(),
       });
+      startLaserLoopRef.current();
       safeSetPointerCapture(e.currentTarget, e.pointerId);
       return;
     }
@@ -793,7 +915,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         opacity: tool === 'highlighter' ? highlighterOpacity : 1,
         points: [{ x: pt.x, y: pt.y, p }],
       };
-      redrawInkCanvas();
+      if (activeStrokeRef.current.opacity >= 0.99) {
+        drawIncrementalStrokeSegment(activeStrokeRef.current);
+      } else {
+        redrawInkCanvas();
+      }
       safeSetPointerCapture(e.currentTarget, e.pointerId);
     }
   };
@@ -853,6 +979,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         y: e.clientY - rect.top,
         t: performance.now(),
       });
+      startLaserLoopRef.current();
       return;
     }
 
@@ -869,7 +996,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 1.5) return;
     const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.7;
     pts.push({ x: pt.x, y: pt.y, p });
-    redrawInkCanvas();
+    if (activeStrokeRef.current.opacity >= 0.99) {
+      drawIncrementalStrokeSegment(activeStrokeRef.current);
+    } else if (!inkRafRef.current) {
+      inkRafRef.current = requestAnimationFrame(() => {
+        inkRafRef.current = 0;
+        redrawInkCanvas();
+      });
+    }
   };
 
   const handleBoardPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1007,7 +1141,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   };
 
   // Element Mutations
-  const addTextElement = () => {
+  const addTextElement = (initialHtml = 'اكتب النص هنا (عربي / English / Türkçe)...') => {
     const center = clientToBoard(
       (viewportRef.current?.clientWidth || 1000) / 2,
       (viewportRef.current?.clientHeight || 600) / 2
@@ -1018,11 +1152,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       type: 'text',
       x: Math.round(center.x - 180),
       y: Math.round(center.y - 45),
-      width: 380,
+      width: 420,
       height: 85,
       rotation: 0,
-      html: 'اكتب النص هنا (عربي / English / Türkçe)...',
-      fontSize: 28,
+      html: initialHtml,
+      fontSize: 30,
       fontFamily: 'sans',
       color: isDarkBg && color === '#0f172a' ? '#f8fafc' : color,
       bgColor: 'transparent',
@@ -1038,6 +1172,28 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     }));
     setSelectedIds([el.id]);
     setTool('select');
+    setEditingTextId(el.id);
+  };
+
+  const insertIntoTextBox = (content: string, isHtml = false) => {
+    const focused = focusedTextElRef.current;
+    if (focused && document.contains(focused.dom) && editingTextId === focused.id) {
+      focused.dom.focus();
+      try {
+        document.execCommand(isHtml ? 'insertHTML' : 'insertText', false, content);
+      } catch {
+        if (isHtml) focused.dom.innerHTML += content;
+        else focused.dom.textContent = (focused.dom.textContent || '') + content;
+      }
+      return;
+    }
+    if (singleSelectedEl && singleSelectedEl.type === 'text') {
+      const nextHtml = `${singleSelectedEl.html}${isHtml ? content : ` ${content}`}`;
+      updateElement(singleSelectedEl.id, { html: nextHtml });
+      setEditingTextId(singleSelectedEl.id);
+      return;
+    }
+    addTextElement(content);
   };
 
   const addGeometryElement = (kind: GeometryKind) => {
@@ -1447,33 +1603,143 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   // Cleanup camera & recording on unmount
   useEffect(() => {
     return () => {
+      recCountdownCancelRef.current = true;
       cameraStream?.getTracks().forEach((t) => t.stop());
       recTracksRef.current.forEach((t) => t.stop());
       if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
       if (recTimerRef.current) clearInterval(recTimerRef.current);
+      wakeLockRef.current?.release?.().catch(() => {});
     };
   }, []);
 
-  // Recording Studio (Board Canvas+Cam+Mic OR Full DisplayMedia)
-  const startRecording = async () => {
+  // Warn before accidentally closing tab while recording
+  useEffect(() => {
+    if (!isRecording) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isRecording]);
+
+  const playCountdownBeep = (isFinal = false) => {
     try {
-      let videoStream: MediaStream;
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = isFinal ? 880 : 587;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.17);
+      setTimeout(() => ctx.close().catch(() => {}), 260);
+    } catch {
+      // ignore audio restrictions
+    }
+  };
+
+  const cancelRecordingCountdown = () => {
+    recCountdownCancelRef.current = true;
+    setRecCountdown(null);
+  };
+
+  const clearCurrentInkOnly = useCallback(() => {
+    if (!page || page.strokes.length === 0) return;
+    commitPages((pages, idx) => ({
+      pages: pages.map((pg, i) => (i === idx ? { ...pg, strokes: [] } : pg)),
+    }));
+    onToast('تم مسح خطوط القلم مع الحفاظ على محتوى الشريحة', 'info');
+  }, [commitPages, onToast, page]);
+
+  // Recording Studio (Board Canvas+Cam+Mic OR Full DisplayMedia) with 3-2-1 countdown & cached compositor
+  const startRecording = async () => {
+    if (isRecording || recCountdown !== null) return;
+    const preTracks: MediaStreamTrack[] = [];
+    try {
       const width = recQuality === '1080p' ? 1920 : 1280;
       const height = recQuality === '1080p' ? 1080 : 720;
 
+      // 1. Acquire permissions BEFORE countdown so OS prompts never cut into 3-2-1
+      let displayStream: MediaStream | null = null;
       if (recordSource === 'screen' && navigator.mediaDevices?.getDisplayMedia) {
-        videoStream = await navigator.mediaDevices.getDisplayMedia({
+        displayStream = await navigator.mediaDevices.getDisplayMedia({
           video: { width, height },
           audio: true,
         });
+        displayStream.getTracks().forEach((t) => preTracks.push(t));
+      }
+
+      let micAudioTrack: MediaStreamTrack | null = null;
+      try {
+        const mic = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        micAudioTrack = mic.getAudioTracks()[0] ?? null;
+        if (micAudioTrack) {
+          micAudioTrack.enabled = !micMuted;
+          preTracks.push(micAudioTrack);
+        }
+      } catch {
+        onToast('تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.', 'info');
+      }
+
+      // 2. Prepare clean board mode before countdown starts
+      if (cleanRecordMode) {
+        setSelectedIds([]);
+        setSelectedStrokeId(null);
+        setEditingTextId(null);
+        setPresentationMode(true);
+        setRecPanelOpen(false);
+        setHideControlsInPresent(false);
+      }
+
+      // 3. 3-2-1 Countdown
+      recCountdownCancelRef.current = false;
+      for (const n of [3, 2, 1]) {
+        if (recCountdownCancelRef.current) {
+          preTracks.forEach((t) => t.stop());
+          return;
+        }
+        setRecCountdown(n);
+        playCountdownBeep(false);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 820));
+      }
+      setRecCountdown(null);
+      if (recCountdownCancelRef.current) {
+        preTracks.forEach((t) => t.stop());
+        return;
+      }
+      playCountdownBeep(true);
+
+      let videoStream: MediaStream;
+      if (displayStream) {
+        videoStream = displayStream;
       } else {
-        // Composite 16:9 canvas stream (works natively on Android Tablets & APK!)
+        // Composite 16:9 canvas stream with offscreen static-layer cache for zero-lag tablet writing
         const compCanvas = document.createElement('canvas');
         compCanvas.width = width;
         compCanvas.height = height;
         const cctx = compCanvas.getContext('2d');
 
-        // Pre-warm image cache for smooth 30fps PowerPoint/PDF slide rendering
+        const staticCanvas = document.createElement('canvas');
+        staticCanvas.width = width;
+        staticCanvas.height = height;
+        const sctx = staticCanvas.getContext('2d');
+
+        // Pre-warm image cache for slides
         projectRef.current.pages.forEach((pItem) => {
           pItem.elements.forEach((el) => {
             if (el.type === 'image' && !imgCacheRef.current.has(el.src)) {
@@ -1485,92 +1751,128 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           });
         });
 
-        const drawFrame = () => {
-          if (!cctx) return;
+        let lastStaticKey = '';
+        let lastElementsRef: BoardElement[] | null = null;
+        let lastDrawTime = 0;
+
+        const drawFrame = (now = performance.now()) => {
+          recRafRef.current = requestAnimationFrame(drawFrame);
+          if (!cctx || !sctx) return;
+          if (isPausedRef.current) return;
+          if (now - lastDrawTime < 41) return; // ~24fps keeps tablet stylus super responsive
+          lastDrawTime = now;
+
           const wrap = viewportRef.current;
           const inkCv = inkCanvasRef.current;
+          const laserCv = laserCanvasRef.current;
           const curProj = projectRef.current;
           const pg =
             curProj.pages[curProj.activePageIndex] ?? curProj.pages[0];
 
-          cctx.fillStyle =
-            pg.customBgColor ||
-            (pg.background === 'dark' ? '#0f172a' : '#ffffff');
-          cctx.fillRect(0, 0, width, height);
-
-          // Scale factor from live viewport to 16:9 recording frame
           const viewW = Math.max(320, wrap?.clientWidth || 1600);
           const viewH = Math.max(240, wrap?.clientHeight || 900);
           const fitScale = Math.min(width / viewW, height / viewH);
           const padX = (width - viewW * fitScale) / 2;
           const padY = (height - viewH * fitScale) / 2;
 
+          const activeReveal = stepRevealActiveRef.current;
+          const pageStep = revealStepByPageRef.current[pg.id] ?? 0;
+
+          let readyImgs = 0;
+          for (const el of pg.elements) {
+            if (el.type === 'image') {
+              const cached = imgCacheRef.current.get(el.src);
+              if (cached?.complete && cached.naturalWidth > 0) readyImgs++;
+            }
+          }
+
+          const staticKey = `${pg.id}|${pg.background}|${pg.customBgColor || ''}|${curProj.viewport.x}|${curProj.viewport.y}|${curProj.viewport.zoom}|${activeReveal}|${pageStep}|${viewW}x${viewH}|${readyImgs}`;
+          if (staticKey !== lastStaticKey || pg.elements !== lastElementsRef) {
+            lastStaticKey = staticKey;
+            lastElementsRef = pg.elements;
+
+            sctx.fillStyle =
+              pg.customBgColor ||
+              (pg.background === 'dark' ? '#0f172a' : '#ffffff');
+            sctx.fillRect(0, 0, width, height);
+
+            sctx.save();
+            sctx.translate(padX, padY);
+            sctx.scale(fitScale, fitScale);
+            drawGridOnCanvas(sctx, pg, viewW, viewH);
+
+            const maxStepOnPage = pg.elements.reduce(
+              (m, el) => Math.max(m, el.step || 0),
+              0
+            );
+
+            sctx.save();
+            sctx.translate(curProj.viewport.x, curProj.viewport.y);
+            sctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
+
+            for (const el of pg.elements) {
+              if (el.hidden) continue;
+              if (
+                activeReveal &&
+                maxStepOnPage > 0 &&
+                (el.step || 0) > pageStep
+              ) {
+                continue;
+              }
+              if (el.type === 'image') {
+                let cached = imgCacheRef.current.get(el.src);
+                if (!cached) {
+                  cached = new Image();
+                  cached.crossOrigin = 'anonymous';
+                  cached.src = el.src;
+                  imgCacheRef.current.set(el.src, cached);
+                }
+                if (cached.complete && cached.naturalWidth > 0) {
+                  sctx.save();
+                  sctx.globalAlpha = el.opacity;
+                  sctx.translate(el.x + el.width / 2, el.y + el.height / 2);
+                  sctx.rotate(((el.rotation || 0) * Math.PI) / 180);
+                  sctx.drawImage(
+                    cached,
+                    -el.width / 2,
+                    -el.height / 2,
+                    el.width,
+                    el.height
+                  );
+                  sctx.restore();
+                }
+              } else if (el.type === 'text') {
+                drawTextElementOnContext(sctx, el);
+              } else if (el.type === 'equation') {
+                drawEquationElementOnContext(sctx, el);
+              } else if (el.type === 'geometry') {
+                drawGeometryElementOnContext(sctx, el);
+              }
+            }
+            sctx.restore();
+            sctx.restore();
+          }
+
+          // Fast blit of cached static slide layer
+          cctx.drawImage(staticCanvas, 0, 0);
+
+          // Composite live handwritten ink, laser & curtain
           cctx.save();
           cctx.translate(padX, padY);
           cctx.scale(fitScale, fitScale);
 
-          // Draw board grid/axes matching current viewport
-          drawGridOnCanvas(cctx, pg, viewW, viewH);
-
-          // Draw visible slide elements (respecting "شوي شوي" gradual step reveal)
-          const activeReveal = stepRevealActiveRef.current;
-          const pageStep = revealStepByPageRef.current[pg.id] ?? 0;
-          const maxStepOnPage = pg.elements.reduce(
-            (m, el) => Math.max(m, el.step || 0),
-            0
-          );
-
-          cctx.save();
-          cctx.translate(curProj.viewport.x, curProj.viewport.y);
-          cctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
-
-          for (const el of pg.elements) {
-            if (el.hidden) continue;
-            if (
-              activeReveal &&
-              maxStepOnPage > 0 &&
-              (el.step || 0) > pageStep
-            ) {
-              continue;
-            }
-            if (el.type === 'image') {
-              let cached = imgCacheRef.current.get(el.src);
-              if (!cached) {
-                cached = new Image();
-                cached.crossOrigin = 'anonymous';
-                cached.src = el.src;
-                imgCacheRef.current.set(el.src, cached);
-              }
-              if (cached.complete && cached.naturalWidth > 0) {
-                cctx.save();
-                cctx.globalAlpha = el.opacity;
-                cctx.translate(el.x + el.width / 2, el.y + el.height / 2);
-                cctx.rotate(((el.rotation || 0) * Math.PI) / 180);
-                cctx.drawImage(
-                  cached,
-                  -el.width / 2,
-                  -el.height / 2,
-                  el.width,
-                  el.height
-                );
-                cctx.restore();
-              }
-            } else if (el.type === 'text') {
-              drawTextElementOnContext(cctx, el);
-            } else if (el.type === 'equation') {
-              drawEquationElementOnContext(cctx, el);
-            } else if (el.type === 'geometry') {
-              drawGeometryElementOnContext(cctx, el);
-            }
-          }
-          cctx.restore();
-
-          // Composite live handwritten ink & laser canvas
-          if (inkCv && wrap) {
+          if (inkCv && wrap && inkCv.width > 0 && inkCv.height > 0) {
             cctx.drawImage(inkCv, 0, 0, viewW, viewH);
           }
+          if (
+            laserCv &&
+            laserPointsRef.current.length > 0 &&
+            laserCv.width > 0 &&
+            laserCv.height > 0
+          ) {
+            cctx.drawImage(laserCv, 0, 0, viewW, viewH);
+          }
 
-          // Composite interactive Screen Curtain ("ستارة الشرح") if active
           if (curtainActiveRef.current) {
             const cy = (curtainPercentRef.current / 100) * viewH;
             cctx.save();
@@ -1584,58 +1886,53 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             cctx.stroke();
             cctx.restore();
           }
-
           cctx.restore();
 
-          // Composite live camera PIP onto recording video if active
+          // Composite live camera PIP onto recording video if active (safe for Chrome 55+)
           const camVid = camVideoRef.current;
-          if (camVid && camVid.readyState >= 2) {
+          const camCfg = cameraConfigRef.current;
+          if (camCfg.active && camVid && camVid.readyState >= 2) {
             const cw =
-              cameraConfig.size === 'sm'
+              camCfg.size === 'sm'
                 ? width * 0.16
-                : cameraConfig.size === 'lg'
+                : camCfg.size === 'lg'
                 ? width * 0.28
                 : width * 0.22;
-            const ch = cameraConfig.shape === 'circle' ? cw : (cw * 9) / 16;
+            const ch = camCfg.shape === 'circle' ? cw : (cw * 9) / 16;
             const margin = 28;
-            const cx =
-              cameraConfig.corner.includes('right')
-                ? width - cw - margin
-                : margin;
-            const cy =
-              cameraConfig.corner.includes('bottom')
-                ? height - ch - margin
-                : margin;
+            const cx = camCfg.corner.includes('right')
+              ? width - cw - margin
+              : margin;
+            const cy = camCfg.corner.includes('bottom')
+              ? height - ch - margin
+              : margin;
 
             cctx.save();
-            cctx.beginPath();
-            if (cameraConfig.shape === 'circle') {
+            if (camCfg.shape === 'circle') {
+              cctx.beginPath();
               cctx.arc(cx + cw / 2, cy + ch / 2, cw / 2, 0, Math.PI * 2);
             } else {
-              cctx.roundRect(cx, cy, cw, ch, 14);
+              roundRectPath(cctx, cx, cy, cw, ch, 14);
             }
             cctx.clip();
-            cctx.drawImage(camVid, cx, cy, cw, ch);
+            if (camCfg.mirrored) {
+              cctx.translate(cx + cw, cy);
+              cctx.scale(-1, 1);
+              cctx.drawImage(camVid, 0, 0, cw, ch);
+            } else {
+              cctx.drawImage(camVid, cx, cy, cw, ch);
+            }
             cctx.restore();
           }
-
-          recRafRef.current = requestAnimationFrame(drawFrame);
         };
-        drawFrame();
-        videoStream = compCanvas.captureStream(30);
+        drawFrame(performance.now());
+        videoStream = compCanvas.captureStream(24);
       }
 
       const tracks = [...videoStream.getTracks()];
-      try {
-        const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const audioTrack = mic.getAudioTracks()[0];
-        if (audioTrack) {
-          audioTrack.enabled = !micMuted;
-          micTrackRef.current = audioTrack;
-          tracks.push(audioTrack);
-        }
-      } catch {
-        onToast('تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.', 'info');
+      if (micAudioTrack) {
+        micTrackRef.current = micAudioTrack;
+        tracks.push(micAudioTrack);
       }
 
       const preferredTypes = [
@@ -1653,12 +1950,28 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       recElapsedRef.current = 0;
       setRecSeconds(0);
 
+      // Keep tablet screen awake during recording when supported
+      try {
+        const wl = (
+          navigator as unknown as {
+            wakeLock?: { request: (type: string) => Promise<{ release: () => Promise<void> }> };
+          }
+        ).wakeLock;
+        if (wl) {
+          wakeLockRef.current = await wl.request('screen');
+        }
+      } catch {
+        // ignore if unsupported
+      }
+
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) recChunksRef.current.push(ev.data);
       };
       recorder.onstop = () => {
         if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
         if (recTimerRef.current) clearInterval(recTimerRef.current);
+        wakeLockRef.current?.release?.().catch(() => {});
+        wakeLockRef.current = null;
         const blob = new Blob(recChunksRef.current, { type: mimeType });
         onSaveVideo({
           id: makeId('vid'),
@@ -1687,18 +2000,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       recorder.start(1000);
       setIsRecording(true);
       setIsPaused(false);
-      if (cleanRecordMode) {
-        setSelectedIds([]);
-        setSelectedStrokeId(null);
-        setPresentationMode(true);
-        setRecPanelOpen(false);
-      }
       recTimerRef.current = window.setInterval(() => {
         recElapsedRef.current += 1;
         setRecSeconds(recElapsedRef.current);
       }, 1000);
       onToast('بدأ تسجيل الدرس الآن', 'success');
     } catch {
+      preTracks.forEach((t) => t.stop());
+      setRecCountdown(null);
       onToast('تعذر بدء التسجيل. تحقق من صلاحيات الكاميرا أو الشاشة.', 'error');
     }
   };
@@ -1923,12 +2232,23 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
             <button
               type="button"
-              onClick={addTextElement}
+              onClick={() => addTextElement()}
               className={toolBtn(false)}
               title="إضافة نص (عربي / إنجليزي / تركي)"
             >
               <Type className="w-4 h-4" />
               <span>نص</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMathPaletteOpen((v) => !v)}
+              onMouseDown={(e) => e.preventDefault()}
+              className={toolBtn(mathPaletteOpen)}
+              title="شريط الرموز والكسور السريع داخل النص"
+            >
+              <span className="font-mono font-bold text-amber-500">∑</span>
+              <span>رموز</span>
             </button>
 
             <button
@@ -2553,6 +2873,38 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         </div>
       )}
 
+      {/* Quick Inline Math Symbols & Fraction Bar (from سبورة التناسب) */}
+      {!presentationMode && mathPaletteOpen && (
+        <div className="px-3 py-1.5 bg-[#18233b] text-white border-b border-amber-500/40 flex items-center gap-1.5 overflow-x-auto studio-scroll shrink-0 z-25">
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              insertIntoTextBox(
+                '<span class="fr" contenteditable="true"><span>أ</span><span>ب</span></span>&nbsp;',
+                true
+              )
+            }
+            className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
+            title="إدراج كسر بسط ومقام قابل للتعديل"
+          >
+            a/b كسر
+          </button>
+          <span className="w-px h-5 bg-slate-600 mx-0.5 shrink-0" />
+          {MATH_PALETTE_SYMBOLS.map((sym) => (
+            <button
+              key={sym}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insertIntoTextBox(sym, false)}
+              className="px-2.5 py-1 rounded-lg bg-[#2b3b5e] hover:bg-sky-600 text-white text-base font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {sym}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Main Board Area + Optional Pages Panel */}
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* Optional Pages Sidebar */}
@@ -2602,6 +2954,47 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               <Plus className="w-4 h-4" />
               <span>إضافة صفحة</span>
             </button>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const cover = createProportionCoverPage({
+                    subject: project.subject
+                      ? `${project.grade} - ${project.subject}`
+                      : undefined,
+                    unit: project.unit,
+                    title: project.title,
+                    teacher: project.teacher,
+                  });
+                  commitPages((pages) => ({
+                    pages: [...pages, cover],
+                    activePageIndex: pages.length,
+                  }));
+                }}
+                className="px-2 py-1.5 rounded-lg bg-[#0b1220] text-amber-400 border border-amber-500/50 text-[11px] font-bold cursor-pointer hover:bg-[#1e293b]"
+                title="إضافة غلاف سبورة التناسب"
+              >
+                + غلاف التناسب
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const propPg = createPageFromTemplate(
+                    'proportion',
+                    project.title || `شريحة ${project.pages.length + 1}`
+                  );
+                  commitPages((pages) => ({
+                    pages: [...pages, propPg],
+                    activePageIndex: pages.length,
+                  }));
+                }}
+                className="px-2 py-1.5 rounded-lg bg-[#111a2e] text-white border border-sky-500/40 text-[11px] font-bold cursor-pointer hover:bg-[#1e293b]"
+                title="إضافة شريحة بترويسة سبورة التناسب"
+              >
+                + شريحة التناسب
+              </button>
+            </div>
 
             <div className="space-y-2 flex-1">
               {project.pages.map((pg, idx) => (
@@ -2775,9 +3168,34 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 >
                   {el.type === 'text' && (
                     <div
+                      ref={(node) => {
+                        if (!node) return;
+                        if (isEditing) {
+                          focusedTextElRef.current = { id: el.id, dom: node };
+                          if (node.dataset.editingInit !== el.id) {
+                            node.dataset.editingInit = el.id;
+                            node.innerHTML = el.html;
+                            requestAnimationFrame(() => {
+                              try {
+                                node.focus();
+                              } catch {
+                                // ignore
+                              }
+                            });
+                          }
+                        } else if (node.dataset.editingInit) {
+                          delete node.dataset.editingInit;
+                        }
+                      }}
                       dir={el.dir}
                       contentEditable={isEditing}
                       suppressContentEditableWarning
+                      onFocus={(e) => {
+                        focusedTextElRef.current = {
+                          id: el.id,
+                          dom: e.currentTarget,
+                        };
+                      }}
                       onBlur={(e) => {
                         updateElement(el.id, { html: e.currentTarget.innerHTML });
                         setEditingTextId(null);
@@ -2804,7 +3222,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                         lineHeight: 1.55,
                       }}
                       className={`w-full h-full outline-none break-words ${
-                        isEditing ? 'cursor-text select-text' : 'select-none'
+                        isEditing ? 'cursor-text select-text ring-2 ring-sky-500' : 'select-none'
                       }`}
                       dangerouslySetInnerHTML={
                         isEditing ? undefined : { __html: el.html }
@@ -3059,19 +3477,387 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Presentation & Clean Recording Floating Mini-Dock */}
+          {/* Left-Side Recording & Pen Control Dock (Hidden from recorded canvas video) */}
           {presentationMode && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-[#111a2e]/95 text-white border border-slate-700 shadow-2xl max-w-[96vw]">
-              {!hideControlsInPresent && (
-                <>
-                  {stepRevealActive && pageMaxStep > 0 && (
+            hideControlsInPresent ? (
+              <div className="fixed left-2 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-[#111a2e]/90 text-white border border-slate-700 shadow-2xl">
+                <button
+                  type="button"
+                  onClick={() => setHideControlsInPresent(false)}
+                  className="p-2 rounded-xl bg-amber-500 text-slate-950 cursor-pointer"
+                  title="إظهار أدوات القلم والتسجيل"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+                {isRecording && (
+                  <button
+                    type="button"
+                    onClick={stopRecording}
+                    className="flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-xl bg-red-600 text-white text-[10px] font-mono tabular-nums font-bold cursor-pointer"
+                    title="إنهاء وحفظ التسجيل"
+                  >
+                    <Square className="w-3 h-3 fill-current" />
+                    <span>
+                      {Math.floor(recSeconds / 60).toString().padStart(2, '0')}:
+                      {(recSeconds % 60).toString().padStart(2, '0')}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-[216px] max-h-[92vh] overflow-y-auto studio-scroll flex flex-col gap-2 p-2.5 rounded-2xl bg-[#111a2e]/95 backdrop-blur-md text-white border border-slate-700/90 shadow-2xl text-xs">
+                {/* Dock Header */}
+                <div className="flex items-center justify-between gap-1 pb-1.5 border-b border-slate-700/80">
+                  <span className="text-[10px] font-bold text-amber-400 truncate">
+                    {recordSource === 'board'
+                      ? 'أدوات الشرح (مخفية عن الفيديو)'
+                      : 'أدوات الشرح والتسجيل'}
+                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setHideControlsInPresent(true)}
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"
+                      title="طي الشريط"
+                    >
+                      <EyeOff className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPresentationMode(false);
+                        setHideControlsInPresent(false);
+                      }}
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-200 cursor-pointer"
+                      title="إنهاء وضع الشرح"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Recording Status & Controls */}
+                <div className="space-y-1.5 p-2 rounded-xl bg-[#0b1220] border border-slate-800">
+                  {isRecording ? (
                     <>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              isPaused ? 'bg-amber-400' : 'bg-red-500 animate-pulse'
+                            }`}
+                          />
+                          <span>{isPaused ? 'متوقف مؤقتاً' : 'يسجل الآن'}</span>
+                        </span>
+                        <span className="font-mono tabular-nums text-xs font-extrabold text-amber-400">
+                          {Math.floor(recSeconds / 60).toString().padStart(2, '0')}:
+                          {(recSeconds % 60).toString().padStart(2, '0')}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={togglePauseResume}
+                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold cursor-pointer"
+                          title={isPaused ? 'استكمال' : 'إيقاف مؤقت'}
+                        >
+                          {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                          <span>{isPaused ? 'استكمال' : 'مؤقت'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopRecording}
+                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold cursor-pointer"
+                          title="إنهاء وحفظ الفيديو"
+                        >
+                          <Square className="w-3 h-3 fill-current" />
+                          <span>حفظ</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={startRecording}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold cursor-pointer"
+                        title="بدء التسجيل مع عداد 3-2-1"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        <span>بدء التسجيل</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRecPanelOpen((v) => !v)}
+                        className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold cursor-pointer"
+                        title="إعدادات التسجيل"
+                      >
+                        خيارات
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-1 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={toggleMicMute}
+                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        micMuted ? 'bg-red-500/20 text-red-400' : 'bg-slate-800 text-sky-400'
+                      }`}
+                    >
+                      {micMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                      <span>{micMuted ? 'مكتوم' : 'صوت'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCamera()}
+                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        cameraConfig.active ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>كاميرا</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Full Pen & Drawing Freedom */}
+                <div className="grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setTool('pen')}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'pen' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>قلم</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('finePen')}
+                    className={`flex items-center justify-center px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'finePen' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>قلم رفيع</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('thickPen')}
+                    className={`flex items-center justify-center px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'thickPen' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>قلم سميك</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('highlighter')}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'highlighter' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Highlighter className="w-3.5 h-3.5" />
+                    <span>تمييز</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('laser')}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'laser' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>ليزر</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('pan')}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'pan' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Hand className="w-3.5 h-3.5" />
+                    <span>تحريك</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('eraser')}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'eraser' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Eraser className="w-3.5 h-3.5" />
+                    <span>ممحاة</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTool('eraserObject')}
+                    className={`flex items-center justify-center px-2 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      tool === 'eraserObject' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>مسح مسار</span>
+                  </button>
+                </div>
+
+                {/* Colors Swatches + Custom Color */}
+                <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#0b1220] border border-slate-800">
+                  {DOCK_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setColor(c)}
+                      className={`w-5 h-5 rounded-full border cursor-pointer transition-transform ${
+                        color.toLowerCase() === c.toLowerCase()
+                          ? 'ring-2 ring-amber-400 scale-115 border-white'
+                          : 'border-slate-500'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="w-5 h-5 rounded bg-transparent border-0 p-0 cursor-pointer"
+                    title="تخصيص لون"
+                  />
+                </div>
+
+                {/* Thickness / Eraser Size Presets */}
+                {tool === 'eraser' ? (
+                  <div className="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-[#0b1220] border border-slate-800">
+                    <span className="text-[10px] text-slate-400">ممحاة:</span>
+                    {[12, 22, 36, 52].map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setEraserSize(sz)}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                          eraserSize === sz ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-[#0b1220] border border-slate-800">
+                    <span className="text-[10px] text-slate-400">سماكة:</span>
+                    {DOCK_WIDTHS.map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => {
+                          setPenWidth(w);
+                          if (tool === 'finePen' || tool === 'thickPen') setTool('pen');
+                        }}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                          penWidth === w ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Undo / Redo / Clear Ink Only */}
+                <div className="grid grid-cols-3 gap-1">
+                  <button
+                    type="button"
+                    disabled={undoStack.length === 0}
+                    onClick={handleUndo}
+                    className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
+                    title="تراجع"
+                  >
+                    <Undo2 className="w-3.5 h-3.5" />
+                    <span className="text-[10px]">تراجع</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={redoStack.length === 0}
+                    onClick={handleRedo}
+                    className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
+                    title="إعادة"
+                  >
+                    <Redo2 className="w-3.5 h-3.5" />
+                    <span className="text-[10px]">إعادة</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearCurrentInkOnly}
+                    className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-400 hover:text-white cursor-pointer"
+                    title="مسح خطوط القلم فقط"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span className="text-[10px]">حبر</span>
+                  </button>
+                </div>
+
+                {/* Slide Controls, Curtain & Step Reveal */}
+                <div className="pt-1.5 border-t border-slate-700/80 space-y-1.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <button
+                      type="button"
+                      disabled={activePageIdx === 0}
+                      onClick={() =>
+                        onUpdateProject({
+                          ...project,
+                          activePageIndex: activePageIdx - 1,
+                        })
+                      }
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
+                      title="الشريحة السابقة"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-mono tabular-nums text-[11px] font-bold">
+                      {activePageIdx + 1}/{project.pages.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={activePageIdx === project.pages.length - 1}
+                      onClick={() =>
+                        onUpdateProject({
+                          ...project,
+                          activePageIndex: activePageIdx + 1,
+                        })
+                      }
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
+                      title="الشريحة التالية"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextPg = createPageFromTemplate(
+                          project.template,
+                          `الشريحة ${project.pages.length + 1}`
+                        );
+                        commitPages((pages) => ({
+                          pages: [...pages, nextPg],
+                          activePageIndex: pages.length,
+                        }));
+                      }}
+                      className="flex items-center gap-0.5 px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold cursor-pointer"
+                      title="إضافة شريحة جديدة"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>شريحة</span>
+                    </button>
+                  </div>
+
+                  {stepRevealActive && pageMaxStep > 0 && (
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         disabled={currentRevealStep <= 0}
                         onClick={() => setCurrentPageRevealStep(currentRevealStep - 1)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-xs font-bold cursor-pointer"
-                        title="إخفاء آخر خطوة"
+                        className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-[11px] font-bold cursor-pointer"
                       >
                         - رجوع
                       </button>
@@ -3079,163 +3865,50 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                         type="button"
                         disabled={currentRevealStep >= pageMaxStep}
                         onClick={() => setCurrentPageRevealStep(currentRevealStep + 1)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-35 text-xs font-extrabold cursor-pointer whitespace-nowrap"
-                        title="إظهار العنصر التالي شوي شوي"
+                        className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-35 text-[11px] font-extrabold cursor-pointer"
                       >
                         + التالي ({currentRevealStep}/{pageMaxStep})
                       </button>
-                      <span className="w-px h-5 bg-slate-700 mx-0.5" />
-                    </>
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    disabled={activePageIdx === 0}
-                    onClick={() =>
-                      onUpdateProject({
-                        ...project,
-                        activePageIndex: activePageIdx - 1,
-                      })
-                    }
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                  <span className="font-mono tabular-nums text-xs px-1.5">
-                    {activePageIdx + 1}/{project.pages.length}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={activePageIdx === project.pages.length - 1}
-                    onClick={() =>
-                      onUpdateProject({
-                        ...project,
-                        activePageIndex: activePageIdx + 1,
-                      })
-                    }
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="w-px h-5 bg-slate-700 mx-1" />
-                  <button
-                    type="button"
-                    onClick={() => setTool('pen')}
-                    className={`p-2 rounded-lg cursor-pointer ${
-                      tool === 'pen' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800'
-                    }`}
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTool('highlighter')}
-                    className={`p-2 rounded-lg cursor-pointer ${
-                      tool === 'highlighter'
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-slate-800'
-                    }`}
-                  >
-                    <Highlighter className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTool('laser')}
-                    className={`p-2 rounded-lg cursor-pointer ${
-                      tool === 'laser' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800'
-                    }`}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTool('eraser')}
-                    className={`p-2 rounded-lg cursor-pointer ${
-                      tool === 'eraser' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800'
-                    }`}
-                  >
-                    <Eraser className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleUndo}
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"
-                  >
-                    <Undo2 className="w-4 h-4" />
-                  </button>
+
                   <button
                     type="button"
                     onClick={() => setCurtainActive((v) => !v)}
-                    className={`p-2 rounded-lg cursor-pointer ${
-                      curtainActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-800'
+                    className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-bold cursor-pointer ${
+                      curtainActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
                     }`}
-                    title="ستارة الشرح"
                   >
-                    <PanelTopClose className="w-4 h-4" />
+                    <PanelTopClose className="w-3.5 h-3.5" />
+                    <span>ستارة الشرح</span>
                   </button>
-                  {isRecording ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={togglePauseResume}
-                        className="p-2 rounded-lg bg-amber-500 text-slate-950 cursor-pointer"
-                        title={isPaused ? 'استكمال التسجيل' : 'إيقاف مؤقت'}
-                      >
-                        {isPaused ? (
-                          <Play className="w-4 h-4" />
-                        ) : (
-                          <Pause className="w-4 h-4" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={stopRecording}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer"
-                        title="إنهاء وحفظ الفيديو"
-                      >
-                        <Square className="w-3.5 h-3.5 fill-current" />
-                        <span className="font-mono tabular-nums">
-                          {Math.floor(recSeconds / 60)
-                            .toString()
-                            .padStart(2, '0')}
-                          :{(recSeconds % 60).toString().padStart(2, '0')}
-                        </span>
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setRecPanelOpen((v) => !v)}
-                      className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"
-                      title="استوديو التسجيل"
-                    >
-                      <Video className="w-4 h-4" />
-                    </button>
-                  )}
-                </>
-              )}
+                </div>
+              </div>
+            )
+          )}
 
+          {/* 3-2-1 Countdown Overlay before Recording Starts */}
+          {recCountdown !== null && (
+            <div className="fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-xs flex flex-col items-center justify-center gap-5 text-white select-none">
+              <div className="w-36 h-36 rounded-full bg-[#111a2e] border-4 border-amber-500 shadow-2xl flex items-center justify-center">
+                <span className="font-mono tabular-nums text-7xl font-black text-amber-400 animate-pulse">
+                  {recCountdown}
+                </span>
+              </div>
+              <div className="text-center space-y-1">
+                <p className="text-lg font-extrabold font-display">
+                  استعد للشرح... يبدأ التسجيل خلال لحظات
+                </p>
+                <p className="text-xs text-slate-300">
+                  شريط الأدوات على اليسار مخفي عن الفيديو المسجل
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setHideControlsInPresent((v) => !v)}
-                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"
-                title={hideControlsInPresent ? 'إظهار الأدوات' : 'إخفاء الأدوات'}
+                onClick={cancelRecordingCountdown}
+                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-red-600 text-white text-xs font-bold border border-slate-600 cursor-pointer"
               >
-                {hideControlsInPresent ? (
-                  <Eye className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <EyeOff className="w-4 h-4" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setPresentationMode(false);
-                  setHideControlsInPresent(false);
-                }}
-                className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer"
-              >
-                إنهاء العرض
+                إلغاء البدء
               </button>
             </div>
           )}
@@ -3378,6 +4051,24 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             >
               <Plus className="w-3.5 h-3.5" />
               <span>شريحة جديدة</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const propPg = createPageFromTemplate(
+                  'proportion',
+                  project.title || `التناسب ${project.pages.length + 1}`
+                );
+                commitPages((pages) => ({
+                  pages: [...pages, propPg],
+                  activePageIndex: pages.length,
+                }));
+              }}
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#111a2e] text-amber-400 border border-amber-500/40 hover:bg-[#1e293b] text-xs font-bold whitespace-nowrap cursor-pointer"
+              title="إضافة شريحة بتصميم سبورة التناسب"
+            >
+              <span>+ شريحة التناسب</span>
             </button>
 
             <button

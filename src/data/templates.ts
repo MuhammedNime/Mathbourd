@@ -22,6 +22,12 @@ export interface TemplateMeta {
 
 export const LESSON_TEMPLATES: TemplateMeta[] = [
   {
+    id: 'proportion',
+    name: 'سبورة التناسب (عرض احترافي)',
+    description: 'شريحة غلاف داكنة بإطار ذهبي + شرائح شرح بترويسة جاهزة للتسجيل',
+    background: 'white',
+  },
+  {
     id: 'white',
     name: 'سبورة بيضاء',
     description: 'مساحة نقية للكتابة الحرة والشرح',
@@ -83,10 +89,116 @@ export const LESSON_TEMPLATES: TemplateMeta[] = [
   },
 ];
 
+export function createProportionCoverPage(meta?: {
+  subject?: string;
+  unit?: string;
+  title?: string;
+  teacher?: string;
+}): BoardPage {
+  const subjectText = meta?.subject || 'رياضيات الصف التاسع الأساسي - كتاب الهندسة';
+  const unitText = meta?.unit || 'الوحدة الأولى: النسب المثلثية لزاوية حادة';
+  const titleText = meta?.title || 'الدرس الأول: التناسب';
+  const teacherText = meta?.teacher || 'الأستاذ محمد جمال نعمه';
+  return {
+    id: makeId('pg'),
+    title: 'غلاف الدرس',
+    background: 'dark',
+    customBgColor: '#0b1220',
+    elements: [
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 150,
+        y: 130,
+        width: 980,
+        height: 310,
+        rotation: 0,
+        html: `<div style="font-size:38px;font-weight:800;color:#ffffff;margin-bottom:14px">${subjectText}</div><div style="font-size:26px;font-weight:500;color:#0284c7;margin-bottom:16px">${unitText}</div><div style="font-size:46px;font-weight:800;color:#d97706">${titleText}</div>`,
+        fontSize: 38,
+        fontFamily: 'display',
+        color: '#ffffff',
+        bgColor: '#1e293b',
+        borderColor: '#d97706',
+        align: 'center',
+        dir: 'rtl',
+        step: 0,
+      },
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 340,
+        y: 510,
+        width: 600,
+        height: 82,
+        rotation: 0,
+        html: `إعداد وتقديم: ${teacherText}`,
+        fontSize: 28,
+        fontFamily: 'display',
+        color: '#ffffff',
+        bgColor: '#0284c7',
+        borderColor: 'transparent',
+        align: 'center',
+        dir: 'rtl',
+        bold: true,
+        step: 0,
+      },
+    ],
+    strokes: [],
+  };
+}
+
 export function createPageFromTemplate(
   template: LessonTemplateId,
   pageTitle = 'صفحة 1'
 ): BoardPage {
+  if (template === 'proportion') {
+    return {
+      id: makeId('pg'),
+      title: pageTitle,
+      background: 'white',
+      customBgColor: '#f8fafc',
+      elements: [
+        {
+          id: makeId('txt'),
+          type: 'text',
+          x: 0,
+          y: 0,
+          width: 1280,
+          height: 112,
+          rotation: 0,
+          html: `<div style="display:flex;justify-content:space-between;font-size:18px;color:#f59e0b;margin-bottom:6px"><span>رياضيات الصف التاسع الأساسي - كتاب الهندسة</span><span>${pageTitle}</span></div><div style="font-size:36px;font-weight:800;color:#ffffff">تعريف</div>`,
+          fontSize: 32,
+          fontFamily: 'display',
+          color: '#ffffff',
+          bgColor: '#111a2e',
+          borderColor: '#f59e0b',
+          align: 'right',
+          dir: 'rtl',
+          step: 0,
+        },
+        {
+          id: makeId('txt'),
+          type: 'text',
+          x: 160,
+          y: 190,
+          width: 960,
+          height: 110,
+          rotation: 0,
+          html: 'اكتب الشرح أو القاعدة هنا — أو استخدم شريط الرموز والكسور ∑ والقلم للكتابة مباشرة.',
+          fontSize: 34,
+          fontFamily: 'display',
+          color: '#0f172a',
+          bgColor: 'transparent',
+          borderColor: 'transparent',
+          align: 'right',
+          dir: 'rtl',
+          step: 0,
+        },
+      ],
+      strokes: [],
+    };
+  }
+
   if (template === 'title') {
     return {
       id: makeId('pg'),
@@ -405,6 +517,21 @@ export function createNewProject(
   }
 ): LessonProject {
   const now = Date.now();
+  const initialPages =
+    params.template === 'proportion'
+      ? [
+          createProportionCoverPage({
+            subject: params.subject
+              ? `${params.grade} - ${params.subject}`
+              : undefined,
+            unit: params.unit,
+            title: params.title,
+            teacher: params.teacher,
+          }),
+          createPageFromTemplate('proportion', params.title || 'تعريف'),
+        ]
+      : [createPageFromTemplate(params.template, 'الصفحة 1')];
+
   return {
     id: makeId('lesson'),
     title: params.title.trim() || 'درس رياضيات جديد',
@@ -414,8 +541,8 @@ export function createNewProject(
     teacher: params.teacher.trim(),
     folderId: params.folderId,
     template: params.template,
-    mode: params.mode,
-    pages: [createPageFromTemplate(params.template, 'الصفحة 1')],
+    mode: params.template === 'proportion' ? 'pages' : params.mode,
+    pages: initialPages,
     activePageIndex: 0,
     viewport: { x: 0, y: 0, zoom: 1 },
     thumbnailDataUrl: null,

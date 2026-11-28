@@ -8,6 +8,24 @@ import {
 } from '../types/studio';
 import { saveBlobSmart } from '../utils/nativeSave';
 
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const rad = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
 function getPageBgHex(page: BoardPage): string {
   if (page.customBgColor) return page.customBgColor;
   if (page.background === 'dark') return '#0f172a';
@@ -126,6 +144,10 @@ export function drawStrokeOnContext(
 
 export function decodeHtmlEntities(raw: string): string {
   return raw
+    .replace(
+      /<span[^>]*class=["']fr["'][^>]*>\s*<span[^>]*>(.*?)<\/span>\s*<span[^>]*>(.*?)<\/span>\s*<\/span>/gi,
+      ' ($1/$2) '
+    )
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/div>|<\/p>/gi, '\n')
     .replace(/<[^>]+>/g, '')
@@ -148,15 +170,13 @@ export function drawTextElementOnContext(
 
   if (el.bgColor && el.bgColor !== 'transparent') {
     ctx.fillStyle = el.bgColor;
-    ctx.beginPath();
-    ctx.roundRect(ox, oy, el.width, el.height, 12);
+    roundRectPath(ctx, ox, oy, el.width, el.height, 12);
     ctx.fill();
   }
   if (el.borderColor && el.borderColor !== 'transparent') {
     ctx.strokeStyle = el.borderColor;
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(ox, oy, el.width, el.height, 12);
+    roundRectPath(ctx, ox, oy, el.width, el.height, 12);
     ctx.stroke();
   }
 
@@ -336,8 +356,7 @@ export function drawEquationElementOnContext(
   ctx.rotate(((el.rotation || 0) * Math.PI) / 180);
   if (el.bgColor && el.bgColor !== 'transparent') {
     ctx.fillStyle = el.bgColor;
-    ctx.beginPath();
-    ctx.roundRect(-el.width / 2, -el.height / 2, el.width, el.height, 10);
+    roundRectPath(ctx, -el.width / 2, -el.height / 2, el.width, el.height, 10);
     ctx.fill();
   }
   ctx.fillStyle = el.color;

@@ -7,6 +7,7 @@ export type BoardBackground =
   | 'dark';
 
 export type LessonTemplateId =
+  | 'proportion'
   | 'white'
   | 'grid'
   | 'lined'

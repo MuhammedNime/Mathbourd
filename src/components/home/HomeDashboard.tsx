@@ -477,7 +477,27 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCreateProject({
+                      title: 'الدرس الأول: التناسب',
+                      grade: settings.defaultGrade || 'الصف التاسع الأساسي',
+                      subject: 'كتاب الهندسة',
+                      unit: 'الوحدة الأولى: النسب المثلثية لزاوية حادة',
+                      teacher: settings.defaultTeacher || 'الأستاذ محمد جمال نعمه',
+                      folderId: null,
+                      template: 'proportion',
+                      mode: 'pages',
+                    })
+                  }
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#0b1220] hover:bg-[#1e293b] text-amber-400 border border-amber-500/60 text-xs font-extrabold cursor-pointer transition-colors"
+                  title="إنشاء سبورة التناسب الجاهزة (غلاف + شريحة شرح + شريط الكسور)"
+                >
+                  <Presentation className="w-4 h-4" />
+                  <span>سبورة التناسب الاحترافية</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => onOpenProject(lastProject.id)}
@@ -892,7 +912,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </div>
               </div>
 
-              {/* 10 Lesson Templates */}
+              {/* Lesson Templates */}
               <div>
                 <label className="block text-xs font-bold mb-2">
                   اختر قالب البداية
