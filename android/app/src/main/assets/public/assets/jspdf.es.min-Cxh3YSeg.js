@@ -1,6 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/html2canvas-C2dZt9k8.js","assets/index-BHF6cmNY.js","assets/index-CgSOW5sb.css","assets/index.es-BMqj7Tny.js"])))=>i.map(i=>d[i]);
-import { t as _defineProperty } from "./defineProperty-V_h3eZNW.js";
-import { D as __vitePreload, N as __toESM } from "./index-BHF6cmNY.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/html2canvas-8VU-ATzV.js","assets/index-Dw51wWI1.js","assets/index-D6iW_egG.css","assets/index.es-CpfMYpw_.js"])))=>i.map(i=>d[i]);
+import { F as __toESM, k as __vitePreload, y as _defineProperty } from "./index-Dw51wWI1.js";
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -5676,9 +5675,8 @@ var PngDecoder = class extends IOBuffer {
 		}
 	}
 	decodeImage() {
-		var _this$_frames;
 		if (this._inflator.err) throw new Error(`Error while decompressing the data: ${this._inflator.err}`);
-		const data = this._isAnimated ? ((_this$_frames = this._frames) === null || _this$_frames === void 0 ? void 0 : _this$_frames.at(0)).data : this._inflator.result;
+		const data = this._isAnimated ? (this._frames?.at(0)).data : this._inflator.result;
 		if (this._filterMethod !== FilterMethod.ADAPTIVE) throw new Error(`Filter method ${this._filterMethod} not supported`);
 		if (this._interlaceMethod === InterlaceMethod.NO_INTERLACE) this._png.data = decodeInterlaceNull({
 			data,
@@ -7150,7 +7148,7 @@ function E(e) {
 		return ot.length - 1;
 	}, Ne = function(t, e, r) {
 		var n, i = void 0;
-		return r = r || {}, t = void 0 !== t ? t : Ft[At].fontName, e = void 0 !== e ? e : Ft[At].fontStyle, n = t.toLowerCase(), void 0 !== It[n] && void 0 !== It[n][e] ? i = It[n][e] : void 0 !== It[t] && void 0 !== It[t][e] ? i = It[t][e] : !1 === r.disableWarning && o.warn("Unable to look up font label for font '" + t + "', '" + e + "'. Refer to getFontList() for available fonts."), i || r.noFallback || null == (i = It.times[e]) && (i = It.times.normal), i;
+		return r = r || {}, t = void 0 !== t ? t : Ft[At].fontName, e = void 0 !== e ? e : Ft[At].fontStyle, n = t.toLowerCase(), void 0 !== It[n] && void 0 !== It[n][e] ? i = It[n][e] : void 0 !== It[t] && void 0 !== It[t][e] ? i = It[t][e] : !1 === r.disableWarning && o.warn("Unable to look up font label for font '" + t + "', '" + e + "'. Refer to getFontList() for available fonts."), i || r.noFallback || ((i = It.times[e]) ?? (i = It.times.normal)), i;
 	}, Le = y.__private__.putInfo = function() {
 		var t = Xt(), e = function(t) {
 			return t;
@@ -12389,7 +12387,7 @@ function ue(t) {
 				if (t.Pb && l.h && f < a) e(t.m.h), t.a = 5, t.m = t.wd, t.$ = t.xd, 0 < t.s.ua && B(t.s.vb, t.s.Wa);
 				else {
 					if (l.h) break t;
-					null != s && s(t, u > o ? o : u), t.a = 0, t.$ = f - n;
+					s?.(t, u > o ? o : u), t.a = 0, t.$ = f - n;
 				}
 				return 1;
 			}
@@ -19360,7 +19358,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-C2dZt9k8.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]))).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-8VU-ATzV.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]))).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -19826,7 +19824,7 @@ function le() {
 				options: r,
 				children: []
 			};
-			return null == t && (t = this.root), t.children.push(n), n;
+			return t ?? (t = this.root), t.children.push(n), n;
 		}, t.outline.render = function() {
 			return this.ctx = {}, this.ctx.val = "", this.ctx.pdf = t, this.genIds_r(this.root), this.renderRoot(this.root), this.renderItems(this.root), this.ctx.val;
 		}, t.outline.genIds_r = function(e) {
@@ -20527,7 +20525,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BMqj7Tny.js"), __vite__mapDeps([3,1,2]))).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CpfMYpw_.js"), __vite__mapDeps([3,1,2]))).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -23277,7 +23275,7 @@ function le() {
 		return a * (e / 1e3);
 	}, t.prototype.lineHeight = function(t, e) {
 		var r;
-		return null == e && (e = !1), r = e ? this.lineGap : 0, (this.ascender + r - this.decender) / 1e3 * t;
+		return e ?? (e = !1), r = e ? this.lineGap : 0, (this.ascender + r - this.decender) / 1e3 * t;
 	}, t;
 }();
 var he;
@@ -23430,7 +23428,7 @@ var ve = function() {
 					var t = [];
 					for (d = 0; d < 256; ++d) t.push(0);
 					return t;
-				}(), v = { 0: 0 }, i = {}, I = 0, B = a.length; I < B; I++) null == v[W = t[n = a[I]]] && (v[W] = ++p), i[n] = {
+				}(), v = { 0: 0 }, i = {}, I = 0, B = a.length; I < B; I++) v[W = t[n = a[I]]] ?? (v[W] = ++p), i[n] = {
 					old: t[n],
 					new: v[t[n]]
 				}, g[n] = v[t[n]];
@@ -23440,7 +23438,7 @@ var ve = function() {
 					maxGlyphID: p + 1
 				};
 			case "unicode":
-				for (P = [], l = [], b = 0, v = {}, r = {}, m = u = null, C = 0, M = a.length; C < M; C++) null == v[w = t[n = a[C]]] && (v[w] = ++b), r[n] = {
+				for (P = [], l = [], b = 0, v = {}, r = {}, m = u = null, C = 0, M = a.length; C < M; C++) v[w = t[n = a[C]]] ?? (v[w] = ++b), r[n] = {
 					old: w,
 					new: v[w]
 				}, o = v[w] - n, null != m && o === u || (m && l.push(m), P.push(n), u = o), m = n;
@@ -23475,7 +23473,7 @@ var be = function() {
 		return !0;
 	}, t.encode = function(t, e) {
 		var r, n;
-		return null == e && (e = "macroman"), r = ve.encode(t, e), (n = new fe()).writeUInt16(0), n.writeUInt16(1), r.table = n.data.concat(r.subtable), r;
+		return e ?? (e = "macroman"), r = ve.encode(t, e), (n = new fe()).writeUInt16(0), n.writeUInt16(1), r.table = n.data.concat(r.subtable), r;
 	}, t;
 }();
 var ye = function() {
@@ -23546,7 +23544,7 @@ var xe = function() {
 			length: t.readShort(),
 			offset: this.offset + o + t.readShort()
 		});
-		for (s = {}, i = c = 0, l = r.length; c < l; i = ++c) n = r[i], t.pos = n.offset, u = t.readString(n.length), a = new Le(u, n), null == s[h = n.nameID] && (s[h] = []), s[n.nameID].push(a);
+		for (s = {}, i = c = 0, l = r.length; c < l; i = ++c) n = r[i], t.pos = n.offset, u = t.readString(n.length), a = new Le(u, n), s[h = n.nameID] ?? (s[h] = []), s[n.nameID].push(a);
 		this.strings = s, this.copyright = s[0], this.fontFamily = s[1], this.fontSubfamily = s[2], this.uniqueSubfamily = s[3], this.fontName = s[4], this.version = s[5];
 		try {
 			this.postscriptName = s[6][0].raw.replace(/[\x00-\x19\x80-\xff]/g, "");

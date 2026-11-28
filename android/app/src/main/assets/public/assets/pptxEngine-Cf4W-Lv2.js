@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/__vite-browser-external-BTbRjZp4.js","assets/index-BHF6cmNY.js","assets/index-CgSOW5sb.css"])))=>i.map(i=>d[i]);
-import { C as drawStrokeOnContext, D as __vitePreload, M as __require, N as __toESM, O as saveBlobSmart, _ as makeId, j as __commonJSMin, v as decodeHtmlEntities } from "./index-BHF6cmNY.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/__vite-browser-external-SlGDnT-g.js","assets/index-Dw51wWI1.js","assets/index-D6iW_egG.css"])))=>i.map(i=>d[i]);
+import { A as saveBlobSmart, F as __toESM, N as __commonJSMin, P as __require, T as drawStrokeOnContext, _ as makeId, b as decodeHtmlEntities, k as __vitePreload } from "./index-Dw51wWI1.js";
 /*!
 
 JSZip v3.10.2 - A JavaScript class for generating and reading zip files
@@ -6930,8 +6930,8 @@ function encodeSlideMediaRels(layout) {
 	let fs;
 	let https;
 	const loadNodeDeps = isNode ? () => __awaiter(this, void 0, void 0, function* () {
-		({default: fs} = yield __vitePreload(() => import("./__vite-browser-external-BTbRjZp4.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
-		({default: https} = yield __vitePreload(() => import("./__vite-browser-external-BTbRjZp4.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
+		({default: fs} = yield __vitePreload(() => import("./__vite-browser-external-SlGDnT-g.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
+		({default: https} = yield __vitePreload(() => import("./__vite-browser-external-SlGDnT-g.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
 	}) : () => __awaiter(this, void 0, void 0, function* () {});
 	if (isNode) loadNodeDeps();
 	const imageProms = [];
@@ -8674,7 +8674,7 @@ var PptxGenJS = class {
 				outputType
 			});
 			if (isNode) {
-				const { promises: fs } = yield __vitePreload(() => import("./__vite-browser-external-BTbRjZp4.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]));
+				const { promises: fs } = yield __vitePreload(() => import("./__vite-browser-external-SlGDnT-g.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]));
 				const { writeFile } = fs;
 				yield writeFile(fileName, data);
 				return fileName;

@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import legacy from '@vitejs/plugin-legacy';
 import {VitePWA} from 'vite-plugin-pwa';
 import postcss from 'postcss';
 import postcssCascadeLayers from '@csstools/postcss-cascade-layers';
@@ -8,14 +9,20 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig, Plugin} from 'vite';
 
-const CHROME_70_TARGET = 70 << 16;
+const CHROME_55_TARGET = 55 << 16;
 
 function lightningDownlevelPostcssPlugin(): postcss.AcceptedPlugin {
   return {
-    postcssPlugin: 'lightningcss-chrome70-downlevel',
+    postcssPlugin: 'lightningcss-chrome55-downlevel',
     Once(root) {
       const css = root.toString();
-      if (!css.includes('oklch(') && !css.includes('color-mix(') && !css.includes('oklab(')) {
+      if (
+        !css.includes('oklch(') &&
+        !css.includes('color-mix(') &&
+        !css.includes('oklab(') &&
+        !css.includes('inset:') &&
+        !css.includes(':is(')
+      ) {
         return;
       }
       try {
@@ -23,7 +30,7 @@ function lightningDownlevelPostcssPlugin(): postcss.AcceptedPlugin {
           filename: root.source?.input.from || 'style.css',
           code: Buffer.from(css),
           minify: false,
-          targets: {chrome: CHROME_70_TARGET},
+          targets: {chrome: CHROME_55_TARGET},
         });
         const parsed = postcss.parse(transformed.code.toString());
         root.removeAll();
@@ -55,7 +62,7 @@ function legacyCompatCssPlugin(): Plugin {
               filename: item.fileName,
               code: Buffer.from(cssText),
               minify: true,
-              targets: {chrome: CHROME_70_TARGET},
+              targets: {chrome: CHROME_55_TARGET},
             });
             item.source = transformed.code.toString();
           } catch {
@@ -72,6 +79,11 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      legacy({
+        targets: ['chrome >= 52', 'android >= 5'],
+        modernPolyfills: true,
+        additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
+      }),
       legacyCompatCssPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
@@ -145,11 +157,11 @@ export default defineConfig(() => {
       },
     },
     oxc: {
-      target: 'chrome70',
+      target: 'chrome58',
     },
     build: {
-      target: 'chrome70',
-      cssTarget: 'chrome70',
+      target: 'chrome58',
+      cssTarget: 'chrome55',
     },
     resolve: {
       alias: {

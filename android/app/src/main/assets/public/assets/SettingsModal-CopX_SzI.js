@@ -1,4 +1,4 @@
-import { A as require_react, N as __toESM, h as createLucideIcon, i as Sun, l as Moon, m as Check, n as X, t as require_jsx_runtime } from "./index-BHF6cmNY.js";
+import { F as __toESM, M as require_react, h as createLucideIcon, i as Sun, l as Moon, m as Check, n as X, t as require_jsx_runtime, v as _objectSpread2 } from "./index-Dw51wWI1.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -56,18 +56,12 @@ var SettingsModal = ({ settings, onSave, onClose }) => {
 							className: "flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => setForm({
-									...form,
-									theme: "dark"
-								}),
+								onClick: () => setForm(_objectSpread2(_objectSpread2({}, form), {}, { theme: "dark" })),
 								className: `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${form.theme === "dark" ? "bg-slate-900 text-amber-400 shadow-xs" : "text-slate-500"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "داكن" })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => setForm({
-									...form,
-									theme: "light"
-								}),
+								onClick: () => setForm(_objectSpread2(_objectSpread2({}, form), {}, { theme: "light" })),
 								className: `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${form.theme === "light" ? "bg-white text-slate-900 shadow-xs" : "text-slate-400"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "فاتح" })]
 							})]
@@ -81,10 +75,7 @@ var SettingsModal = ({ settings, onSave, onClose }) => {
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
 							value: form.defaultTeacher,
-							onChange: (e) => setForm({
-								...form,
-								defaultTeacher: e.target.value
-							}),
+							onChange: (e) => setForm(_objectSpread2(_objectSpread2({}, form), {}, { defaultTeacher: e.target.value })),
 							className: "w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							className: "block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1",
@@ -92,10 +83,7 @@ var SettingsModal = ({ settings, onSave, onClose }) => {
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
 							value: form.defaultGrade,
-							onChange: (e) => setForm({
-								...form,
-								defaultGrade: e.target.value
-							}),
+							onChange: (e) => setForm(_objectSpread2(_objectSpread2({}, form), {}, { defaultGrade: e.target.value })),
 							className: "w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
 						})] })]
 					}),
@@ -105,10 +93,7 @@ var SettingsModal = ({ settings, onSave, onClose }) => {
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 						type: "text",
 						value: form.defaultSubject,
-						onChange: (e) => setForm({
-							...form,
-							defaultSubject: e.target.value
-						}),
+						onChange: (e) => setForm(_objectSpread2(_objectSpread2({}, form), {}, { defaultSubject: e.target.value })),
 						className: "w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -124,10 +109,7 @@ var SettingsModal = ({ settings, onSave, onClose }) => {
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "checkbox",
 								checked: form.palmRejection,
-								onChange: (e) => setForm({
-									...form,
-									palmRejection: e.target.checked
-								}),
+								onChange: (e) => setForm(_objectSpread2(_objectSpread2({}, form), {}, { palmRejection: e.target.checked })),
 								className: "w-5 h-5 accent-amber-500 cursor-pointer"
 							})]
 						})

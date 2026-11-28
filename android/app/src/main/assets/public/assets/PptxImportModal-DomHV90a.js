@@ -1,8 +1,8 @@
-import { A as require_react, N as __toESM, a as Presentation, h as createLucideIcon, m as Check, n as X, t as require_jsx_runtime, u as Image, v as decodeHtmlEntities } from "./index-BHF6cmNY.js";
-import { t as LoaderCircle } from "./loader-circle-D9GwTVdY.js";
-import { t as Upload } from "./upload-BujVUBBz.js";
-import { n as Shapes, r as ListOrdered, t as Type } from "./type-CBsNjjUH.js";
-import { parsePptxFile } from "./pptxEngine-Bt9Yybpq.js";
+import { F as __toESM, M as require_react, a as Presentation, b as decodeHtmlEntities, h as createLucideIcon, m as Check, n as X, t as require_jsx_runtime, u as Image } from "./index-Dw51wWI1.js";
+import { t as LoaderCircle } from "./loader-circle-zcKLGvMg.js";
+import { t as Upload } from "./upload-DbK_VjRc.js";
+import { n as Shapes, r as ListOrdered, t as Type } from "./type-Cu0lf7XD.js";
+import { parsePptxFile } from "./pptxEngine-Cf4W-Lv2.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -62,7 +62,7 @@ var PptxImportModal = ({ mode, onCreateProjectFromSlides, onAppendSlidesToLesson
 				setParsed(res);
 				setSelectedIndices(res.slides.map((_, idx) => idx));
 			}
-		} catch {
+		} catch (_unused) {
 			setError("تعذر قراءة ملف PowerPoint. تأكد أن الملف بصيغة .pptx الحديثة وأنه غير تالف أو محمي بكلمة مرور.");
 		} finally {
 			setLoading(false);

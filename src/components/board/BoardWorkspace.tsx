@@ -281,6 +281,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const activeStrokeRef = useRef<InkStroke | null>(null);
   const isPanningRef = useRef(false);
   const panStartRef = useRef({ clientX: 0, clientY: 0, vx: 0, vy: 0 });
+  const activePointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(new Map());
+  const pinchStartRef = useRef<{
+    midX: number;
+    midY: number;
+    dist: number;
+    vx: number;
+    vy: number;
+    zoom: number;
+  } | null>(null);
   const spaceDownRef = useRef(false);
   const laserPointsRef = useRef<{ x: number; y: number; t: number }[]>([]);
   const isLaserDownRef = useRef(false);
@@ -614,11 +623,48 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     tool === 'eraserObject' ||
     tool === 'laser';
 
+  const safeSetPointerCapture = (el: HTMLDivElement, pointerId: number) => {
+    try {
+      el.setPointerCapture(pointerId);
+    } catch {
+      // ignore on older browsers
+    }
+  };
+
   // Pointer handlers on the board surface
   const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (shapesMenuOpen) setShapesMenuOpen(false);
     if (bgMenuOpen) setBgMenuOpen(false);
     if (exportMenuOpen) setExportMenuOpen(false);
+
+    activePointersRef.current.set(e.pointerId, {
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
+
+    // Two-finger gesture on tablet: Pan left/right/up/down & pinch zoom in ANY tool
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const midX = (pts[0].clientX + pts[1].clientX) / 2;
+      const midY = (pts[0].clientY + pts[1].clientY) / 2;
+      const dist = Math.max(
+        10,
+        Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY)
+      );
+      activeStrokeRef.current = null;
+      isLaserDownRef.current = false;
+      isPanningRef.current = false;
+      redrawInkCanvas();
+      pinchStartRef.current = {
+        midX,
+        midY,
+        dist,
+        vx: projectRef.current.viewport.x,
+        vy: projectRef.current.viewport.y,
+        zoom: projectRef.current.viewport.zoom,
+      };
+      return;
+    }
 
     // Middle mouse or Space+Drag or Pan tool -> Pan
     if (tool === 'pan' || spaceDownRef.current || e.button === 1) {
@@ -626,14 +672,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       panStartRef.current = {
         clientX: e.clientX,
         clientY: e.clientY,
-        vx: project.viewport.x,
-        vy: project.viewport.y,
+        vx: projectRef.current.viewport.x,
+        vy: projectRef.current.viewport.y,
       };
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeSetPointerCapture(e.currentTarget, e.pointerId);
       return;
     }
 
-    // Palm rejection: if enabled, ignore finger touch for drawing
+    // Palm rejection: if enabled, ignore finger touch for drawing & pan smoothly instead
     if (
       settings.palmRejection &&
       e.pointerType === 'touch' &&
@@ -643,10 +689,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       panStartRef.current = {
         clientX: e.clientX,
         clientY: e.clientY,
-        vx: project.viewport.x,
-        vy: project.viewport.y,
+        vx: projectRef.current.viewport.x,
+        vy: projectRef.current.viewport.y,
       };
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeSetPointerCapture(e.currentTarget, e.pointerId);
       return;
     }
 
@@ -658,7 +704,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         y: e.clientY - rect.top,
         t: performance.now(),
       });
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeSetPointerCapture(e.currentTarget, e.pointerId);
       return;
     }
 
@@ -673,6 +719,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         setSelectedStrokeId(null);
         setSelectedIds([]);
         setEditingTextId(null);
+        // Dragging empty board in Select mode also pans the board smoothly
+        isPanningRef.current = true;
+        panStartRef.current = {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          vx: projectRef.current.viewport.x,
+          vy: projectRef.current.viewport.y,
+        };
+        safeSetPointerCapture(e.currentTarget, e.pointerId);
       }
       return;
     }
@@ -710,7 +765,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         opacity: 0,
         points: [],
       };
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeSetPointerCapture(e.currentTarget, e.pointerId);
       return;
     }
 
@@ -739,11 +794,44 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         points: [{ x: pt.x, y: pt.y, p }],
       };
       redrawInkCanvas();
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeSetPointerCapture(e.currentTarget, e.pointerId);
     }
   };
 
   const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, {
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+    }
+
+    if (activePointersRef.current.size >= 2 && pinchStartRef.current) {
+      const pts = Array.from(activePointersRef.current.values());
+      const midX = (pts[0].clientX + pts[1].clientX) / 2;
+      const midY = (pts[0].clientY + pts[1].clientY) / 2;
+      const dist = Math.max(
+        10,
+        Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY)
+      );
+      const ps = pinchStartRef.current;
+      const wrap = viewportRef.current;
+      const rect = wrap?.getBoundingClientRect();
+      const originX = rect ? ps.midX - rect.left : ps.midX;
+      const originY = rect ? ps.midY - rect.top : ps.midY;
+      const nextZoom = Math.max(0.25, Math.min(4, ps.zoom * (dist / ps.dist)));
+      const zoomRatio = nextZoom / ps.zoom;
+      const nx =
+        originX - (originX - ps.vx) * zoomRatio + (midX - ps.midX);
+      const ny =
+        originY - (originY - ps.vy) * zoomRatio + (midY - ps.midY);
+      onUpdateProject({
+        ...projectRef.current,
+        viewport: { x: nx, y: ny, zoom: nextZoom },
+      });
+      return;
+    }
+
     if (isPanningRef.current) {
       const dx = e.clientX - panStartRef.current.clientX;
       const dy = e.clientY - panStartRef.current.clientY;
@@ -784,7 +872,19 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     redrawInkCanvas();
   };
 
-  const handleBoardPointerUp = () => {
+  const handleBoardPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2) {
+      pinchStartRef.current = null;
+    }
+    try {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+
     if (isPanningRef.current) {
       isPanningRef.current = false;
       return;
@@ -805,16 +905,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     }));
   };
 
-  // Wheel Zoom centered at pointer
+  // Wheel Zoom centered at pointer + natural horizontal/vertical scroll
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
+    if (e.ctrlKey || Math.abs(e.deltaY) > 0 || Math.abs(e.deltaX) > 0) {
       const wrap = viewportRef.current;
       if (!wrap) return;
       const rect = wrap.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      if (e.ctrlKey || tool === 'pan') {
+      if (e.ctrlKey) {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.1 : 0.9;
         const oldZoom = project.viewport.zoom;
@@ -825,8 +925,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           ...project,
           viewport: { x: nx, y: ny, zoom: nextZoom },
         });
-      } else if (project.mode === 'infinite') {
-        // Natural vertical/horizontal scroll on infinite board
+      } else {
         onUpdateProject({
           ...project,
           viewport: {
@@ -2574,13 +2673,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         {/* Infinite Vector Canvas Viewport */}
         <div
           ref={viewportRef}
-          style={bgStyle}
+          style={{ ...bgStyle, touchAction: 'none' }}
           onPointerDown={handleBoardPointerDown}
           onPointerMove={handleBoardPointerMove}
           onPointerUp={handleBoardPointerUp}
           onPointerCancel={handleBoardPointerUp}
           onWheel={handleWheel}
-          className={`flex-1 relative overflow-hidden ${
+          className={`flex-1 relative overflow-hidden touch-none select-none ${
             tool === 'pan'
               ? 'cursor-grab active:cursor-grabbing'
               : tool === 'pen' || tool === 'finePen' || tool === 'thickPen' || tool === 'highlighter'
@@ -2833,9 +2932,36 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Bottom-Right Viewport Zoom & Reset Controls */}
+          {/* Bottom-Right Viewport Zoom, Pan & Reset Controls */}
           {(!presentationMode || !hideControlsInPresent) && (
-            <div className="absolute bottom-3 right-3 z-35 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#111a2e]/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs">
+            <div className="absolute bottom-3 right-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/90 dark:bg-[#111a2e]/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateProject({
+                    ...project,
+                    viewport: { ...project.viewport, x: project.viewport.x + 240 },
+                  })
+                }
+                className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                title="تحريك السبورة لليمين"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateProject({
+                    ...project,
+                    viewport: { ...project.viewport, x: project.viewport.x - 240 },
+                  })
+                }
+                className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                title="تحريك السبورة لليسار"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" />
               <button
                 type="button"
                 onClick={() => setZoomLevel(project.viewport.zoom - 0.15)}

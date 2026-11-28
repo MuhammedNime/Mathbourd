@@ -45,6 +45,20 @@
             try { return JSON.parse(JSON.stringify(val)); } catch (e) { return val; }
           };
         }
+        if (typeof String.prototype.replaceAll !== 'function') {
+          String.prototype.replaceAll = function (search, rep) {
+            return this.split(String(search)).join(String(rep));
+          };
+        }
+        if (typeof Object.fromEntries !== 'function') {
+          Object.fromEntries = function (entries) {
+            var obj = {};
+            if (entries && entries.length) {
+              for (var i = 0; i < entries.length; i++) obj[entries[i][0]] = entries[i][1];
+            }
+            return obj;
+          };
+        }
         if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -76,6 +90,11 @@
         window.addEventListener('unhandledrejection', function (ev) {
           if (!window.__MBS_BOOTED__) showBootError(ev && ev.reason && (ev.reason.message || ev.reason));
         });
+        window.setTimeout(function () {
+          if (!window.__MBS_BOOTED__) {
+            showBootError('المتصفح أو Android WebView على هذا الجهاز قديم جداً لتشغيل هذه النسخة المباشرة. قم بتثبيت ملف Release APK أو تحديث Android System WebView / Chrome.');
+          }
+        }, 7000);
       })();
     </script>
   </head>

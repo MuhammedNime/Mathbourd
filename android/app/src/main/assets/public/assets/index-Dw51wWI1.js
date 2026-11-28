@@ -1,5 +1,10 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/jspdf.es.min-ehaa1DS2.js","assets/defineProperty-V_h3eZNW.js","assets/PptxImportModal-D-FqWeRj.js","assets/loader-circle-D9GwTVdY.js","assets/upload-BujVUBBz.js","assets/type-CBsNjjUH.js","assets/pptxEngine-Bt9Yybpq.js","assets/BoardWorkspace-r2864hRI.js","assets/MediaLibraryModal-DhCX2s6r.js"])))=>i.map(i=>d[i]);
-// \0rolldown/runtime.js
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PptxImportModal-DomHV90a.js","assets/loader-circle-zcKLGvMg.js","assets/upload-DbK_VjRc.js","assets/type-Cu0lf7XD.js","assets/pptxEngine-Cf4W-Lv2.js","assets/BoardWorkspace-Bf9MVID_.js","assets/MediaLibraryModal-BDp3RIuV.js"])))=>i.map(i=>d[i]);
+import "data:text/javascript,\"assets/index-Dw51wWI1.js\";if(!import.meta.resolve)throw Error(\"import.meta.resolve not supported\")";
+export function __vite_legacy_guard() {
+	import.meta.url;
+	import("_").catch(() => 1);
+	(async function* () {})().next();
+}
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -206,10 +211,72 @@ if (typeof g.crypto !== "undefined" && typeof g.crypto.randomUUID !== "function"
 		configurable: true,
 		writable: true
 	});
-} catch {}
+} catch (_unused) {}
 if (typeof Element !== "undefined" && typeof Element.prototype.replaceChildren !== "function") Element.prototype.replaceChildren = function replaceChildren(...nodes) {
 	while (this.firstChild) this.removeChild(this.firstChild);
 	for (const n of nodes) this.appendChild(typeof n === "string" ? document.createTextNode(n) : n);
+};
+if (typeof String.prototype.replaceAll !== "function") Object.defineProperty(String.prototype, "replaceAll", {
+	value: function replaceAll(search, replacement) {
+		if (search instanceof RegExp) {
+			if (!search.global) throw new TypeError("String.prototype.replaceAll called with a non-global RegExp");
+			return this.replace(search, replacement);
+		}
+		return this.split(String(search)).join(String(replacement));
+	},
+	configurable: true,
+	writable: true
+});
+if (typeof Array.prototype.flat !== "function") Object.defineProperty(Array.prototype, "flat", {
+	value: function flat(depth = 1) {
+		const flatten = (arr, d) => d > 0 ? arr.reduce((acc, val) => acc.concat(Array.isArray(val) ? flatten(val, d - 1) : val), []) : arr.slice();
+		return flatten(this, depth);
+	},
+	configurable: true,
+	writable: true
+});
+if (typeof Array.prototype.flatMap !== "function") Object.defineProperty(Array.prototype, "flatMap", {
+	value: function flatMap(cb, thisArg) {
+		return this.map(cb, thisArg).flat(1);
+	},
+	configurable: true,
+	writable: true
+});
+if (typeof Object.fromEntries !== "function") Object.fromEntries = function fromEntries(entries) {
+	const obj = {};
+	for (const [k, v] of entries) obj[k] = v;
+	return obj;
+};
+if (typeof Promise.allSettled !== "function") Promise.allSettled = function allSettled(promises) {
+	return Promise.all(Array.from(promises).map((p) => Promise.resolve(p).then((value) => ({
+		status: "fulfilled",
+		value
+	}), (reason) => ({
+		status: "rejected",
+		reason
+	}))));
+};
+if (typeof Promise.prototype.finally !== "function") Promise.prototype.finally = function finallyPolyfill(onFinally) {
+	const P = this.constructor;
+	return this.then((value) => P.resolve(onFinally ? onFinally() : void 0).then(() => value), (reason) => P.resolve(onFinally ? onFinally() : void 0).then(() => {
+		throw reason;
+	}));
+};
+if (typeof g.ResizeObserver === "undefined" && typeof window !== "undefined") g.ResizeObserver = class ResizeObserverFallback {
+	constructor(cb) {
+		this.cb = cb;
+		this.handler = () => this.cb();
+	}
+	observe() {
+		window.addEventListener("resize", this.handler);
+		window.setTimeout(this.handler, 60);
+	}
+	unobserve() {
+		window.removeEventListener("resize", this.handler);
+	}
+	disconnect() {
+		window.removeEventListener("resize", this.handler);
+	}
 };
 // node_modules/react/cjs/react.production.js
 /**
@@ -967,7 +1034,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
 				});
 			}
-		} else null == options && Internals.d.M(href);
+		} else options ?? Internals.d.M(href);
 	};
 	exports.preload = function(href, options) {
 		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
@@ -1985,7 +2052,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 				}
 				defaultValue = children;
 			}
-			null == defaultValue && (defaultValue = "");
+			defaultValue ?? (defaultValue = "");
 			value = defaultValue;
 		}
 		defaultValue = getToStringValue(value);
@@ -4127,7 +4194,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 				index: 0
 			})));
 		}
-		null == memoCache && (memoCache = {
+		memoCache ?? (memoCache = {
 			data: [],
 			index: 0
 		});
@@ -10332,7 +10399,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		return !1;
 	}
 	function addFragmentHandleToInstance(instance, fragmentInstance) {
-		null == instance.reactFragments && (instance.reactFragments = /* @__PURE__ */ new Set());
+		instance.reactFragments ?? (instance.reactFragments = /* @__PURE__ */ new Set());
 		instance.reactFragments.add(fragmentInstance);
 	}
 	function commitNewChildToFragmentInstance(childInstance, fragmentInstance) {
@@ -10881,14 +10948,14 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		prior ? prior.parentNode.insertBefore(instance, prior.nextSibling) : (precedence = 9 === root.nodeType ? root.head : root, precedence.insertBefore(instance, precedence.firstChild));
 	}
 	function adoptPreloadPropsForStylesheet(stylesheetProps, preloadProps) {
-		null == stylesheetProps.crossOrigin && (stylesheetProps.crossOrigin = preloadProps.crossOrigin);
-		null == stylesheetProps.referrerPolicy && (stylesheetProps.referrerPolicy = preloadProps.referrerPolicy);
-		null == stylesheetProps.title && (stylesheetProps.title = preloadProps.title);
+		stylesheetProps.crossOrigin ?? (stylesheetProps.crossOrigin = preloadProps.crossOrigin);
+		stylesheetProps.referrerPolicy ?? (stylesheetProps.referrerPolicy = preloadProps.referrerPolicy);
+		stylesheetProps.title ?? (stylesheetProps.title = preloadProps.title);
 	}
 	function adoptPreloadPropsForScript(scriptProps, preloadProps) {
-		null == scriptProps.crossOrigin && (scriptProps.crossOrigin = preloadProps.crossOrigin);
-		null == scriptProps.referrerPolicy && (scriptProps.referrerPolicy = preloadProps.referrerPolicy);
-		null == scriptProps.integrity && (scriptProps.integrity = preloadProps.integrity);
+		scriptProps.crossOrigin ?? (scriptProps.crossOrigin = preloadProps.crossOrigin);
+		scriptProps.referrerPolicy ?? (scriptProps.referrerPolicy = preloadProps.referrerPolicy);
+		scriptProps.integrity ?? (scriptProps.integrity = preloadProps.integrity);
 	}
 	var tagCaches = null;
 	function getHydratableHoistableCache(type, keyAttribute, ownerDocument) {
@@ -11660,7 +11727,7 @@ async function shareBlobSmart(blob, fileName, mimeType, shareTitle) {
 			files: [file]
 		});
 		return;
-	} catch {}
+	} catch (_unused) {}
 	await saveBlobSmart(blob, fileName, mimeType);
 }
 // \0vite/preload-helper.js
@@ -11694,7 +11761,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	if (deps && deps.length > 0) {
 		let preloadedHrefs;
 		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
-		const cspNonce = (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.nonce) || (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.getAttribute("nonce"));
+		const cspNonce = cspNonceMeta?.nonce || cspNonceMeta?.getAttribute("nonce");
 		function allSettled(promises) {
 			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
 				status: "fulfilled",
@@ -11739,7 +11806,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 				link.href = dep.href;
 				if (cspNonce) link.setAttribute("nonce", cspNonce);
 				if (failedCssLink) delete failedCssLinks[dep.href];
-				if (failedCssLink === null || failedCssLink === void 0 ? void 0 : failedCssLink.isConnected) failedCssLink.replaceWith(link);
+				if (failedCssLink?.isConnected) failedCssLink.replaceWith(link);
 				else document.head.appendChild(link);
 				if (isCss) return new Promise((res, rej) => {
 					const handleSettle = (e) => {
@@ -12108,9 +12175,9 @@ async function exportProjectPdf(project, options) {
 	var _project$pages$projec;
 	const pagesToExport = options.scope === "current" ? [(_project$pages$projec = project.pages[project.activePageIndex]) !== null && _project$pages$projec !== void 0 ? _project$pages$projec : project.pages[0]] : project.pages;
 	const { jsPDF } = await __vitePreload(async () => {
-		const { jsPDF } = await import("./jspdf.es.min-ehaa1DS2.js");
+		const { jsPDF } = await import("./jspdf.es.min-Cxh3YSeg.js");
 		return { jsPDF };
-	}, __vite__mapDeps([0,1]));
+	}, []);
 	const is16x9 = options.format === "16x9";
 	const pdf = new jsPDF({
 		orientation: is16x9 ? "landscape" : options.orientation,
@@ -12131,6 +12198,62 @@ async function exportProjectPdf(project, options) {
 	}
 	const safeTitle = (project.title || "math_lesson").replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, "_");
 	await saveBlobSmart(pdf.output("blob"), `${safeTitle}.pdf`, "application/pdf");
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/typeof.js
+function _typeof(o) {
+	"@babel/helpers - typeof";
+	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
+		return typeof o;
+	} : function(o) {
+		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+	}, _typeof(o);
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/toPrimitive.js
+function toPrimitive(t, e) {
+	if ("object" != _typeof(t) || !t) return t;
+	var r;
+	if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) {
+		var i = r.call(t, e || "default");
+		if ("object" != _typeof(i)) return i;
+		throw new TypeError("@@toPrimitive must return a primitive value.");
+	}
+	return ("string" === e ? String : Number)(t);
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/toPropertyKey.js
+function toPropertyKey(t) {
+	var i = toPrimitive(t, "string");
+	return "symbol" == _typeof(i) ? i : i + "";
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/defineProperty.js
+function _defineProperty(e, r, t) {
+	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
+		value: t,
+		enumerable: !0,
+		configurable: !0,
+		writable: !0
+	}) : e[r] = t, e;
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/objectSpread2.js
+function ownKeys(e, r) {
+	var t = Object.keys(e);
+	if (Object.getOwnPropertySymbols) {
+		var o = Object.getOwnPropertySymbols(e);
+		r && (o = o.filter(function(r) {
+			return Object.getOwnPropertyDescriptor(e, r).enumerable;
+		})), t.push.apply(t, o);
+	}
+	return t;
+}
+function _objectSpread2(e) {
+	for (var r = 1; r < arguments.length; r++) {
+		var t = null != arguments[r] ? arguments[r] : {};
+		r % 2 ? ownKeys(Object(t), !0).forEach(function(r) {
+			_defineProperty(e, r, t[r]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function(r) {
+			Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r));
+		});
+	}
+	return e;
 }
 // src/storage/db.ts
 var DB_NAME = "MathBoardStudioDB";
@@ -12214,7 +12337,7 @@ async function getAllFromStore(storeName) {
 			req.onsuccess = () => resolve(req.result || []);
 			req.onerror = () => reject(req.error);
 		});
-	} catch {
+	} catch (_unused) {
 		return [];
 	}
 }
@@ -12227,7 +12350,7 @@ async function putInStore(storeName, item) {
 			tx.oncomplete = () => resolve();
 			tx.onerror = () => reject(tx.error);
 		});
-	} catch {}
+	} catch (_unused2) {}
 }
 async function deleteFromStore(storeName, id) {
 	try {
@@ -12238,7 +12361,7 @@ async function deleteFromStore(storeName, id) {
 			tx.oncomplete = () => resolve();
 			tx.onerror = () => reject(tx.error);
 		});
-	} catch {}
+	} catch (_unused3) {}
 }
 var StudioDB = {
 	async listProjects() {
@@ -12285,11 +12408,8 @@ var StudioDB = {
 				req.onsuccess = () => resolve(req.result);
 				req.onerror = () => reject(req.error);
 			});
-			return (row === null || row === void 0 ? void 0 : row.value) ? {
-				...DEFAULT_SETTINGS,
-				...row.value
-			} : DEFAULT_SETTINGS;
-		} catch {
+			return (row === null || row === void 0 ? void 0 : row.value) ? _objectSpread2(_objectSpread2({}, DEFAULT_SETTINGS), row.value) : DEFAULT_SETTINGS;
+		} catch (_unused4) {
 			return DEFAULT_SETTINGS;
 		}
 	},
@@ -13518,7 +13638,7 @@ var PWAInstallButton = () => {
 	})] });
 };
 // src/components/home/HomeDashboard.tsx
-var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-D-FqWeRj.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([2,3,4,5,6])));
+var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-DomHV90a.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([0,1,2,3,4])));
 var FOLDER_COLORS = [
 	"#0284c7",
 	"#d97706",
@@ -14051,7 +14171,7 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 														type: "button",
 														onClick: async () => {
 															const { exportProjectPptx } = await __vitePreload(async () => {
-																const { exportProjectPptx } = await import("./pptxEngine-Bt9Yybpq.js");
+																const { exportProjectPptx } = await import("./pptxEngine-Cf4W-Lv2.js");
 																return { exportProjectPptx };
 															}, []);
 															await exportProjectPptx(p, { scope: "all" });
@@ -14129,7 +14249,7 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 												type: "button",
 												onClick: async () => {
 													const { exportProjectPptx } = await __vitePreload(async () => {
-														const { exportProjectPptx } = await import("./pptxEngine-Bt9Yybpq.js");
+														const { exportProjectPptx } = await import("./pptxEngine-Cf4W-Lv2.js");
 														return { exportProjectPptx };
 													}, []);
 													await exportProjectPptx(p, { scope: "all" });
@@ -14413,10 +14533,10 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 	});
 };
 // src/App.tsx
-var BoardWorkspace = import_react.lazy(() => __vitePreload(() => import("./BoardWorkspace-r2864hRI.js").then((m) => ({ default: m.BoardWorkspace })), __vite__mapDeps([7,8,4,5])));
-var SettingsModal = import_react.lazy(() => __vitePreload(() => import("./SettingsModal--0NyD5t2.js").then((m) => ({ default: m.SettingsModal })), []));
-var MediaLibraryModal = import_react.lazy(() => __vitePreload(() => import("./MediaLibraryModal-DhCX2s6r.js").then((m) => ({ default: m.MediaLibraryModal })), __vite__mapDeps([8,4])));
-var VideosLibraryModal = import_react.lazy(() => __vitePreload(() => import("./VideosLibraryModal-5S0StGHN.js").then((m) => ({ default: m.VideosLibraryModal })), []));
+var BoardWorkspace = import_react.lazy(() => __vitePreload(() => import("./BoardWorkspace-Bf9MVID_.js").then((m) => ({ default: m.BoardWorkspace })), __vite__mapDeps([5,6,2,3])));
+var SettingsModal = import_react.lazy(() => __vitePreload(() => import("./SettingsModal-CopX_SzI.js").then((m) => ({ default: m.SettingsModal })), []));
+var MediaLibraryModal = import_react.lazy(() => __vitePreload(() => import("./MediaLibraryModal-BDp3RIuV.js").then((m) => ({ default: m.MediaLibraryModal })), __vite__mapDeps([6,2])));
+var VideosLibraryModal = import_react.lazy(() => __vitePreload(() => import("./VideosLibraryModal-DMETdt34.js").then((m) => ({ default: m.VideosLibraryModal })), []));
 function App() {
 	var _projects$find;
 	const [ready, setReady] = (0, import_react.useState)(false);
@@ -14481,7 +14601,7 @@ function App() {
 				setSettings(loadedSettings);
 				setMedia(loadedMedia);
 				setVideos(loadedVideos);
-			} catch {
+			} catch (_unused) {
 				if (!alive) return;
 				const starter = createStarterData(DEFAULT_SETTINGS);
 				setFolders(starter.folders);
@@ -14544,13 +14664,12 @@ function App() {
 		const src = projects.find((p) => p.id === id);
 		if (!src) return;
 		const now = Date.now();
-		const copy = {
-			...structuredClone(src),
+		const copy = _objectSpread2(_objectSpread2({}, structuredClone(src)), {}, {
 			id: makeId("lesson"),
 			title: `${src.title} (نسخة)`,
 			createdAt: now,
 			updatedAt: now
-		};
+		});
 		await StudioDB.saveProject(copy);
 		setProjects((prev) => [copy, ...prev]);
 		pushToast("تم نسخ الدرس بنجاح", "success");
@@ -14558,11 +14677,10 @@ function App() {
 	const handleRenameProject = (0, import_react.useCallback)(async (id, nextTitle) => {
 		const target = projects.find((p) => p.id === id);
 		if (!target) return;
-		const updated = {
-			...target,
+		const updated = _objectSpread2(_objectSpread2({}, target), {}, {
 			title: nextTitle,
 			updatedAt: Date.now()
-		};
+		});
 		await StudioDB.saveProject(updated);
 		setProjects((prev) => prev.map((p) => p.id === id ? updated : p));
 		pushToast("تمت إعادة تسمية الدرس", "success");
@@ -14576,11 +14694,10 @@ function App() {
 	const handleMoveProjectFolder = (0, import_react.useCallback)(async (projectId, folderId) => {
 		const target = projects.find((p) => p.id === projectId);
 		if (!target) return;
-		const updated = {
-			...target,
+		const updated = _objectSpread2(_objectSpread2({}, target), {}, {
 			folderId,
 			updatedAt: Date.now()
-		};
+		});
 		await StudioDB.saveProject(updated);
 		setProjects((prev) => prev.map((p) => p.id === projectId ? updated : p));
 		pushToast("تم نقل الدرس إلى المجلد", "success");
@@ -14599,14 +14716,8 @@ function App() {
 		await StudioDB.deleteFolder(id);
 		setFolders((prev) => prev.filter((f) => f.id !== id));
 		const affected = projects.filter((p) => p.folderId === id);
-		for (const p of affected) await StudioDB.saveProject({
-			...p,
-			folderId: null
-		});
-		setProjects((prev) => prev.map((p) => p.folderId === id ? {
-			...p,
-			folderId: null
-		} : p));
+		for (const p of affected) await StudioDB.saveProject(_objectSpread2(_objectSpread2({}, p), {}, { folderId: null }));
+		setProjects((prev) => prev.map((p) => p.folderId === id ? _objectSpread2(_objectSpread2({}, p), {}, { folderId: null }) : p));
 	}, [projects]);
 	const handleSaveSettings = (0, import_react.useCallback)(async (next) => {
 		setSettings(next);
@@ -14614,10 +14725,7 @@ function App() {
 		pushToast("تم حفظ الإعدادات", "success");
 	}, [pushToast]);
 	const handleToggleTheme = (0, import_react.useCallback)(() => {
-		const next = {
-			...settings,
-			theme: settings.theme === "dark" ? "light" : "dark"
-		};
+		const next = _objectSpread2(_objectSpread2({}, settings), {}, { theme: settings.theme === "dark" ? "light" : "dark" });
 		setSettings(next);
 		StudioDB.saveSettings(next).catch(() => {});
 	}, [settings]);
@@ -14636,10 +14744,7 @@ function App() {
 	const handleRenameVideo = (0, import_react.useCallback)(async (id, title) => {
 		const target = videos.find((v) => v.id === id);
 		if (!target) return;
-		const updated = {
-			...target,
-			title
-		};
+		const updated = _objectSpread2(_objectSpread2({}, target), {}, { title });
 		await StudioDB.saveVideo(updated);
 		setVideos((prev) => prev.map((v) => v.id === id ? updated : v));
 	}, [videos]);
@@ -14782,4 +14887,4 @@ if (!Boolean((_Capacitor = window.Capacitor) === null || _Capacitor === void 0 |
 	navigator.serviceWorker.register("/sw.js").catch(() => {});
 });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { require_react as A, drawStrokeOnContext as C, __vitePreload as D, renderPageToDataUrl as E, __require as M, __toESM as N, saveBlobSmart as O, drawGridOnCanvas as S, exportProjectPdf as T, makeId as _, Presentation as a, drawEquationElementOnContext as b, Pencil as c, Film as d, Download as f, createPageFromTemplate as g, createLucideIcon as h, Sun as i, __commonJSMin as j, shareBlobSmart as k, Moon as l, Check as m, X as n, Plus as o, Copy as p, Trash2 as r, Play as s, require_jsx_runtime as t, Image$1 as u, decodeHtmlEntities as v, drawTextElementOnContext as w, drawGeometryElementOnContext as x, downloadPagePng as y };
+export { saveBlobSmart as A, drawGeometryElementOnContext as C, exportProjectPdf as D, drawTextElementOnContext as E, __toESM as F, require_react as M, __commonJSMin as N, renderPageToDataUrl as O, __require as P, drawEquationElementOnContext as S, drawStrokeOnContext as T, makeId as _, Presentation as a, decodeHtmlEntities as b, Pencil as c, Film as d, Download as f, createPageFromTemplate as g, createLucideIcon as h, Sun as i, shareBlobSmart as j, __vitePreload as k, Moon as l, Check as m, X as n, Plus as o, Copy as p, Trash2 as r, Play as s, require_jsx_runtime as t, Image$1 as u, _objectSpread2 as v, drawGridOnCanvas as w, downloadPagePng as x, _defineProperty as y };

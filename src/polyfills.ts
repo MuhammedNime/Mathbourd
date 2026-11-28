@@ -234,3 +234,111 @@ if (typeof Element !== 'undefined' && typeof Element.prototype.replaceChildren !
     }
   };
 }
+
+if (typeof (String.prototype as any).replaceAll !== 'function') {
+  Object.defineProperty(String.prototype, 'replaceAll', {
+    value: function replaceAll(
+      this: string,
+      search: string | RegExp,
+      replacement: string | ((substring: string, ...args: any[]) => string)
+    ) {
+      if (search instanceof RegExp) {
+        if (!search.global) {
+          throw new TypeError('String.prototype.replaceAll called with a non-global RegExp');
+        }
+        return this.replace(search, replacement as any);
+      }
+      return this.split(String(search)).join(String(replacement));
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
+if (typeof (Array.prototype as any).flat !== 'function') {
+  Object.defineProperty(Array.prototype, 'flat', {
+    value: function flat(this: any[], depth = 1) {
+      const flatten = (arr: any[], d: number): any[] =>
+        d > 0
+          ? arr.reduce(
+              (acc, val) => acc.concat(Array.isArray(val) ? flatten(val, d - 1) : val),
+              []
+            )
+          : arr.slice();
+      return flatten(this, depth);
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
+if (typeof (Array.prototype as any).flatMap !== 'function') {
+  Object.defineProperty(Array.prototype, 'flatMap', {
+    value: function flatMap(this: any[], cb: any, thisArg?: any) {
+      return (this.map(cb, thisArg) as any).flat(1);
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
+if (typeof (Object as any).fromEntries !== 'function') {
+  (Object as any).fromEntries = function fromEntries(entries: Iterable<[PropertyKey, any]>) {
+    const obj: Record<PropertyKey, any> = {};
+    for (const [k, v] of entries) {
+      obj[k] = v;
+    }
+    return obj;
+  };
+}
+
+if (typeof (Promise as any).allSettled !== 'function') {
+  (Promise as any).allSettled = function allSettled(promises: Iterable<Promise<any>>) {
+    return Promise.all(
+      Array.from(promises).map((p) =>
+        Promise.resolve(p).then(
+          (value) => ({ status: 'fulfilled', value }),
+          (reason) => ({ status: 'rejected', reason })
+        )
+      )
+    );
+  };
+}
+
+if (typeof (Promise.prototype as any).finally !== 'function') {
+  (Promise.prototype as any).finally = function finallyPolyfill(
+    this: Promise<any>,
+    onFinally?: () => void
+  ) {
+    const P = this.constructor as PromiseConstructor;
+    return this.then(
+      (value) => P.resolve(onFinally ? onFinally() : undefined).then(() => value),
+      (reason) =>
+        P.resolve(onFinally ? onFinally() : undefined).then(() => {
+          throw reason;
+        })
+    );
+  };
+}
+
+if (typeof (g as any).ResizeObserver === 'undefined' && typeof window !== 'undefined') {
+  (g as any).ResizeObserver = class ResizeObserverFallback {
+    private cb: () => void;
+    private handler: () => void;
+    constructor(cb: () => void) {
+      this.cb = cb;
+      this.handler = () => this.cb();
+    }
+    observe() {
+      window.addEventListener('resize', this.handler);
+      window.setTimeout(this.handler, 60);
+    }
+    unobserve() {
+      window.removeEventListener('resize', this.handler);
+    }
+    disconnect() {
+      window.removeEventListener('resize', this.handler);
+    }
+  };
+}
+

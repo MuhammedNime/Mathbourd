@@ -1,8 +1,7 @@
-import { A as require_react, N as __toESM, _ as makeId, m as Check, n as X, t as require_jsx_runtime } from "./index-BHF6cmNY.js";
-import { t as _defineProperty } from "./defineProperty-V_h3eZNW.js";
-import { t as FileText } from "./MediaLibraryModal-DhCX2s6r.js";
-import { t as Upload } from "./upload-BujVUBBz.js";
-import { t as LoaderCircle } from "./loader-circle-D9GwTVdY.js";
+import { F as __toESM, M as require_react, _ as makeId, m as Check, n as X, t as require_jsx_runtime, y as _defineProperty } from "./index-Dw51wWI1.js";
+import { t as FileText } from "./MediaLibraryModal-BDp3RIuV.js";
+import { t as Upload } from "./upload-DbK_VjRc.js";
+import { t as LoaderCircle } from "./loader-circle-zcKLGvMg.js";
 // \0@oxc-project+runtime@0.160.0/helpers/esm/assertClassBrand.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 function _assertClassBrand(e, t, n) {
@@ -311,7 +310,7 @@ function assert(cond, msg) {
 	if (!cond) unreachable(msg);
 }
 function _isValidProtocol(url) {
-	switch (url === null || url === void 0 ? void 0 : url.protocol) {
+	switch (url?.protocol) {
 		case "http:":
 		case "https:":
 		case "ftp:":
@@ -324,8 +323,7 @@ function createValidAbsoluteUrl(url, baseUrl = null, options = null) {
 	if (!url) return null;
 	if (options && typeof url === "string") {
 		if (options.addDefaultProtocol && url.startsWith("www.")) {
-			const dots = url.match(/\./g);
-			if ((dots === null || dots === void 0 ? void 0 : dots.length) >= 2) url = `http://${url}`;
+			if (url.match(/\./g)?.length >= 2) url = `http://${url}`;
 		}
 		if (options.tryConvertEncoding) try {
 			url = stringToUTF8String(url);
@@ -399,7 +397,7 @@ var AbortException = class extends BaseException {
 	}
 };
 function bytesToString(bytes) {
-	if (typeof bytes !== "object" || (bytes === null || bytes === void 0 ? void 0 : bytes.length) === void 0) unreachable("Invalid argument for bytesToString");
+	if (typeof bytes !== "object" || bytes?.length === void 0) unreachable("Invalid argument for bytesToString");
 	const length = bytes.length;
 	const MAX_ARGUMENT_COUNT = 8192;
 	if (length < MAX_ARGUMENT_COUNT) return String.fromCharCode.apply(null, bytes);
@@ -454,7 +452,7 @@ var FeatureTest = class {
 		let ctx;
 		if (this.isOffscreenCanvasSupported) ctx = new OffscreenCanvas(1, 1).getContext("2d");
 		else if (typeof document !== "undefined") ctx = document.createElement("canvas").getContext("2d");
-		return shadow(this, "isCanvasFilterSupported", (ctx === null || ctx === void 0 ? void 0 : ctx.filter) !== void 0);
+		return shadow(this, "isCanvasFilterSupported", ctx?.filter !== void 0);
 	}
 	static get isAlphaColorInputSupported() {
 		if (typeof document === "undefined") return shadow(this, "isAlphaColorInputSupported", false);
@@ -839,8 +837,7 @@ var OutputScale = class OutputScale {
 	}
 };
 function applyOpacity(color, opacity) {
-	var _opacity;
-	opacity = MathClamp((_opacity = opacity) !== null && _opacity !== void 0 ? _opacity : 1, 0, 1);
+	opacity = MathClamp(opacity ?? 1, 0, 1);
 	const white = 255 * (1 - opacity);
 	return color.map((c) => Math.round(c * opacity + white));
 }
@@ -1086,13 +1083,12 @@ var XfaText = class XfaText {
 			styles: Object.create(null)
 		};
 		function walk(node) {
-			var _node$attributes;
 			if (!node) return;
 			let str = null;
 			const name = node.name;
 			if (name === "#text") str = node.value;
 			else if (!XfaText.shouldBuildText(name)) return;
-			else if (node === null || node === void 0 || (_node$attributes = node.attributes) === null || _node$attributes === void 0 ? void 0 : _node$attributes.textContent) str = node.attributes.textContent;
+			else if (node?.attributes?.textContent) str = node.attributes.textContent;
 			else if (node.value) str = node.value;
 			if (str !== null) items.push({ str });
 			if (!node.children) return;
@@ -1262,16 +1258,15 @@ var XfaLayer = class XfaLayer {
 				default: if (!isHTMLAnchorElement || key !== "href" && key !== "newWindow") html.setAttribute(key, value);
 			}
 		}
-		if (isHTMLAnchorElement) linkService === null || linkService === void 0 || linkService.addLinkAttributes(html, attributes.href, attributes.newWindow);
+		if (isHTMLAnchorElement) linkService?.addLinkAttributes(html, attributes.href, attributes.newWindow);
 		if (storage && attributes.dataId) this.setupStorage(html, attributes.dataId, element, storage);
 	}
 	static render(parameters) {
-		var _this$createElement, _root$attributes;
 		const storage = parameters.annotationStorage;
 		const linkService = parameters.linkService;
 		const root = parameters.xfaHtml;
 		const intent = parameters.intent || "display";
-		const rootHtml = (_this$createElement = _assertClassBrand(XfaLayer, this, _createElement).call(this, root.name, (_root$attributes = root.attributes) === null || _root$attributes === void 0 ? void 0 : _root$attributes.xmlns, intent)) !== null && _this$createElement !== void 0 ? _this$createElement : document.createElement("div");
+		const rootHtml = _assertClassBrand(XfaLayer, this, _createElement).call(this, root.name, root.attributes?.xmlns, intent) ?? document.createElement("div");
 		if (root.attributes) this.setAttributes({
 			html: rootHtml,
 			element: root,
@@ -1301,7 +1296,6 @@ var XfaLayer = class XfaLayer {
 			rootHtml
 		]];
 		while (stack.length > 0) {
-			var _child$attributes, _child$children;
 			const [parent, i, html] = stack.at(-1);
 			if (i + 1 === parent.children.length) {
 				stack.pop();
@@ -1316,7 +1310,7 @@ var XfaLayer = class XfaLayer {
 				html.append(node);
 				continue;
 			}
-			const childHtml = _assertClassBrand(XfaLayer, this, _createElement).call(this, name, (_child$attributes = child.attributes) === null || _child$attributes === void 0 ? void 0 : _child$attributes.xmlns, intent);
+			const childHtml = _assertClassBrand(XfaLayer, this, _createElement).call(this, name, child.attributes?.xmlns, intent);
 			if (!childHtml) continue;
 			html.append(childHtml);
 			if (child.attributes) this.setAttributes({
@@ -1326,7 +1320,7 @@ var XfaLayer = class XfaLayer {
 				intent,
 				linkService
 			});
-			if (((_child$children = child.children) === null || _child$children === void 0 ? void 0 : _child$children.length) > 0) stack.push([
+			if (child.children?.length > 0) stack.push([
 				child,
 				-1,
 				childHtml
@@ -1452,9 +1446,8 @@ function getPdfFilenameFromUrl(url, defaultFilename = "document.pdf") {
 	const filename = stripPath(newURL.pathname);
 	if (pdfRegex.test(filename)) return decode(filename);
 	if (newURL.searchParams.size > 0) {
-		var _getLast;
 		const getLast = (iterator) => [...iterator].findLast((v) => pdfRegex.test(v));
-		const name = (_getLast = getLast(newURL.searchParams.values())) !== null && _getLast !== void 0 ? _getLast : getLast(newURL.searchParams.keys());
+		const name = getLast(newURL.searchParams.values()) ?? getLast(newURL.searchParams.keys());
 		if (name) return decode(name);
 	}
 	if (newURL.hash) {
@@ -1470,9 +1463,8 @@ function getPdfFilenameFromUrl(url, defaultFilename = "document.pdf") {
 	return defaultFilename;
 }
 function isValidFetchUrl(url, baseUrl) {
-	var _res$protocol;
 	const res = baseUrl ? URL.parse(url, baseUrl) : URL.parse(url);
-	return /https?:/.test((_res$protocol = res === null || res === void 0 ? void 0 : res.protocol) !== null && _res$protocol !== void 0 ? _res$protocol : "");
+	return /https?:/.test(res?.protocol ?? "");
 }
 function noContextMenu(e) {
 	e.preventDefault();
@@ -1555,8 +1547,7 @@ var SupportedImageMimeTypes = /* @__PURE__ */ new Set([
 ]);
 var ColorScheme = class {
 	static get isDarkMode() {
-		var _window, _window$matchMedia;
-		return shadow(this, "isDarkMode", !!((_window = window) === null || _window === void 0 || (_window$matchMedia = _window.matchMedia) === null || _window$matchMedia === void 0 ? void 0 : _window$matchMedia.call(_window, "(prefers-color-scheme: dark)").matches));
+		return shadow(this, "isDarkMode", !!window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
 	}
 };
 var CSSConstants = class {
@@ -1646,15 +1637,13 @@ var EditorToolbar = class {
 		return _classPrivateFieldGet2(_toolbar, this);
 	}
 	hide() {
-		var _classPrivateFieldGet2$1;
 		_classPrivateFieldGet2(_toolbar, this).classList.add("hidden");
-		(_classPrivateFieldGet2$1 = _classPrivateFieldGet2(_colorPicker, this)) === null || _classPrivateFieldGet2$1 === void 0 || _classPrivateFieldGet2$1.hideDropdown();
+		_classPrivateFieldGet2(_colorPicker, this)?.hideDropdown();
 	}
 	show() {
-		var _classPrivateFieldGet3, _classPrivateFieldGet4;
 		_classPrivateFieldGet2(_toolbar, this).classList.remove("hidden");
-		(_classPrivateFieldGet3 = _classPrivateFieldGet2(_altText, this)) === null || _classPrivateFieldGet3 === void 0 || _classPrivateFieldGet3.shown();
-		(_classPrivateFieldGet4 = _classPrivateFieldGet2(_comment, this)) === null || _classPrivateFieldGet4 === void 0 || _classPrivateFieldGet4.shown();
+		_classPrivateFieldGet2(_altText, this)?.shown();
+		_classPrivateFieldGet2(_comment, this)?.shown();
 	}
 	addDeleteButton() {
 		const { editorType, _uiManager } = _classPrivateFieldGet2(_editor, this);
@@ -1703,10 +1692,9 @@ var EditorToolbar = class {
 	removeButton(name) {
 		switch (name) {
 			case "comment":
-				var _classPrivateFieldGet5, _classPrivateFieldGet6;
-				(_classPrivateFieldGet5 = _classPrivateFieldGet2(_comment, this)) === null || _classPrivateFieldGet5 === void 0 || _classPrivateFieldGet5.removeToolbarCommentButton();
+				_classPrivateFieldGet2(_comment, this)?.removeToolbarCommentButton();
 				_classPrivateFieldSet2(_comment, this, null);
-				(_classPrivateFieldGet6 = _classPrivateFieldGet2(_commentButtonDivider, this)) === null || _classPrivateFieldGet6 === void 0 || _classPrivateFieldGet6.remove();
+				_classPrivateFieldGet2(_commentButtonDivider, this)?.remove();
 				_classPrivateFieldSet2(_commentButtonDivider, this, null);
 		}
 	}
@@ -1737,9 +1725,8 @@ var EditorToolbar = class {
 		if (_classPrivateFieldGet2(_signatureDescriptionButton, this)) _classPrivateFieldGet2(_signatureDescriptionButton, this).title = description;
 	}
 	remove() {
-		var _classPrivateFieldGet7;
 		_classPrivateFieldGet2(_toolbar, this).remove();
-		(_classPrivateFieldGet7 = _classPrivateFieldGet2(_colorPicker, this)) === null || _classPrivateFieldGet7 === void 0 || _classPrivateFieldGet7.destroy();
+		_classPrivateFieldGet2(_colorPicker, this)?.destroy();
 		_classPrivateFieldSet2(_colorPicker, this, null);
 	}
 };
@@ -1858,9 +1845,8 @@ var CurrentPointers = class CurrentPointers {
 		(_pointerIds._ || (_pointerIds._ = /* @__PURE__ */ new Set())).add(pointerId);
 	}
 	static setPointer(pointerType, pointerId) {
-		var _pointerType$_;
 		_pointerId._ || (_pointerId._ = pointerId);
-		(_pointerType$_ = _pointerType._) !== null && _pointerType$_ !== void 0 || (_pointerType._ = pointerType);
+		_pointerType._ ?? (_pointerType._ = pointerType);
 	}
 	static setTimeStamp(timeStamp) {
 		_moveTimestamp._ = timeStamp;
@@ -1869,9 +1855,8 @@ var CurrentPointers = class CurrentPointers {
 		return _pointerId._ === pointerId;
 	}
 	static isSamePointerIdOrRemove(pointerId) {
-		var _pointerIds$_;
 		if (_pointerId._ === pointerId) return true;
-		(_pointerIds$_ = _pointerIds._) === null || _pointerIds$_ === void 0 || _pointerIds$_.delete(pointerId);
+		_pointerIds._?.delete(pointerId);
 		return false;
 	}
 	static isSamePointerType(pointerType) {
@@ -1884,8 +1869,7 @@ var CurrentPointers = class CurrentPointers {
 		return _moveTimestamp._ === timeStamp;
 	}
 	static isUsingMultiplePointers() {
-		var _pointerIds$_2;
-		return ((_pointerIds$_2 = _pointerIds._) === null || _pointerIds$_2 === void 0 ? void 0 : _pointerIds$_2.size) >= 1;
+		return _pointerIds._?.size >= 1;
 	}
 	static clearPointerType() {
 		_pointerType._ = null;
@@ -1965,7 +1949,7 @@ var ImageManager = class {
 		var _this$id5, _this$id6;
 		_classPrivateFieldGet2(_cache, this) || _classPrivateFieldSet2(_cache, this, /* @__PURE__ */ new Map());
 		let data = _classPrivateFieldGet2(_cache, this).get(id);
-		if (data === null || data === void 0 ? void 0 : data.bitmap) {
+		if (data?.bitmap) {
 			data.refCounter += 1;
 			return data;
 		}
@@ -1983,10 +1967,9 @@ var ImageManager = class {
 	}
 	getSvgUrl(id) {
 		const data = _classPrivateFieldGet2(_cache, this).get(id);
-		return !(data === null || data === void 0 ? void 0 : data.isSvg) ? null : data.svgUrl;
+		return !data?.isSvg ? null : data.svgUrl;
 	}
 	deleteId(id) {
-		var _bitmap$close;
 		_classPrivateFieldGet2(_cache, this) || _classPrivateFieldSet2(_cache, this, /* @__PURE__ */ new Map());
 		const data = _classPrivateFieldGet2(_cache, this).get(id);
 		if (!data) return;
@@ -1998,7 +1981,7 @@ var ImageManager = class {
 			canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
 			data.blobPromise = canvas.convertToBlob();
 		}
-		(_bitmap$close = bitmap.close) === null || _bitmap$close === void 0 || _bitmap$close.call(bitmap);
+		bitmap.close?.();
 		data.bitmap = null;
 	}
 	isValidId(id) {
@@ -2010,7 +1993,7 @@ async function _get(key, rawData) {
 	_classPrivateFieldGet2(_cache, this) || _classPrivateFieldSet2(_cache, this, /* @__PURE__ */ new Map());
 	let data = _classPrivateFieldGet2(_cache, this).get(key);
 	if (data === null) return null;
-	if (data === null || data === void 0 ? void 0 : data.bitmap) {
+	if (data?.bitmap) {
 		data.refCounter += 1;
 		return data;
 	}
@@ -2101,7 +2084,7 @@ var CommandManager = class {
 		_classPrivateFieldSet2(_locked, this, true);
 		const { undo, post } = _classPrivateFieldGet2(_commands, this)[_classPrivateFieldGet2(_position, this)];
 		undo();
-		post === null || post === void 0 || post();
+		post?.();
 		_classPrivateFieldSet2(_locked, this, false);
 		_classPrivateFieldSet2(_position, this, _classPrivateFieldGet2(_position, this) - 1);
 	}
@@ -2111,7 +2094,7 @@ var CommandManager = class {
 			_classPrivateFieldSet2(_locked, this, true);
 			const { cmd, post } = _classPrivateFieldGet2(_commands, this)[_classPrivateFieldGet2(_position, this)];
 			cmd();
-			post === null || post === void 0 || post();
+			post?.();
 			_classPrivateFieldSet2(_locked, this, false);
 		}
 	}
@@ -2199,9 +2182,8 @@ function _parseShortcut(value) {
 	return [keyPart, modifiers];
 }
 function _codeToKey(code) {
-	var _match$1$toLowerCase, _match$;
 	const match = /^(?:Key([A-Z])|(?:Digit|Numpad)(\d))$/.exec(code);
-	return !match ? null : (_match$1$toLowerCase = (_match$ = match[1]) === null || _match$ === void 0 ? void 0 : _match$.toLowerCase()) !== null && _match$1$toLowerCase !== void 0 ? _match$1$toLowerCase : match[2];
+	return !match ? null : match[1]?.toLowerCase() ?? match[2];
 }
 _defineProperty(KeyboardManager, "ALT", 1);
 _defineProperty(KeyboardManager, "CTRL", 2);
@@ -2529,29 +2511,28 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		this._editorUndoBar = editorUndoBar || null;
 		this._supportsPinchToZoom = supportsPinchToZoom !== false;
 		this._keepToolbarInPage = keepToolbarInPage === true;
-		commentManager === null || commentManager === void 0 || commentManager.setSidebarUiManager(this);
+		commentManager?.setSidebarUiManager(this);
 	}
 	destroy() {
-		var _classPrivateFieldGet8, _classPrivateFieldGet9, _classPrivateFieldGet10, _classPrivateFieldGet11, _classPrivateFieldGet12, _classPrivateFieldGet13, _classPrivateFieldGet14, _classPrivateFieldGet15, _this$_editorUndoBar;
-		(_classPrivateFieldGet8 = _classPrivateFieldGet2(_updateModeCapability, this)) === null || _classPrivateFieldGet8 === void 0 || _classPrivateFieldGet8.resolve();
+		_classPrivateFieldGet2(_updateModeCapability, this)?.resolve();
 		_classPrivateFieldSet2(_updateModeCapability, this, null);
-		(_classPrivateFieldGet9 = _classPrivateFieldGet2(_abortController, this)) === null || _classPrivateFieldGet9 === void 0 || _classPrivateFieldGet9.abort();
+		_classPrivateFieldGet2(_abortController, this)?.abort();
 		_classPrivateFieldSet2(_abortController, this, null);
 		this._signal = null;
 		for (const layer of _classPrivateFieldGet2(_allLayers, this).values()) layer.destroy();
 		_classPrivateFieldGet2(_allLayers, this).clear();
 		_classPrivateFieldGet2(_allEditors, this).clear();
 		_classPrivateFieldGet2(_editorsToRescale, this).clear();
-		(_classPrivateFieldGet10 = _classPrivateFieldGet2(_missingCanvases, this)) === null || _classPrivateFieldGet10 === void 0 || _classPrivateFieldGet10.clear();
+		_classPrivateFieldGet2(_missingCanvases, this)?.clear();
 		_classPrivateFieldSet2(_activeEditor, this, null);
 		_classPrivateFieldGet2(_selectedEditors, this).clear();
 		_classPrivateFieldGet2(_commandManager, this).destroy();
-		(_classPrivateFieldGet11 = _classPrivateFieldGet2(_altTextManager, this)) === null || _classPrivateFieldGet11 === void 0 || _classPrivateFieldGet11.destroy();
-		(_classPrivateFieldGet12 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet12 === void 0 || _classPrivateFieldGet12.destroy();
-		(_classPrivateFieldGet13 = _classPrivateFieldGet2(_signatureManager, this)) === null || _classPrivateFieldGet13 === void 0 || _classPrivateFieldGet13.destroy();
-		(_classPrivateFieldGet14 = _classPrivateFieldGet2(_floatingToolbar, this)) === null || _classPrivateFieldGet14 === void 0 || _classPrivateFieldGet14.hide();
+		_classPrivateFieldGet2(_altTextManager, this)?.destroy();
+		_classPrivateFieldGet2(_commentManager, this)?.destroy();
+		_classPrivateFieldGet2(_signatureManager, this)?.destroy();
+		_classPrivateFieldGet2(_floatingToolbar, this)?.hide();
 		_classPrivateFieldSet2(_floatingToolbar, this, null);
-		(_classPrivateFieldGet15 = _classPrivateFieldGet2(_mainHighlightColorPicker, this)) === null || _classPrivateFieldGet15 === void 0 || _classPrivateFieldGet15.destroy();
+		_classPrivateFieldGet2(_mainHighlightColorPicker, this)?.destroy();
 		_classPrivateFieldSet2(_mainHighlightColorPicker, this, null);
 		_classPrivateFieldSet2(_allEditableAnnotations, this, null);
 		if (_classPrivateFieldGet2(_focusMainContainerTimeoutId, this)) {
@@ -2562,7 +2543,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 			clearTimeout(_classPrivateFieldGet2(_translationTimeoutId, this));
 			_classPrivateFieldSet2(_translationTimeoutId, this, null);
 		}
-		(_this$_editorUndoBar = this._editorUndoBar) === null || _this$_editorUndoBar === void 0 || _this$_editorUndoBar.destroy();
+		this._editorUndoBar?.destroy();
 		_classPrivateFieldSet2(_pdfDocument, this, null);
 	}
 	combinedSignal(ac) {
@@ -2627,40 +2608,32 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_classPrivateFieldSet2(_mainHighlightColorPicker, this, colorPicker);
 	}
 	editAltText(editor, firstTime = false) {
-		var _classPrivateFieldGet16;
-		(_classPrivateFieldGet16 = _classPrivateFieldGet2(_altTextManager, this)) === null || _classPrivateFieldGet16 === void 0 || _classPrivateFieldGet16.editAltText(this, editor, firstTime);
+		_classPrivateFieldGet2(_altTextManager, this)?.editAltText(this, editor, firstTime);
 	}
 	hasCommentManager() {
 		return !!_classPrivateFieldGet2(_commentManager, this);
 	}
 	editComment(editor, posX, posY, options) {
-		var _classPrivateFieldGet17;
-		(_classPrivateFieldGet17 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet17 === void 0 || _classPrivateFieldGet17.showDialog(this, editor, posX, posY, options);
+		_classPrivateFieldGet2(_commentManager, this)?.showDialog(this, editor, posX, posY, options);
 	}
 	selectComment(pageIndex, uid) {
-		const layer = _classPrivateFieldGet2(_allLayers, this).get(pageIndex);
-		const editor = layer === null || layer === void 0 ? void 0 : layer.getEditorByUID(uid);
-		editor === null || editor === void 0 || editor.toggleComment(true, true);
+		(_classPrivateFieldGet2(_allLayers, this).get(pageIndex)?.getEditorByUID(uid))?.toggleComment(true, true);
 	}
 	updateComment(editor) {
-		var _classPrivateFieldGet18;
-		(_classPrivateFieldGet18 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet18 === void 0 || _classPrivateFieldGet18.updateComment(editor.getData());
+		_classPrivateFieldGet2(_commentManager, this)?.updateComment(editor.getData());
 	}
 	updatePopupColor(editor) {
-		var _classPrivateFieldGet19;
-		(_classPrivateFieldGet19 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet19 === void 0 || _classPrivateFieldGet19.updatePopupColor(editor);
+		_classPrivateFieldGet2(_commentManager, this)?.updatePopupColor(editor);
 	}
 	removeComment(editor) {
-		var _classPrivateFieldGet20;
-		(_classPrivateFieldGet20 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet20 === void 0 || _classPrivateFieldGet20.removeComments([editor.uid]);
+		_classPrivateFieldGet2(_commentManager, this)?.removeComments([editor.uid]);
 	}
 	deleteComment(editor, savedData) {
 		const undo = () => {
 			editor.comment = savedData;
 		};
 		const cmd = () => {
-			var _this$_editorUndoBar2;
-			(_this$_editorUndoBar2 = this._editorUndoBar) === null || _this$_editorUndoBar2 === void 0 || _this$_editorUndoBar2.show(undo, "comment");
+			this._editorUndoBar?.show(undo, "comment");
 			this.toggleComment(null);
 			editor.comment = null;
 		};
@@ -2671,16 +2644,13 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		});
 	}
 	toggleComment(editor, isSelected, visibility = void 0) {
-		var _classPrivateFieldGet21;
-		(_classPrivateFieldGet21 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet21 === void 0 || _classPrivateFieldGet21.toggleCommentPopup(editor, isSelected, visibility);
+		_classPrivateFieldGet2(_commentManager, this)?.toggleCommentPopup(editor, isSelected, visibility);
 	}
 	makeCommentColor(color, opacity) {
-		var _classPrivateFieldGet22;
-		return color && ((_classPrivateFieldGet22 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet22 === void 0 ? void 0 : _classPrivateFieldGet22.makeCommentColor(color, opacity)) || null;
+		return color && _classPrivateFieldGet2(_commentManager, this)?.makeCommentColor(color, opacity) || null;
 	}
 	getCommentDialogElement() {
-		var _classPrivateFieldGet23;
-		return ((_classPrivateFieldGet23 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet23 === void 0 ? void 0 : _classPrivateFieldGet23.dialogElement) || null;
+		return _classPrivateFieldGet2(_commentManager, this)?.dialogElement || null;
 	}
 	async waitForEditorsRendered(pageNumber) {
 		if (_classPrivateFieldGet2(_allLayers, this).has(pageNumber - 1)) return;
@@ -2695,8 +2665,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		await promise;
 	}
 	getSignature(editor) {
-		var _classPrivateFieldGet24;
-		(_classPrivateFieldGet24 = _classPrivateFieldGet2(_signatureManager, this)) === null || _classPrivateFieldGet24 === void 0 || _classPrivateFieldGet24.getSignature({
+		_classPrivateFieldGet2(_signatureManager, this)?.getSignature({
 			uiManager: this,
 			editor
 		});
@@ -2755,11 +2724,10 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_classPrivateFieldGet2(_editorsToRescale, this).delete(editor);
 	}
 	onScaleChanging({ scale }) {
-		var _classPrivateFieldGet25;
 		this.commitOrRemove();
 		this.viewParameters.realScale = scale * PixelsPerInch.PDF_TO_CSS_UNITS;
 		for (const editor of _classPrivateFieldGet2(_editorsToRescale, this)) editor.onScaleChanging();
-		(_classPrivateFieldGet25 = _classPrivateFieldGet2(_currentDrawingSession, this)) === null || _classPrivateFieldGet25 === void 0 || _classPrivateFieldGet25.onScaleChanging();
+		_classPrivateFieldGet2(_currentDrawingSession, this)?.onScaleChanging();
 	}
 	onRotationChanging({ pagesRotation }) {
 		this.commitOrRemove();
@@ -2777,7 +2745,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		const layer = _assertClassBrand(_AnnotationEditorUIManager_brand, this, _getLayerForTextLayer).call(this, textLayer);
 		const isNoneMode = _classPrivateFieldGet2(_mode, this) === AnnotationEditorType.NONE;
 		const callback = () => {
-			const editor = layer === null || layer === void 0 ? void 0 : layer.createAndAddNewEditor({
+			const editor = layer?.createAndAddNewEditor({
 				x: 0,
 				y: 0
 			}, false, {
@@ -2790,7 +2758,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 				text
 			});
 			if (isNoneMode) this.showAllEditors("highlight", true, true);
-			if (comment) editor === null || editor === void 0 || editor.editComment();
+			if (comment) editor?.editComment();
 		};
 		if (isNoneMode) {
 			this.switchToMode(AnnotationEditorType.HIGHLIGHT, callback);
@@ -2802,9 +2770,8 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		this.highlightSelection(methodOfCreation, true);
 	}
 	endCurrentEditing() {
-		var _this$currentLayer;
 		this.commitOrRemove();
-		(_this$currentLayer = this.currentLayer) === null || _this$currentLayer === void 0 || _this$currentLayer.endDrawingSession(false);
+		this.currentLayer?.endDrawingSession(false);
 	}
 	getAndRemoveDataFromAnnotationStorage(annotationId) {
 		if (!_classPrivateFieldGet2(_annotationStorage, this)) return null;
@@ -2872,9 +2839,8 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		}
 	}
 	copy(event) {
-		var _classPrivateFieldGet32;
 		event.preventDefault();
-		(_classPrivateFieldGet32 = _classPrivateFieldGet2(_activeEditor, this)) === null || _classPrivateFieldGet32 === void 0 || _classPrivateFieldGet32.commitOrRemove();
+		_classPrivateFieldGet2(_activeEditor, this)?.commitOrRemove();
 		if (!this.hasSelection) return;
 		const editors = [];
 		for (const editor of _classPrivateFieldGet2(_selectedEditors, this)) {
@@ -2974,7 +2940,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 			savedEditorsByPage.getOrInsertComputed(editor.pageIndex, makeArr).push(editor);
 		};
 		for (const editor of _classPrivateFieldGet2(_allEditors, this).values()) saveEditor(editor);
-		for (const [id, editor] of _classPrivateFieldGet2(_annotationStorage, this)) if (id.startsWith(AnnotationEditorPrefix) && !_classPrivateFieldGet2(_allEditors, this).has(id) && Number.isInteger(editor === null || editor === void 0 ? void 0 : editor.pageIndex)) saveEditor(editor);
+		for (const [id, editor] of _classPrivateFieldGet2(_annotationStorage, this)) if (id.startsWith(AnnotationEditorPrefix) && !_classPrivateFieldGet2(_allEditors, this).has(id) && Number.isInteger(editor?.pageIndex)) saveEditor(editor);
 	}
 	endUpdatePages() {
 		_classPrivateFieldSet2(_savedAllLayers, this, null);
@@ -3049,42 +3015,33 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_classPrivateFieldGet2(_allLayers, this).delete(layer.pageIndex);
 	}
 	async updateMode(mode, editId = null, isFromUser = false, isFromKeyboard = false, mustEnterInEditMode = false, editComment = false) {
-		var _classPrivateFieldGet33, _classPrivateFieldGet35;
 		if (_classPrivateFieldGet2(_mode, this) === mode) return;
 		if (_classPrivateFieldGet2(_updateModeCapability, this)) {
 			await _classPrivateFieldGet2(_updateModeCapability, this).promise;
 			if (!_classPrivateFieldGet2(_updateModeCapability, this)) return;
 		}
 		_classPrivateFieldSet2(_updateModeCapability, this, Promise.withResolvers());
-		(_classPrivateFieldGet33 = _classPrivateFieldGet2(_currentDrawingSession, this)) === null || _classPrivateFieldGet33 === void 0 || _classPrivateFieldGet33.commitOrRemove();
-		if (_classPrivateFieldGet2(_mode, this) === AnnotationEditorType.POPUP) {
-			var _classPrivateFieldGet34;
-			(_classPrivateFieldGet34 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet34 === void 0 || _classPrivateFieldGet34.hideSidebar();
-		}
-		(_classPrivateFieldGet35 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet35 === void 0 || _classPrivateFieldGet35.destroyPopup();
+		_classPrivateFieldGet2(_currentDrawingSession, this)?.commitOrRemove();
+		if (_classPrivateFieldGet2(_mode, this) === AnnotationEditorType.POPUP) _classPrivateFieldGet2(_commentManager, this)?.hideSidebar();
+		_classPrivateFieldGet2(_commentManager, this)?.destroyPopup();
 		_classPrivateFieldSet2(_mode, this, mode);
 		if (mode === AnnotationEditorType.NONE) {
-			var _this$_editorUndoBar3;
 			this.setEditingState(false);
 			_assertClassBrand(_AnnotationEditorUIManager_brand, this, _disableAll).call(this);
 			for (const editor of _classPrivateFieldGet2(_allEditors, this).values()) editor.hideStandaloneCommentButton();
-			(_this$_editorUndoBar3 = this._editorUndoBar) === null || _this$_editorUndoBar3 === void 0 || _this$_editorUndoBar3.hide();
+			this._editorUndoBar?.hide();
 			this.toggleComment(null);
 			_classPrivateFieldGet2(_updateModeCapability, this).resolve();
 			return;
 		}
 		for (const editor of _classPrivateFieldGet2(_allEditors, this).values()) editor.addStandaloneCommentButton();
-		if (mode === AnnotationEditorType.SIGNATURE) {
-			var _classPrivateFieldGet36;
-			await ((_classPrivateFieldGet36 = _classPrivateFieldGet2(_signatureManager, this)) === null || _classPrivateFieldGet36 === void 0 ? void 0 : _classPrivateFieldGet36.loadSignatures());
-		}
+		if (mode === AnnotationEditorType.SIGNATURE) await _classPrivateFieldGet2(_signatureManager, this)?.loadSignatures();
 		if (isFromUser) CurrentPointers.clearPointerType();
 		this.setEditingState(true);
 		await _assertClassBrand(_AnnotationEditorUIManager_brand, this, _enableAll).call(this);
 		this.unselectAll();
 		for (const layer of _classPrivateFieldGet2(_allLayers, this).values()) layer.updateMode(mode);
 		if (mode === AnnotationEditorType.POPUP) {
-			var _classPrivateFieldGet37;
 			_classPrivateFieldGet2(_allEditableAnnotations, this) || _classPrivateFieldSet2(_allEditableAnnotations, this, await _classPrivateFieldGet2(_pdfDocument, this).getAnnotationsByType(new Set(_classPrivateFieldGet2(_editorTypes, this).map((editorClass) => editorClass._editorType))));
 			const elementIds = /* @__PURE__ */ new Set();
 			const allComments = [];
@@ -3095,9 +3052,9 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 			}
 			for (const annotation of _classPrivateFieldGet2(_allEditableAnnotations, this)) {
 				const { id, popupRef, contentsObj } = annotation;
-				if (popupRef && (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) && !elementIds.has(id) && !_classPrivateFieldGet2(_deletedAnnotationsElementIds, this).has(id)) allComments.push(annotation);
+				if (popupRef && contentsObj?.str && !elementIds.has(id) && !_classPrivateFieldGet2(_deletedAnnotationsElementIds, this).has(id)) allComments.push(annotation);
 			}
-			(_classPrivateFieldGet37 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet37 === void 0 || _classPrivateFieldGet37.showSidebar(allComments);
+			_classPrivateFieldGet2(_commentManager, this)?.showSidebar(allComments);
 		}
 		if (!editId) {
 			if (isFromKeyboard) this.addNewEditorFromKeyboard();
@@ -3146,9 +3103,8 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		else for (const editorType of _classPrivateFieldGet2(_editorTypes, this)) editorType.updateDefaultParams(type, value);
 	}
 	showAllEditors(type, visible, updateButton = false) {
-		var _this$showAllStates$g, _classPrivateFieldGet38;
 		for (const editor of _classPrivateFieldGet2(_allEditors, this).values()) if (editor.editorType === type) editor.show(visible);
-		if (((_this$showAllStates$g = (_classPrivateFieldGet38 = _classPrivateFieldGet2(_showAllStates, this)) === null || _classPrivateFieldGet38 === void 0 ? void 0 : _classPrivateFieldGet38.get(AnnotationEditorParamsType.HIGHLIGHT_SHOW_ALL)) !== null && _this$showAllStates$g !== void 0 ? _this$showAllStates$g : true) !== visible) _assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateUI).call(this, [[AnnotationEditorParamsType.HIGHLIGHT_SHOW_ALL, visible]]);
+		if ((_classPrivateFieldGet2(_showAllStates, this)?.get(AnnotationEditorParamsType.HIGHLIGHT_SHOW_ALL) ?? true) !== visible) _assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateUI).call(this, [[AnnotationEditorParamsType.HIGHLIGHT_SHOW_ALL, visible]]);
 	}
 	enableWaiting(mustWait = false) {
 		if (_classPrivateFieldGet2(_isWaiting, this) === mustWait) return;
@@ -3177,15 +3133,9 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 			}, 0));
 		}
 		_classPrivateFieldGet2(_allEditors, this).delete(editor.id);
-		if (editor.annotationElementId) {
-			var _classPrivateFieldGet39;
-			(_classPrivateFieldGet39 = _classPrivateFieldGet2(_missingCanvases, this)) === null || _classPrivateFieldGet39 === void 0 || _classPrivateFieldGet39.delete(editor.annotationElementId);
-		}
+		if (editor.annotationElementId) _classPrivateFieldGet2(_missingCanvases, this)?.delete(editor.annotationElementId);
 		this.unselect(editor);
-		if (!editor.annotationElementId || !_classPrivateFieldGet2(_deletedAnnotationsElementIds, this).has(editor.annotationElementId)) {
-			var _classPrivateFieldGet40;
-			(_classPrivateFieldGet40 = _classPrivateFieldGet2(_annotationStorage, this)) === null || _classPrivateFieldGet40 === void 0 || _classPrivateFieldGet40.remove(editor.id);
-		}
+		if (!editor.annotationElementId || !_classPrivateFieldGet2(_deletedAnnotationsElementIds, this).has(editor.annotationElementId)) _classPrivateFieldGet2(_annotationStorage, this)?.remove(editor.id);
 	}
 	addDeletedAnnotationElement(editor) {
 		_classPrivateFieldGet2(_deletedAnnotationsElementIds, this).add(editor.annotationElementId);
@@ -3224,14 +3174,13 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateStates).call(this, { hasSelectedEditor: true });
 	}
 	setSelected(editor) {
-		var _classPrivateFieldGet41, _classPrivateFieldGet42;
 		this.updateToolbar({
 			mode: editor.mode,
 			editId: editor.uid
 		});
-		(_classPrivateFieldGet41 = _classPrivateFieldGet2(_currentDrawingSession, this)) === null || _classPrivateFieldGet41 === void 0 || _classPrivateFieldGet41.commitOrRemove();
+		_classPrivateFieldGet2(_currentDrawingSession, this)?.commitOrRemove();
 		for (const ed of _classPrivateFieldGet2(_selectedEditors, this)) if (ed !== editor) ed.unselect();
-		(_classPrivateFieldGet42 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet42 === void 0 || _classPrivateFieldGet42.destroyPopup();
+		_classPrivateFieldGet2(_commentManager, this)?.destroyPopup();
 		_classPrivateFieldGet2(_selectedEditors, this).clear();
 		_classPrivateFieldGet2(_selectedEditors, this).add(editor);
 		editor.select();
@@ -3253,14 +3202,13 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		return _classPrivateFieldGet2(_selectedEditors, this).size === 1 && this.firstSelectedEditor.isEnterHandled;
 	}
 	undo() {
-		var _this$_editorUndoBar4;
 		_classPrivateFieldGet2(_commandManager, this).undo();
 		_assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateStates).call(this, {
 			hasSomethingToUndo: _classPrivateFieldGet2(_commandManager, this).hasSomethingToUndo(),
 			hasSomethingToRedo: _classPrivateFieldGet2(_commandManager, this).hasSomethingToRedo(),
 			isEmpty: _assertClassBrand(_AnnotationEditorUIManager_brand, this, _isEmpty).call(this)
 		});
-		(_this$_editorUndoBar4 = this._editorUndoBar) === null || _this$_editorUndoBar4 === void 0 || _this$_editorUndoBar4.hide();
+		this._editorUndoBar?.hide();
 	}
 	redo() {
 		_classPrivateFieldGet2(_commandManager, this).redo();
@@ -3282,14 +3230,12 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_classPrivateFieldGet2(_commandManager, this).cleanType(type);
 	}
 	delete() {
-		var _this$currentLayer2;
 		this.commitOrRemove();
-		const drawingEditor = (_this$currentLayer2 = this.currentLayer) === null || _this$currentLayer2 === void 0 ? void 0 : _this$currentLayer2.endDrawingSession(true);
+		const drawingEditor = this.currentLayer?.endDrawingSession(true);
 		if (!this.hasSelection && !drawingEditor) return;
 		const editors = drawingEditor ? [drawingEditor] : [..._classPrivateFieldGet2(_selectedEditors, this)];
 		const cmd = () => {
-			var _this$_editorUndoBar5;
-			(_this$_editorUndoBar5 = this._editorUndoBar) === null || _this$_editorUndoBar5 === void 0 || _this$_editorUndoBar5.show(undo, editors.length === 1 ? editors[0].editorType : editors.length);
+			this._editorUndoBar?.show(undo, editors.length === 1 ? editors[0].editorType : editors.length);
 			for (const editor of editors) editor.remove();
 		};
 		const undo = () => {
@@ -3302,8 +3248,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		});
 	}
 	commitOrRemove() {
-		var _classPrivateFieldGet43;
-		(_classPrivateFieldGet43 = _classPrivateFieldGet2(_activeEditor, this)) === null || _classPrivateFieldGet43 === void 0 || _classPrivateFieldGet43.commitOrRemove();
+		_classPrivateFieldGet2(_activeEditor, this)?.commitOrRemove();
 	}
 	hasSomethingToControl() {
 		return _classPrivateFieldGet2(_activeEditor, this) || this.hasSelection;
@@ -3313,13 +3258,12 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		_assertClassBrand(_AnnotationEditorUIManager_brand, this, _selectEditors).call(this, _classPrivateFieldGet2(_allEditors, this).values());
 	}
 	unselectAll() {
-		var _classPrivateFieldGet44, _classPrivateFieldGet45;
 		if (_classPrivateFieldGet2(_activeEditor, this)) {
 			_classPrivateFieldGet2(_activeEditor, this).commitOrRemove();
 			if (_classPrivateFieldGet2(_mode, this) !== AnnotationEditorType.NONE) return;
 		}
-		if ((_classPrivateFieldGet44 = _classPrivateFieldGet2(_currentDrawingSession, this)) === null || _classPrivateFieldGet44 === void 0 ? void 0 : _classPrivateFieldGet44.commitOrRemove()) return;
-		(_classPrivateFieldGet45 = _classPrivateFieldGet2(_commentManager, this)) === null || _classPrivateFieldGet45 === void 0 || _classPrivateFieldGet45.destroyPopup();
+		if (_classPrivateFieldGet2(_currentDrawingSession, this)?.commitOrRemove()) return;
+		_classPrivateFieldGet2(_commentManager, this)?.destroyPopup();
 		if (!this.hasSelection) return;
 		for (const editor of _classPrivateFieldGet2(_selectedEditors, this)) editor.unselect();
 		_classPrivateFieldGet2(_selectedEditors, this).clear();
@@ -3424,8 +3368,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		} else editor.parent.addOrRebuild(editor);
 	}
 	get isEditorHandlingKeyboard() {
-		var _this$getActive;
-		return ((_this$getActive = this.getActive()) === null || _this$getActive === void 0 ? void 0 : _this$getActive.shouldGetKeyboardEvents()) || _classPrivateFieldGet2(_selectedEditors, this).size === 1 && this.firstSelectedEditor.shouldGetKeyboardEvents();
+		return this.getActive()?.shouldGetKeyboardEvents() || _classPrivateFieldGet2(_selectedEditors, this).size === 1 && this.firstSelectedEditor.shouldGetKeyboardEvents();
 	}
 	isActive(editor) {
 		return _classPrivateFieldGet2(_activeEditor, this) === editor;
@@ -3495,12 +3438,10 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		(_classPrivateFieldGet2(_changedExistingAnnotations, this) || _classPrivateFieldSet2(_changedExistingAnnotations, this, /* @__PURE__ */ new Map())).set(annotationElementId, id);
 	}
 	removeChangedExistingAnnotation({ annotationElementId }) {
-		var _classPrivateFieldGet46;
-		(_classPrivateFieldGet46 = _classPrivateFieldGet2(_changedExistingAnnotations, this)) === null || _classPrivateFieldGet46 === void 0 || _classPrivateFieldGet46.delete(annotationElementId);
+		_classPrivateFieldGet2(_changedExistingAnnotations, this)?.delete(annotationElementId);
 	}
 	renderAnnotationElement(annotation) {
-		var _classPrivateFieldGet47;
-		const editorId = (_classPrivateFieldGet47 = _classPrivateFieldGet2(_changedExistingAnnotations, this)) === null || _classPrivateFieldGet47 === void 0 ? void 0 : _classPrivateFieldGet47.get(annotation.data.id);
+		const editorId = _classPrivateFieldGet2(_changedExistingAnnotations, this)?.get(annotation.data.id);
 		if (!editorId) return;
 		const editor = _classPrivateFieldGet2(_annotationStorage, this).getRawValue(editorId);
 		if (!editor) return;
@@ -3508,8 +3449,7 @@ var AnnotationEditorUIManager = class AnnotationEditorUIManager {
 		editor.renderAnnotationElement(annotation);
 	}
 	setMissingCanvas(annotationId, annotationElementId, canvas) {
-		var _classPrivateFieldGet48;
-		const editor = (_classPrivateFieldGet48 = _classPrivateFieldGet2(_missingCanvases, this)) === null || _classPrivateFieldGet48 === void 0 ? void 0 : _classPrivateFieldGet48.get(annotationId);
+		const editor = _classPrivateFieldGet2(_missingCanvases, this)?.get(annotationId);
 		if (!editor) return;
 		editor.setCanvas(annotationElementId, canvas);
 		_classPrivateFieldGet2(_missingCanvases, this).delete(annotationId);
@@ -3537,12 +3477,10 @@ function _displayFloatingToolbar() {
 	_classPrivateFieldGet2(_floatingToolbar, this).show(textLayer, boxes, this.direction === "ltr");
 }
 function _selectionChange() {
-	var _classPrivateFieldGet28;
 	const selection = document.getSelection();
 	if (!selection || selection.isCollapsed) {
 		if (_classPrivateFieldGet2(_selectedTextNode, this)) {
-			var _classPrivateFieldGet26;
-			(_classPrivateFieldGet26 = _classPrivateFieldGet2(_floatingToolbar, this)) === null || _classPrivateFieldGet26 === void 0 || _classPrivateFieldGet26.hide();
+			_classPrivateFieldGet2(_floatingToolbar, this)?.hide();
 			_classPrivateFieldSet2(_selectedTextNode, this, null);
 			_assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateStates).call(this, { hasSelectedText: false });
 		}
@@ -3553,14 +3491,13 @@ function _selectionChange() {
 	const textLayer = _assertClassBrand(_AnnotationEditorUIManager_brand, this, _getAnchorElementForSelection).call(this, selection).closest(".textLayer");
 	if (!textLayer) {
 		if (_classPrivateFieldGet2(_selectedTextNode, this)) {
-			var _classPrivateFieldGet27;
-			(_classPrivateFieldGet27 = _classPrivateFieldGet2(_floatingToolbar, this)) === null || _classPrivateFieldGet27 === void 0 || _classPrivateFieldGet27.hide();
+			_classPrivateFieldGet2(_floatingToolbar, this)?.hide();
 			_classPrivateFieldSet2(_selectedTextNode, this, null);
 			_assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateStates).call(this, { hasSelectedText: false });
 		}
 		return;
 	}
-	(_classPrivateFieldGet28 = _classPrivateFieldGet2(_floatingToolbar, this)) === null || _classPrivateFieldGet28 === void 0 || _classPrivateFieldGet28.hide();
+	_classPrivateFieldGet2(_floatingToolbar, this)?.hide();
 	_classPrivateFieldSet2(_selectedTextNode, this, anchorNode);
 	_assertClassBrand(_AnnotationEditorUIManager_brand, this, _dispatchUpdateStates).call(this, { hasSelectedText: true });
 	if (_classPrivateFieldGet2(_mode, this) !== AnnotationEditorType.HIGHLIGHT && _classPrivateFieldGet2(_mode, this) !== AnnotationEditorType.NONE) return;
@@ -3568,20 +3505,20 @@ function _selectionChange() {
 	_classPrivateFieldSet2(_highlightWhenShiftUp, this, this.isShiftKeyDown);
 	if (!this.isShiftKeyDown) {
 		const activeLayer = _classPrivateFieldGet2(_mode, this) === AnnotationEditorType.HIGHLIGHT ? _assertClassBrand(_AnnotationEditorUIManager_brand, this, _getLayerForTextLayer).call(this, textLayer) : null;
-		activeLayer === null || activeLayer === void 0 || activeLayer.toggleDrawing();
+		activeLayer?.toggleDrawing();
 		if (_classPrivateFieldGet2(_isPointerDown, this)) {
 			const ac = new AbortController();
 			const signal = this.combinedSignal(ac);
 			const pointerup = (e) => {
 				if (e.type === "pointerup" && e.button !== 0) return;
 				ac.abort();
-				activeLayer === null || activeLayer === void 0 || activeLayer.toggleDrawing(true);
+				activeLayer?.toggleDrawing(true);
 				if (e.type === "pointerup") _assertClassBrand(_AnnotationEditorUIManager_brand, this, _onSelectEnd).call(this, "main_toolbar");
 			};
 			window.addEventListener("pointerup", pointerup, { signal });
 			window.addEventListener("blur", pointerup, { signal });
 		} else {
-			activeLayer === null || activeLayer === void 0 || activeLayer.toggleDrawing(true);
+			activeLayer?.toggleDrawing(true);
 			_assertClassBrand(_AnnotationEditorUIManager_brand, this, _onSelectEnd).call(this, "main_toolbar");
 		}
 	}
@@ -3601,8 +3538,7 @@ function _addFocusManager() {
 	window.addEventListener("blur", this.blur.bind(this), { signal });
 }
 function _removeFocusManager() {
-	var _classPrivateFieldGet29;
-	(_classPrivateFieldGet29 = _classPrivateFieldGet2(_focusManagerAC, this)) === null || _classPrivateFieldGet29 === void 0 || _classPrivateFieldGet29.abort();
+	_classPrivateFieldGet2(_focusManagerAC, this)?.abort();
 	_classPrivateFieldSet2(_focusManagerAC, this, null);
 }
 function _addKeyboardManager() {
@@ -3613,8 +3549,7 @@ function _addKeyboardManager() {
 	window.addEventListener("keyup", this.keyup.bind(this), { signal });
 }
 function _removeKeyboardManager() {
-	var _classPrivateFieldGet30;
-	(_classPrivateFieldGet30 = _classPrivateFieldGet2(_keyboardManagerAC, this)) === null || _classPrivateFieldGet30 === void 0 || _classPrivateFieldGet30.abort();
+	_classPrivateFieldGet2(_keyboardManagerAC, this)?.abort();
 	_classPrivateFieldSet2(_keyboardManagerAC, this, null);
 }
 function _addCopyPasteListeners() {
@@ -3626,8 +3561,7 @@ function _addCopyPasteListeners() {
 	document.addEventListener("paste", this.paste.bind(this), { signal });
 }
 function _removeCopyPasteListeners() {
-	var _classPrivateFieldGet31;
-	(_classPrivateFieldGet31 = _classPrivateFieldGet2(_copyPasteAC, this)) === null || _classPrivateFieldGet31 === void 0 || _classPrivateFieldGet31.abort();
+	_classPrivateFieldGet2(_copyPasteAC, this)?.abort();
 	_classPrivateFieldSet2(_copyPasteAC, this, null);
 }
 function _addDragAndDropListeners() {
@@ -3737,8 +3671,7 @@ var AltText = class AltText {
 		}));
 	}
 	static initialize(l10n) {
-		var _AltText$_l10n;
-		(_AltText$_l10n = AltText._l10n) !== null && _AltText$_l10n !== void 0 || (AltText._l10n = l10n);
+		AltText._l10n ?? (AltText._l10n = l10n);
 	}
 	async render() {
 		const altText = _classPrivateFieldSet2(_altTextButton, this, document.createElement("button"));
@@ -3800,8 +3733,7 @@ var AltText = class AltText {
 	}
 	toggleAltTextBadge(visibility = false) {
 		if (!_classPrivateFieldGet2(_useNewAltTextFlow, this) || _classPrivateFieldGet2(_altText2, this)) {
-			var _classPrivateFieldGet49;
-			(_classPrivateFieldGet49 = _classPrivateFieldGet2(_badge, this)) === null || _classPrivateFieldGet49 === void 0 || _classPrivateFieldGet49.remove();
+			_classPrivateFieldGet2(_badge, this)?.remove();
 			_classPrivateFieldSet2(_badge, this, null);
 			return;
 		}
@@ -3855,12 +3787,11 @@ var AltText = class AltText {
 		});
 	}
 	destroy() {
-		var _classPrivateFieldGet50, _classPrivateFieldGet51;
-		(_classPrivateFieldGet50 = _classPrivateFieldGet2(_altTextButton, this)) === null || _classPrivateFieldGet50 === void 0 || _classPrivateFieldGet50.remove();
+		_classPrivateFieldGet2(_altTextButton, this)?.remove();
 		_classPrivateFieldSet2(_altTextButton, this, null);
 		_classPrivateFieldSet2(_altTextButtonLabel, this, null);
 		_classPrivateFieldSet2(_altTextTooltip, this, null);
-		(_classPrivateFieldGet51 = _classPrivateFieldGet2(_badge, this)) === null || _classPrivateFieldGet51 === void 0 || _classPrivateFieldGet51.remove();
+		_classPrivateFieldGet2(_badge, this)?.remove();
 		_classPrivateFieldSet2(_badge, this, null);
 	}
 };
@@ -3871,20 +3802,17 @@ async function _setState() {
 	const button = _classPrivateFieldGet2(_altTextButton, this);
 	if (!button) return;
 	if (_classPrivateFieldGet2(_useNewAltTextFlow, this)) {
-		var _classPrivateFieldGet52;
 		button.classList.toggle("done", !!_classPrivateFieldGet2(_altText2, this));
 		button.setAttribute("data-l10n-id", _l10nNewButton._[_get_label.call(_assertClassBrand(_AltText_brand, this))]);
-		(_classPrivateFieldGet52 = _classPrivateFieldGet2(_altTextButtonLabel, this)) === null || _classPrivateFieldGet52 === void 0 || _classPrivateFieldGet52.setAttribute("data-l10n-id", _l10nNewButton._[`${_get_label.call(_assertClassBrand(_AltText_brand, this))}-label`]);
+		_classPrivateFieldGet2(_altTextButtonLabel, this)?.setAttribute("data-l10n-id", _l10nNewButton._[`${_get_label.call(_assertClassBrand(_AltText_brand, this))}-label`]);
 		if (!_classPrivateFieldGet2(_altText2, this)) {
-			var _classPrivateFieldGet53;
-			(_classPrivateFieldGet53 = _classPrivateFieldGet2(_altTextTooltip, this)) === null || _classPrivateFieldGet53 === void 0 || _classPrivateFieldGet53.remove();
+			_classPrivateFieldGet2(_altTextTooltip, this)?.remove();
 			return;
 		}
 	} else {
 		if (!_classPrivateFieldGet2(_altText2, this) && !_classPrivateFieldGet2(_altTextDecorative, this)) {
-			var _classPrivateFieldGet54;
 			button.classList.remove("done");
-			(_classPrivateFieldGet54 = _classPrivateFieldGet2(_altTextTooltip, this)) === null || _classPrivateFieldGet54 === void 0 || _classPrivateFieldGet54.remove();
+			_classPrivateFieldGet2(_altTextTooltip, this)?.remove();
 			return;
 		}
 		button.classList.add("done");
@@ -3910,12 +3838,11 @@ async function _setState() {
 			}, DELAY_TO_SHOW_TOOLTIP));
 		}, { signal });
 		button.addEventListener("mouseleave", () => {
-			var _classPrivateFieldGet55;
 			if (_classPrivateFieldGet2(_altTextTooltipTimeout, this)) {
 				clearTimeout(_classPrivateFieldGet2(_altTextTooltipTimeout, this));
 				_classPrivateFieldSet2(_altTextTooltipTimeout, this, null);
 			}
-			(_classPrivateFieldGet55 = _classPrivateFieldGet2(_altTextTooltip, this)) === null || _classPrivateFieldGet55 === void 0 || _classPrivateFieldGet55.classList.remove("show");
+			_classPrivateFieldGet2(_altTextTooltip, this)?.classList.remove("show");
 		}, { signal });
 	}
 	if (_classPrivateFieldGet2(_altTextDecorative, this)) tooltip.setAttribute("data-l10n-id", "pdfjs-editor-alt-text-decorative-tooltip");
@@ -3924,8 +3851,7 @@ async function _setState() {
 		tooltip.textContent = _classPrivateFieldGet2(_altText2, this);
 	}
 	if (!tooltip.parentNode) button.append(tooltip);
-	const element = _classPrivateFieldGet2(_editor2, this).getElementForAltText();
-	element === null || element === void 0 || element.setAttribute("aria-describedby", tooltip.id);
+	_classPrivateFieldGet2(_editor2, this).getElementForAltText()?.setAttribute("aria-describedby", tooltip.id);
 }
 var _l10nNewButton = { _: null };
 _defineProperty(AltText, "_l10n", null);
@@ -3975,8 +3901,7 @@ var Comment = class {
 	}
 	focusButton() {
 		setTimeout(() => {
-			var _ref, _this$commentStandalo;
-			(_ref = (_this$commentStandalo = _classPrivateFieldGet2(_commentStandaloneButton, this)) !== null && _this$commentStandalo !== void 0 ? _this$commentStandalo : _classPrivateFieldGet2(_commentToolbarButton, this)) === null || _ref === void 0 || _ref.focus();
+			(_classPrivateFieldGet2(_commentStandaloneButton, this) ?? _classPrivateFieldGet2(_commentToolbarButton, this))?.focus();
 		}, 0);
 	}
 	onUpdatedColor() {
@@ -3986,8 +3911,7 @@ var Comment = class {
 		_classPrivateFieldGet2(_editor3, this)._uiManager.updatePopupColor(_classPrivateFieldGet2(_editor3, this));
 	}
 	get commentButtonWidth() {
-		var _this$commentStandalo2, _classPrivateFieldGet56;
-		return ((_this$commentStandalo2 = (_classPrivateFieldGet56 = _classPrivateFieldGet2(_commentStandaloneButton, this)) === null || _classPrivateFieldGet56 === void 0 ? void 0 : _classPrivateFieldGet56.getBoundingClientRect().width) !== null && _this$commentStandalo2 !== void 0 ? _this$commentStandalo2 : 0) / _classPrivateFieldGet2(_editor3, this).parent.boundingClientRect.width;
+		return (_classPrivateFieldGet2(_commentStandaloneButton, this)?.getBoundingClientRect().width ?? 0) / _classPrivateFieldGet2(_editor3, this).parent.boundingClientRect.width;
 	}
 	get commentPopupPositionInLayer() {
 		if (_classPrivateFieldGet2(_popupPosition, this)) return _classPrivateFieldGet2(_popupPosition, this);
@@ -4003,13 +3927,11 @@ var Comment = class {
 		return _classPrivateFieldGet2(_popupPosition, this) === null;
 	}
 	removeStandaloneCommentButton() {
-		var _classPrivateFieldGet57;
-		(_classPrivateFieldGet57 = _classPrivateFieldGet2(_commentStandaloneButton, this)) === null || _classPrivateFieldGet57 === void 0 || _classPrivateFieldGet57.remove();
+		_classPrivateFieldGet2(_commentStandaloneButton, this)?.remove();
 		_classPrivateFieldSet2(_commentStandaloneButton, this, null);
 	}
 	removeToolbarCommentButton() {
-		var _classPrivateFieldGet58;
-		(_classPrivateFieldGet58 = _classPrivateFieldGet2(_commentToolbarButton, this)) === null || _classPrivateFieldGet58 === void 0 || _classPrivateFieldGet58.remove();
+		_classPrivateFieldGet2(_commentToolbarButton, this)?.remove();
 		_classPrivateFieldSet2(_commentToolbarButton, this, null);
 	}
 	setCommentButtonStates({ selected, hasPopup }) {
@@ -4084,10 +4006,9 @@ var Comment = class {
 	}
 	shown() {}
 	destroy() {
-		var _classPrivateFieldGet59, _classPrivateFieldGet60;
-		(_classPrivateFieldGet59 = _classPrivateFieldGet2(_commentToolbarButton, this)) === null || _classPrivateFieldGet59 === void 0 || _classPrivateFieldGet59.remove();
+		_classPrivateFieldGet2(_commentToolbarButton, this)?.remove();
 		_classPrivateFieldSet2(_commentToolbarButton, this, null);
-		(_classPrivateFieldGet60 = _classPrivateFieldGet2(_commentStandaloneButton, this)) === null || _classPrivateFieldGet60 === void 0 || _classPrivateFieldGet60.remove();
+		_classPrivateFieldGet2(_commentStandaloneButton, this)?.remove();
 		_classPrivateFieldSet2(_commentStandaloneButton, this, null);
 		_classPrivateFieldSet2(_text, this, "");
 		_classPrivateFieldSet2(_richText, this, null);
@@ -4220,18 +4141,16 @@ var TouchManager = class {
 		return 4 / OutputScale.pixelRatio;
 	}
 	destroy() {
-		var _classPrivateFieldGet70, _classPrivateFieldGet71;
 		_assertClassBrand(_TouchManager_brand, this, _endGesture).call(this);
 		_classPrivateFieldGet2(_touchIds, this).clear();
-		(_classPrivateFieldGet70 = _classPrivateFieldGet2(_touchManagerAC, this)) === null || _classPrivateFieldGet70 === void 0 || _classPrivateFieldGet70.abort();
+		_classPrivateFieldGet2(_touchManagerAC, this)?.abort();
 		_classPrivateFieldSet2(_touchManagerAC, this, null);
-		(_classPrivateFieldGet71 = _classPrivateFieldGet2(_pointerDownAC, this)) === null || _classPrivateFieldGet71 === void 0 || _classPrivateFieldGet71.abort();
+		_classPrivateFieldGet2(_pointerDownAC, this)?.abort();
 		_classPrivateFieldSet2(_pointerDownAC, this, null);
 	}
 };
 function _onTouchStart(evt) {
-	var _classPrivateFieldGet61;
-	if ((_classPrivateFieldGet61 = _classPrivateFieldGet2(_isPinchingDisabled, this)) === null || _classPrivateFieldGet61 === void 0 ? void 0 : _classPrivateFieldGet61.call(this)) return;
+	if (_classPrivateFieldGet2(_isPinchingDisabled, this)?.call(this)) return;
 	_assertClassBrand(_TouchManager_brand, this, _pruneTouchIds).call(this, evt);
 	const touchIds = _classPrivateFieldGet2(_touchIds, this);
 	for (const { identifier } of evt.changedTouches) touchIds.add(identifier);
@@ -4240,7 +4159,6 @@ function _onTouchStart(evt) {
 		return;
 	}
 	if (!_classPrivateFieldGet2(_touchMoveAC, this)) {
-		var _classPrivateFieldGet62;
 		_classPrivateFieldSet2(_touchMoveAC, this, new AbortController());
 		const signal = AbortSignal.any([_classPrivateFieldGet2(_signal2, this), _classPrivateFieldGet2(_touchMoveAC, this).signal]);
 		const container = _classPrivateFieldGet2(_container2, this);
@@ -4258,7 +4176,7 @@ function _onTouchStart(evt) {
 		container.addEventListener("pointermove", stopEvent, opt);
 		container.addEventListener("pointercancel", preventDefault, opt);
 		container.addEventListener("pointerup", preventDefault, opt);
-		(_classPrivateFieldGet62 = _classPrivateFieldGet2(_onPinchStart, this)) === null || _classPrivateFieldGet62 === void 0 || _classPrivateFieldGet62.call(this);
+		_classPrivateFieldGet2(_onPinchStart, this)?.call(this);
 	}
 	_classPrivateFieldSet2(_ownsGesture, this, stopTouchEvent(evt));
 	_assertClassBrand(_TouchManager_brand, this, _setTouchInfo).call(this, evt);
@@ -4275,8 +4193,7 @@ function _armPointerDown() {
 	};
 	const cancelPointerDown = (e) => {
 		if (e.pointerType === "touch") {
-			var _classPrivateFieldGet63;
-			(_classPrivateFieldGet63 = _classPrivateFieldGet2(_pointerDownAC, this)) === null || _classPrivateFieldGet63 === void 0 || _classPrivateFieldGet63.abort();
+			_classPrivateFieldGet2(_pointerDownAC, this)?.abort();
 			_classPrivateFieldSet2(_pointerDownAC, this, null);
 		}
 	};
@@ -4302,9 +4219,8 @@ function _getTrackedTouches(evt) {
 	return touches;
 }
 function _setTouchInfo(evt) {
-	var _classPrivateFieldGet64;
 	const touches = _assertClassBrand(_TouchManager_brand, this, _getTrackedTouches).call(this, evt);
-	if (touches.length !== 2 || ((_classPrivateFieldGet64 = _classPrivateFieldGet2(_isPinchingStopped, this)) === null || _classPrivateFieldGet64 === void 0 ? void 0 : _classPrivateFieldGet64.call(this))) {
+	if (touches.length !== 2 || _classPrivateFieldGet2(_isPinchingStopped, this)?.call(this)) {
 		_classPrivateFieldSet2(_touchInfo, this, null);
 		return;
 	}
@@ -4321,7 +4237,6 @@ function _setTouchInfo(evt) {
 	});
 }
 function _onTouchMove(evt) {
-	var _classPrivateFieldGet68;
 	if (!_classPrivateFieldGet2(_touchInfo, this)) return;
 	const touches = _assertClassBrand(_TouchManager_brand, this, _getTrackedTouches).call(this, evt);
 	if (touches.length !== 2) return;
@@ -4356,10 +4271,7 @@ function _onTouchMove(evt) {
 	const pDistance = Math.hypot(prevGapX, prevGapY);
 	const minDistance = _classPrivateFieldGet2(_isPinching, this) ? this.MIN_TOUCH_DISTANCE_TO_SCALE : this.MIN_TOUCH_DISTANCE_TO_PINCH + 2 * translation;
 	if (distance < MIN_TOUCH_SPAN || pDistance < MIN_TOUCH_SPAN || Math.abs(pDistance - distance) <= minDistance) {
-		if (dx || dy) {
-			var _classPrivateFieldGet65;
-			(_classPrivateFieldGet65 = _classPrivateFieldGet2(_onPanning, this)) === null || _classPrivateFieldGet65 === void 0 || _classPrivateFieldGet65.call(this, dx, dy);
-		}
+		if (dx || dy) _classPrivateFieldGet2(_onPanning, this)?.call(this, dx, dy);
 		return;
 	}
 	touchInfo.touch0X = screen0X;
@@ -4370,10 +4282,7 @@ function _onTouchMove(evt) {
 	if (!_classPrivateFieldGet2(_isPinching, this)) {
 		_classPrivateFieldSet2(_isPinching, this, true);
 		_classPrivateFieldSet2(_unconfirmedPinch, this, direction);
-		if (dx || dy) {
-			var _classPrivateFieldGet66;
-			(_classPrivateFieldGet66 = _classPrivateFieldGet2(_onPanning, this)) === null || _classPrivateFieldGet66 === void 0 || _classPrivateFieldGet66.call(this, dx, dy);
-		}
+		if (dx || dy) _classPrivateFieldGet2(_onPanning, this)?.call(this, dx, dy);
 		return;
 	}
 	if (_classPrivateFieldGet2(_unconfirmedPinch, this)) {
@@ -4381,14 +4290,11 @@ function _onTouchMove(evt) {
 		_classPrivateFieldSet2(_unconfirmedPinch, this, 0);
 		if (direction !== unconfirmed && Math.abs(distance - pDistance) <= 2 * translation) {
 			_classPrivateFieldSet2(_isPinching, this, false);
-			if (dx || dy) {
-				var _classPrivateFieldGet67;
-				(_classPrivateFieldGet67 = _classPrivateFieldGet2(_onPanning, this)) === null || _classPrivateFieldGet67 === void 0 || _classPrivateFieldGet67.call(this, dx, dy);
-			}
+			if (dx || dy) _classPrivateFieldGet2(_onPanning, this)?.call(this, dx, dy);
 			return;
 		}
 	}
-	(_classPrivateFieldGet68 = _classPrivateFieldGet2(_onPinching, this)) === null || _classPrivateFieldGet68 === void 0 || _classPrivateFieldGet68.call(this, [pPanX, pPanY], pDistance, distance, dx, dy);
+	_classPrivateFieldGet2(_onPinching, this)?.call(this, [pPanX, pPanY], pDistance, distance, dx, dy);
 }
 function _onTouchEnd(evt) {
 	_assertClassBrand(_TouchManager_brand, this, _pruneTouchIds).call(this, evt);
@@ -4407,10 +4313,9 @@ function _endGesture() {
 	_classPrivateFieldSet2(_unconfirmedPinch, this, 0);
 	_classPrivateFieldSet2(_ownsGesture, this, false);
 	if (_classPrivateFieldGet2(_touchMoveAC, this)) {
-		var _classPrivateFieldGet69;
 		_classPrivateFieldGet2(_touchMoveAC, this).abort();
 		_classPrivateFieldSet2(_touchMoveAC, this, null);
-		(_classPrivateFieldGet69 = _classPrivateFieldGet2(_onPinchEnd, this)) === null || _classPrivateFieldGet69 === void 0 || _classPrivateFieldGet69.call(this);
+		_classPrivateFieldGet2(_onPinchEnd, this)?.call(this);
 	}
 }
 var _accessibilityData = /* @__PURE__ */ new WeakMap();
@@ -4577,16 +4482,15 @@ var AnnotationEditor = class AnnotationEditor {
 		fakeEditor._uiManager.addToAnnotationStorage(fakeEditor);
 	}
 	static initialize(l10n, _uiManager) {
-		var _AnnotationEditor$_l, _AnnotationEditor$_l2, _AnnotationEditor$_l3;
-		(_AnnotationEditor$_l = AnnotationEditor._l10n) !== null && _AnnotationEditor$_l !== void 0 || (AnnotationEditor._l10n = l10n);
-		(_AnnotationEditor$_l2 = AnnotationEditor._l10nAlert) !== null && _AnnotationEditor$_l2 !== void 0 || (AnnotationEditor._l10nAlert = Object.freeze({
+		AnnotationEditor._l10n ?? (AnnotationEditor._l10n = l10n);
+		AnnotationEditor._l10nAlert ?? (AnnotationEditor._l10nAlert = Object.freeze({
 			highlight: "pdfjs-editor-highlight-added-alert",
 			freetext: "pdfjs-editor-freetext-added-alert",
 			ink: "pdfjs-editor-ink-added-alert",
 			stamp: "pdfjs-editor-stamp-added-alert",
 			signature: "pdfjs-editor-signature-added-alert"
 		}));
-		(_AnnotationEditor$_l3 = AnnotationEditor._l10nResizer) !== null && _AnnotationEditor$_l3 !== void 0 || (AnnotationEditor._l10nResizer = Object.freeze({
+		AnnotationEditor._l10nResizer ?? (AnnotationEditor._l10nResizer = Object.freeze({
 			topLeft: "pdfjs-editor-resizer-top-left",
 			topMiddle: "pdfjs-editor-resizer-top-middle",
 			topRight: "pdfjs-editor-resizer-top-right",
@@ -4617,9 +4521,8 @@ var AnnotationEditor = class AnnotationEditor {
 		return _classPrivateFieldGet2(_isDraggable, this);
 	}
 	set _isDraggable(value) {
-		var _this$div;
 		_classPrivateFieldSet2(_isDraggable, this, value);
-		(_this$div = this.div) === null || _this$div === void 0 || _this$div.classList.toggle("draggable", value);
+		this.div?.classList.toggle("draggable", value);
 	}
 	get uid() {
 		return this.annotationElementId || this.id;
@@ -4665,9 +4568,8 @@ var AnnotationEditor = class AnnotationEditor {
 			this.pageIndex = parent.pageIndex;
 			this.pageDimensions = parent.pageDimensions;
 		} else {
-			var _classPrivateFieldGet72;
 			_assertClassBrand(_AnnotationEditor_brand, this, _stopResizing).call(this);
-			(_classPrivateFieldGet72 = _classPrivateFieldGet2(_fakeAnnotation, this)) === null || _classPrivateFieldGet72 === void 0 || _classPrivateFieldGet72.remove();
+			_classPrivateFieldGet2(_fakeAnnotation, this)?.remove();
 			_classPrivateFieldSet2(_fakeAnnotation, this, null);
 		}
 		this.parent = parent;
@@ -4678,12 +4580,10 @@ var AnnotationEditor = class AnnotationEditor {
 		else _classPrivateFieldSet2(_hasBeenClicked, this, false);
 	}
 	focusout(event) {
-		var _this$parent;
 		if (!this._focusEventsAllowed || !this.isAttachedToDOM) return;
-		const target = event.relatedTarget;
-		if (target === null || target === void 0 ? void 0 : target.closest(`#${this.id}`)) return;
+		if (event.relatedTarget?.closest(`#${this.id}`)) return;
 		event.preventDefault();
-		if (!((_this$parent = this.parent) === null || _this$parent === void 0 ? void 0 : _this$parent.isMultipleSelection)) this.commitOrRemove();
+		if (!this.parent?.isMultipleSelection) this.commitOrRemove();
 	}
 	commitOrRemove() {
 		if (this.isEmpty()) this.remove();
@@ -4778,7 +4678,6 @@ var AnnotationEditor = class AnnotationEditor {
 		return true;
 	}
 	fixAndSetPosition(rotation = this.rotation) {
-		var _this$_editToolbar;
 		const { div: { style }, pageDimensions: [pageWidth, pageHeight] } = this;
 		let { x, y, width, height } = this;
 		width *= pageWidth;
@@ -4787,8 +4686,8 @@ var AnnotationEditor = class AnnotationEditor {
 		y *= pageHeight;
 		let tx = 0;
 		let ty = 0;
-		const toolbar = this._uiManager._keepToolbarInPage && ((_this$_editToolbar = this._editToolbar) === null || _this$_editToolbar === void 0 ? void 0 : _this$_editToolbar.div);
-		if (toolbar === null || toolbar === void 0 ? void 0 : toolbar.offsetParent) {
+		const toolbar = this._uiManager._keepToolbarInPage && this._editToolbar?.div;
+		if (toolbar?.offsetParent) {
 			const scale = this.parentScale;
 			const toolbarLeft = toolbar.offsetLeft + this.div.clientLeft;
 			const toolbarTop = toolbar.offsetTop + this.div.clientTop;
@@ -4864,8 +4763,7 @@ var AnnotationEditor = class AnnotationEditor {
 	}
 	_onResizing() {}
 	altTextFinish() {
-		var _classPrivateFieldGet75;
-		(_classPrivateFieldGet75 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet75 === void 0 || _classPrivateFieldGet75.finish();
+		_classPrivateFieldGet2(_altText3, this)?.finish();
 	}
 	get toolbarButtons() {
 		return null;
@@ -4881,22 +4779,18 @@ var AnnotationEditor = class AnnotationEditor {
 		return this._editToolbar;
 	}
 	addCommentButtonInToolbar() {
-		var _this$_editToolbar2;
-		(_this$_editToolbar2 = this._editToolbar) === null || _this$_editToolbar2 === void 0 || _this$_editToolbar2.addButtonBefore("comment", this.addCommentButton(), ".deleteButton");
+		this._editToolbar?.addButtonBefore("comment", this.addCommentButton(), ".deleteButton");
 	}
 	removeCommentButtonFromToolbar() {
-		var _this$_editToolbar3;
-		(_this$_editToolbar3 = this._editToolbar) === null || _this$_editToolbar3 === void 0 || _this$_editToolbar3.removeButton("comment");
+		this._editToolbar?.removeButton("comment");
 	}
 	removeEditToolbar() {
-		var _this$_editToolbar4, _classPrivateFieldGet76;
-		(_this$_editToolbar4 = this._editToolbar) === null || _this$_editToolbar4 === void 0 || _this$_editToolbar4.remove();
+		this._editToolbar?.remove();
 		this._editToolbar = null;
-		(_classPrivateFieldGet76 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet76 === void 0 || _classPrivateFieldGet76.destroy();
+		_classPrivateFieldGet2(_altText3, this)?.destroy();
 	}
 	addContainer(container) {
-		var _this$_editToolbar5;
-		const editToolbarDiv = (_this$_editToolbar5 = this._editToolbar) === null || _this$_editToolbar5 === void 0 ? void 0 : _this$_editToolbar5.div;
+		const editToolbarDiv = this._editToolbar?.div;
 		if (editToolbarDiv) editToolbarDiv.before(container);
 		else this.div.append(container);
 	}
@@ -4915,35 +4809,29 @@ var AnnotationEditor = class AnnotationEditor {
 		return _classPrivateFieldGet2(_altText3, this);
 	}
 	get altTextData() {
-		var _classPrivateFieldGet77;
-		return (_classPrivateFieldGet77 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet77 === void 0 ? void 0 : _classPrivateFieldGet77.data;
+		return _classPrivateFieldGet2(_altText3, this)?.data;
 	}
 	set altTextData(data) {
 		if (!_classPrivateFieldGet2(_altText3, this)) return;
 		_classPrivateFieldGet2(_altText3, this).data = data;
 	}
 	get guessedAltText() {
-		var _classPrivateFieldGet78;
-		return (_classPrivateFieldGet78 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet78 === void 0 ? void 0 : _classPrivateFieldGet78.guessedText;
+		return _classPrivateFieldGet2(_altText3, this)?.guessedText;
 	}
 	async setGuessedAltText(text) {
-		var _classPrivateFieldGet79;
-		await ((_classPrivateFieldGet79 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet79 === void 0 ? void 0 : _classPrivateFieldGet79.setGuessedText(text));
+		await _classPrivateFieldGet2(_altText3, this)?.setGuessedText(text);
 	}
 	serializeAltText(isForCopying) {
-		var _classPrivateFieldGet80;
-		return (_classPrivateFieldGet80 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet80 === void 0 ? void 0 : _classPrivateFieldGet80.serialize(isForCopying);
+		return _classPrivateFieldGet2(_altText3, this)?.serialize(isForCopying);
 	}
 	hasAltText() {
 		return !!_classPrivateFieldGet2(_altText3, this) && !_classPrivateFieldGet2(_altText3, this).isEmpty();
 	}
 	hasAltTextData() {
-		var _this$altText$hasData, _classPrivateFieldGet81;
-		return (_this$altText$hasData = (_classPrivateFieldGet81 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet81 === void 0 ? void 0 : _classPrivateFieldGet81.hasData()) !== null && _this$altText$hasData !== void 0 ? _this$altText$hasData : false;
+		return _classPrivateFieldGet2(_altText3, this)?.hasData() ?? false;
 	}
 	focusCommentButton() {
-		var _classPrivateFieldGet82;
-		(_classPrivateFieldGet82 = _classPrivateFieldGet2(_comment2, this)) === null || _classPrivateFieldGet82 === void 0 || _classPrivateFieldGet82.focusButton();
+		_classPrivateFieldGet2(_comment2, this)?.focusButton();
 	}
 	addCommentButton() {
 		return this.canAddComment ? _classPrivateFieldGet2(_comment2, this) || _classPrivateFieldSet2(_comment2, this, new Comment(this)) : null;
@@ -4963,11 +4851,9 @@ var AnnotationEditor = class AnnotationEditor {
 		_classPrivateFieldSet2(_commentStandaloneButton2, this, null);
 	}
 	hideStandaloneCommentButton() {
-		var _classPrivateFieldGet83;
-		(_classPrivateFieldGet83 = _classPrivateFieldGet2(_commentStandaloneButton2, this)) === null || _classPrivateFieldGet83 === void 0 || _classPrivateFieldGet83.classList.add("hidden");
+		_classPrivateFieldGet2(_commentStandaloneButton2, this)?.classList.add("hidden");
 	}
 	get comment() {
-		var _this$opacity;
 		if (!_classPrivateFieldGet2(_comment2, this)) return null;
 		const { data: { richText, text, date, deleted } } = _classPrivateFieldGet2(_comment2, this);
 		return {
@@ -4976,7 +4862,7 @@ var AnnotationEditor = class AnnotationEditor {
 			date,
 			deleted,
 			color: this.getNonHCMColor(),
-			opacity: (_this$opacity = this.opacity) !== null && _this$opacity !== void 0 ? _this$opacity : 1
+			opacity: this.opacity ?? 1
 		};
 	}
 	set comment(value) {
@@ -5002,12 +4888,10 @@ var AnnotationEditor = class AnnotationEditor {
 		if (storedData) this.updateFromAnnotationLayer(storedData);
 	}
 	get hasEditedComment() {
-		var _classPrivateFieldGet84;
-		return (_classPrivateFieldGet84 = _classPrivateFieldGet2(_comment2, this)) === null || _classPrivateFieldGet84 === void 0 ? void 0 : _classPrivateFieldGet84.hasBeenEdited();
+		return _classPrivateFieldGet2(_comment2, this)?.hasBeenEdited();
 	}
 	get hasDeletedComment() {
-		var _classPrivateFieldGet85;
-		return (_classPrivateFieldGet85 = _classPrivateFieldGet2(_comment2, this)) === null || _classPrivateFieldGet85 === void 0 ? void 0 : _classPrivateFieldGet85.isDeleted();
+		return _classPrivateFieldGet2(_comment2, this)?.isDeleted();
 	}
 	get hasComment() {
 		return !!_classPrivateFieldGet2(_comment2, this) && !_classPrivateFieldGet2(_comment2, this).isEmpty() && !_classPrivateFieldGet2(_comment2, this).isDeleted();
@@ -5051,7 +4935,6 @@ var AnnotationEditor = class AnnotationEditor {
 		return this.parent.boundingClientRect;
 	}
 	render() {
-		var _this$_uiManager$_edi;
 		const div = this.div = document.createElement("div");
 		div.setAttribute("data-editor-rotation", (360 - this.rotation) % 360);
 		div.className = this.name;
@@ -5076,7 +4959,7 @@ var AnnotationEditor = class AnnotationEditor {
 		]);
 		_assertClassBrand(_AnnotationEditor_brand, this, _addTouchManager).call(this);
 		this.addStandaloneCommentButton();
-		(_this$_uiManager$_edi = this._uiManager._editorUndoBar) === null || _this$_uiManager$_edi === void 0 || _this$_uiManager$_edi.hide();
+		this._uiManager._editorUndoBar?.hide();
 		return div;
 	}
 	pointerdown(event) {
@@ -5097,9 +4980,8 @@ var AnnotationEditor = class AnnotationEditor {
 	moveInDOM() {
 		if (_classPrivateFieldGet2(_moveInDOMTimeout, this)) clearTimeout(_classPrivateFieldGet2(_moveInDOMTimeout, this));
 		_classPrivateFieldSet2(_moveInDOMTimeout, this, setTimeout(() => {
-			var _this$parent2;
 			_classPrivateFieldSet2(_moveInDOMTimeout, this, null);
-			(_this$parent2 = this.parent) === null || _this$parent2 === void 0 || _this$parent2.moveEditorInDOM(this);
+			this.parent?.moveEditorInDOM(this);
 		}, 0));
 	}
 	_setParentAndPosition(parent, x, y) {
@@ -5186,8 +5068,7 @@ var AnnotationEditor = class AnnotationEditor {
 		return this.color && AnnotationEditor._colorManager.convert(this._uiManager.getNonHCMColor(this.color));
 	}
 	onUpdatedColor() {
-		var _classPrivateFieldGet88;
-		(_classPrivateFieldGet88 = _classPrivateFieldGet2(_comment2, this)) === null || _classPrivateFieldGet88 === void 0 || _classPrivateFieldGet88.onUpdatedColor();
+		_classPrivateFieldGet2(_comment2, this)?.onUpdatedColor();
 	}
 	getData() {
 		const { comment: { text: str, color, date, opacity, deleted, richText }, uid: id, pageIndex, creationDate, modificationDate } = this;
@@ -5241,23 +5122,21 @@ var AnnotationEditor = class AnnotationEditor {
 	rotate(_angle) {}
 	resize() {}
 	serializeDeleted() {
-		var _this$_initialData;
 		return {
 			id: this.annotationElementId,
 			deleted: true,
 			pageIndex: this.pageIndex,
-			popupRef: ((_this$_initialData = this._initialData) === null || _this$_initialData === void 0 ? void 0 : _this$_initialData.popupRef) || ""
+			popupRef: this._initialData?.popupRef || ""
 		};
 	}
 	serialize(isForCopying = false, context = null) {
-		var _this$_initialData2;
 		return {
 			annotationType: this.mode,
 			pageIndex: this.pageIndex,
 			rect: this.getPDFRect(),
 			rotation: this.rotation,
 			structTreeParentId: this._structTreeParentId,
-			popupRef: ((_this$_initialData2 = this._initialData) === null || _this$_initialData2 === void 0 ? void 0 : _this$_initialData2.popupRef) || ""
+			popupRef: this._initialData?.popupRef || ""
 		};
 	}
 	static async deserialize(data, parent, uiManager) {
@@ -5284,11 +5163,10 @@ var AnnotationEditor = class AnnotationEditor {
 		return !!this.annotationElementId && (this.deleted || this.serialize() !== null);
 	}
 	remove() {
-		var _classPrivateFieldGet89, _classPrivateFieldGet90, _classPrivateFieldGet91;
-		(_classPrivateFieldGet89 = _classPrivateFieldGet2(_focusAC, this)) === null || _classPrivateFieldGet89 === void 0 || _classPrivateFieldGet89.abort();
+		_classPrivateFieldGet2(_focusAC, this)?.abort();
 		_classPrivateFieldSet2(_focusAC, this, null);
 		if (!this.isEmpty()) this.commit();
-		(_classPrivateFieldGet90 = _classPrivateFieldGet2(_touchManager, this)) === null || _classPrivateFieldGet90 === void 0 || _classPrivateFieldGet90.destroy();
+		_classPrivateFieldGet2(_touchManager, this)?.destroy();
 		_classPrivateFieldSet2(_touchManager, this, null);
 		if (this.parent) this.parent.remove(this);
 		else this._uiManager.removeEditor(this);
@@ -5304,7 +5182,7 @@ var AnnotationEditor = class AnnotationEditor {
 			_classPrivateFieldSet2(_telemetryTimeouts, this, null);
 		}
 		this.parent = null;
-		(_classPrivateFieldGet91 = _classPrivateFieldGet2(_fakeAnnotation, this)) === null || _classPrivateFieldGet91 === void 0 || _classPrivateFieldGet91.remove();
+		_classPrivateFieldGet2(_fakeAnnotation, this)?.remove();
 		_classPrivateFieldSet2(_fakeAnnotation, this, null);
 	}
 	get isResizable() {
@@ -5346,8 +5224,7 @@ var AnnotationEditor = class AnnotationEditor {
 		return this.div;
 	}
 	setCommentButtonStates(options) {
-		var _classPrivateFieldGet92;
-		(_classPrivateFieldGet92 = _classPrivateFieldGet2(_comment2, this)) === null || _classPrivateFieldGet92 === void 0 || _classPrivateFieldGet92.setCommentButtonStates(options);
+		_classPrivateFieldGet2(_comment2, this)?.setCommentButtonStates(options);
 	}
 	keydown(event) {
 		if (!this.isResizable || event.target !== this.div || event.key !== "Enter") return;
@@ -5408,39 +5285,33 @@ var AnnotationEditor = class AnnotationEditor {
 		this.div.focus();
 	}
 	select() {
-		var _this$div2, _classPrivateFieldGet93;
 		if (this.isSelected && this._editToolbar) {
 			this._editToolbar.show();
 			return;
 		}
 		this.isSelected = true;
 		this.makeResizable();
-		(_this$div2 = this.div) === null || _this$div2 === void 0 || _this$div2.classList.add("selectedEditor");
+		this.div?.classList.add("selectedEditor");
 		if (!this._editToolbar) {
 			this.addEditToolbar().then(() => {
-				var _this$div3;
-				if ((_this$div3 = this.div) === null || _this$div3 === void 0 ? void 0 : _this$div3.classList.contains("selectedEditor")) _assertClassBrand(_AnnotationEditor_brand, this, _showEditToolbar).call(this);
+				if (this.div?.classList.contains("selectedEditor")) _assertClassBrand(_AnnotationEditor_brand, this, _showEditToolbar).call(this);
 			});
 			return;
 		}
 		_assertClassBrand(_AnnotationEditor_brand, this, _showEditToolbar).call(this);
-		(_classPrivateFieldGet93 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet93 === void 0 || _classPrivateFieldGet93.toggleAltTextBadge(false);
+		_classPrivateFieldGet2(_altText3, this)?.toggleAltTextBadge(false);
 	}
 	focus() {
-		if (this.div && !this.div.contains(document.activeElement)) setTimeout(() => {
-			var _this$div4;
-			return (_this$div4 = this.div) === null || _this$div4 === void 0 ? void 0 : _this$div4.focus({ preventScroll: true });
-		}, 0);
+		if (this.div && !this.div.contains(document.activeElement)) setTimeout(() => this.div?.focus({ preventScroll: true }), 0);
 	}
 	unselect() {
-		var _classPrivateFieldGet94, _this$div5, _this$div6, _this$_editToolbar7, _classPrivateFieldGet95;
 		if (!this.isSelected) return;
 		this.isSelected = false;
-		(_classPrivateFieldGet94 = _classPrivateFieldGet2(_resizersDiv, this)) === null || _classPrivateFieldGet94 === void 0 || _classPrivateFieldGet94.classList.add("hidden");
-		(_this$div5 = this.div) === null || _this$div5 === void 0 || _this$div5.classList.remove("selectedEditor");
-		if ((_this$div6 = this.div) === null || _this$div6 === void 0 ? void 0 : _this$div6.contains(document.activeElement)) this._uiManager.currentLayer.div.focus({ preventScroll: true });
-		(_this$_editToolbar7 = this._editToolbar) === null || _this$_editToolbar7 === void 0 || _this$_editToolbar7.hide();
-		(_classPrivateFieldGet95 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet95 === void 0 || _classPrivateFieldGet95.toggleAltTextBadge(true);
+		_classPrivateFieldGet2(_resizersDiv, this)?.classList.add("hidden");
+		this.div?.classList.remove("selectedEditor");
+		if (this.div?.contains(document.activeElement)) this._uiManager.currentLayer.div.focus({ preventScroll: true });
+		this._editToolbar?.hide();
+		_classPrivateFieldGet2(_altText3, this)?.toggleAltTextBadge(true);
 		this.hideCommentPopup();
 	}
 	hideCommentPopup() {
@@ -5564,7 +5435,7 @@ var AnnotationEditor = class AnnotationEditor {
 	}
 	resetAnnotationElement(annotation) {
 		const { firstElementChild } = annotation.container;
-		if ((firstElementChild === null || firstElementChild === void 0 ? void 0 : firstElementChild.nodeName) === "DIV" && firstElementChild.classList.contains("annotationContent")) firstElementChild.remove();
+		if (firstElementChild?.nodeName === "DIV" && firstElementChild.classList.contains("annotationContent")) firstElementChild.remove();
 	}
 };
 _AnnotationEditor = AnnotationEditor;
@@ -5649,11 +5520,10 @@ function _createResizers() {
 	this.div.prepend(_classPrivateFieldGet2(_resizersDiv, this));
 }
 function _resizerPointerdown(name, event) {
-	var _classPrivateFieldGet73;
 	event.preventDefault();
 	const { isMac } = FeatureTest.platform;
 	if (event.button !== 0 || event.ctrlKey && isMac) return;
-	(_classPrivateFieldGet73 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet73 === void 0 || _classPrivateFieldGet73.toggle(false);
+	_classPrivateFieldGet2(_altText3, this)?.toggle(false);
 	const savedDraggable = this._isDraggable;
 	this._isDraggable = false;
 	_classPrivateFieldSet2(_lastPointerCoords, this, [event.screenX, event.screenY]);
@@ -5680,10 +5550,9 @@ function _resizerPointerdown(name, event) {
 	const savedCursor = this.div.style.cursor;
 	this.div.style.cursor = this.parent.div.style.cursor = window.getComputedStyle(event.target).cursor;
 	const pointerUpCallback = () => {
-		var _classPrivateFieldGet74;
 		ac.abort();
 		this.parent.togglePointerEvents(true);
-		(_classPrivateFieldGet74 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet74 === void 0 || _classPrivateFieldGet74.toggle(true);
+		_classPrivateFieldGet2(_altText3, this)?.toggle(true);
 		this._isDraggable = savedDraggable;
 		this.parent.div.style.cursor = savedParentCursor;
 		this.div.style.cursor = savedCursor;
@@ -5812,14 +5681,13 @@ function _resizerPointermove(name, event) {
 	this._onResizing();
 }
 function _touchPinchStartCallback() {
-	var _classPrivateFieldGet86;
 	_classPrivateFieldSet2(_savedDimensions, this, {
 		savedX: this.x,
 		savedY: this.y,
 		savedWidth: this.width,
 		savedHeight: this.height
 	});
-	(_classPrivateFieldGet86 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet86 === void 0 || _classPrivateFieldGet86.toggle(false);
+	_classPrivateFieldGet2(_altText3, this)?.toggle(false);
 	this.parent.togglePointerEvents(false);
 }
 function _touchPinchCallback(_origin, prevDistance, distance) {
@@ -5858,8 +5726,7 @@ function _touchPinchCallback(_origin, prevDistance, distance) {
 	this._onResizing();
 }
 function _touchPinchEndCallback() {
-	var _classPrivateFieldGet87;
-	(_classPrivateFieldGet87 = _classPrivateFieldGet2(_altText3, this)) === null || _classPrivateFieldGet87 === void 0 || _classPrivateFieldGet87.toggle(true);
+	_classPrivateFieldGet2(_altText3, this)?.toggle(true);
 	this.parent.togglePointerEvents(true);
 	_assertClassBrand(_AnnotationEditor_brand, this, _addResizeToUndoStack).call(this);
 }
@@ -5948,8 +5815,7 @@ function _resizerKeydown(event) {
 	_AnnotationEditor._resizerKeyboardManager.exec(this, event);
 }
 function _resizerBlur(event) {
-	var _event$relatedTarget;
-	if (_classPrivateFieldGet2(_isResizerEnabledForKeyboard, this) && ((_event$relatedTarget = event.relatedTarget) === null || _event$relatedTarget === void 0 ? void 0 : _event$relatedTarget.parentNode) !== _classPrivateFieldGet2(_resizersDiv, this)) _assertClassBrand(_AnnotationEditor_brand, this, _stopResizing).call(this);
+	if (_classPrivateFieldGet2(_isResizerEnabledForKeyboard, this) && event.relatedTarget?.parentNode !== _classPrivateFieldGet2(_resizersDiv, this)) _assertClassBrand(_AnnotationEditor_brand, this, _stopResizing).call(this);
 }
 function _resizerFocus(name) {
 	_classPrivateFieldSet2(_focusedResizerName, this, _classPrivateFieldGet2(_isResizerEnabledForKeyboard, this) ? name : "");
@@ -5964,8 +5830,7 @@ function _stopResizing() {
 	_assertClassBrand(_AnnotationEditor_brand, this, _addResizeToUndoStack).call(this);
 }
 function _showEditToolbar() {
-	var _this$_editToolbar6;
-	(_this$_editToolbar6 = this._editToolbar) === null || _this$_editToolbar6 === void 0 || _this$_editToolbar6.show();
+	this._editToolbar?.show();
 	if (this._uiManager._keepToolbarInPage) {
 		this.fixAndSetPosition();
 		this._onTranslated();
@@ -6094,14 +5959,13 @@ var AnnotationStorage = class {
 		return _classPrivateFieldGet2(_storage, this).get(key);
 	}
 	remove(key) {
-		var _this$onAnnotationEdi;
 		const storedValue = _classPrivateFieldGet2(_storage, this).get(key);
 		if (storedValue === void 0) return;
 		if (storedValue instanceof AnnotationEditor) _classPrivateFieldGet2(_editorsMap, this).delete(storedValue.annotationElementId);
 		_classPrivateFieldGet2(_storage, this).delete(key);
 		if (_classPrivateFieldGet2(_storage, this).size === 0) this.resetModified();
 		if (_classPrivateFieldGet2(_storage, this).values().some((v) => v instanceof AnnotationEditor)) return;
-		(_this$onAnnotationEdi = this.onAnnotationEditor) === null || _this$onAnnotationEdi === void 0 || _this$onAnnotationEdi.call(this, null);
+		this.onAnnotationEditor?.(null);
 	}
 	setValue(key, value) {
 		const obj = _classPrivateFieldGet2(_storage, this).get(key);
@@ -6117,9 +5981,8 @@ var AnnotationStorage = class {
 		}
 		if (modified) _assertClassBrand(_AnnotationStorage_brand, this, _setModified).call(this);
 		if (value instanceof AnnotationEditor) {
-			var _this$onAnnotationEdi2;
 			(_classPrivateFieldGet2(_editorsMap, this) || _classPrivateFieldSet2(_editorsMap, this, /* @__PURE__ */ new Map())).set(value.annotationElementId, value);
-			(_this$onAnnotationEdi2 = this.onAnnotationEditor) === null || _this$onAnnotationEdi2 === void 0 || _this$onAnnotationEdi2.call(this, value.constructor._type);
+			this.onAnnotationEditor?.(value.constructor._type);
 		}
 	}
 	has(key) {
@@ -6130,9 +5993,8 @@ var AnnotationStorage = class {
 	}
 	resetModified() {
 		if (_classPrivateFieldGet2(_modified, this)) {
-			var _this$onResetModified;
 			_classPrivateFieldSet2(_modified, this, false);
-			(_this$onResetModified = this.onResetModified) === null || _this$onResetModified === void 0 || _this$onResetModified.call(this);
+			this.onResetModified?.();
 		}
 	}
 	get print() {
@@ -6187,10 +6049,9 @@ var AnnotationStorage = class {
 			stats || (stats = Object.create(null));
 			const map = (_stats = stats)[type] || (_stats[type] = /* @__PURE__ */ new Map());
 			for (const [key, val] of Object.entries(editorStats)) {
-				var _counters$get;
 				if (key === "type") continue;
 				const counters = map.getOrInsertComputed(key, makeMap);
-				counters.set(val, ((_counters$get = counters.get(val)) !== null && _counters$get !== void 0 ? _counters$get : 0) + 1);
+				counters.set(val, (counters.get(val) ?? 0) + 1);
 			}
 		}
 		if (numberOfDeletedComments > 0 || numberOfEditedComments > 0) {
@@ -6208,8 +6069,7 @@ var AnnotationStorage = class {
 		_classPrivateFieldSet2(_modifiedIds, this, null);
 	}
 	updateEditor(annotationId, data) {
-		var _classPrivateFieldGet96;
-		const value = (_classPrivateFieldGet96 = _classPrivateFieldGet2(_editorsMap, this)) === null || _classPrivateFieldGet96 === void 0 ? void 0 : _classPrivateFieldGet96.get(annotationId);
+		const value = _classPrivateFieldGet2(_editorsMap, this)?.get(annotationId);
 		if (value) {
 			value.updateFromAnnotationLayer(data);
 			return true;
@@ -6217,8 +6077,7 @@ var AnnotationStorage = class {
 		return false;
 	}
 	getEditor(annotationId) {
-		var _classPrivateFieldGet97;
-		return ((_classPrivateFieldGet97 = _classPrivateFieldGet2(_editorsMap, this)) === null || _classPrivateFieldGet97 === void 0 ? void 0 : _classPrivateFieldGet97.get(annotationId)) || null;
+		return _classPrivateFieldGet2(_editorsMap, this)?.get(annotationId) || null;
 	}
 	get modifiedIds() {
 		if (_classPrivateFieldGet2(_modifiedIds, this)) return _classPrivateFieldGet2(_modifiedIds, this);
@@ -6244,9 +6103,8 @@ var AnnotationStorage = class {
 };
 function _setModified() {
 	if (!_classPrivateFieldGet2(_modified, this)) {
-		var _this$onSetModified;
 		_classPrivateFieldSet2(_modified, this, true);
-		(_this$onSetModified = this.onSetModified) === null || _this$onSetModified === void 0 || _this$onSetModified.call(this);
+		this.onSetModified?.();
 	}
 }
 var _serializable = /* @__PURE__ */ new WeakMap();
@@ -6294,7 +6152,7 @@ function getDataProp(val) {
 	if (isNodeJS && typeof Buffer !== "undefined" && val instanceof Buffer) throw new Error("Please provide binary data as `Uint8Array`, rather than `Buffer`.");
 	if (val instanceof Uint8Array && val.byteLength === val.buffer.byteLength) return val;
 	if (typeof val === "string") return stringToBytes(val);
-	if (val instanceof ArrayBuffer || ArrayBuffer.isView(val) || typeof val === "object" && !isNaN(val === null || val === void 0 ? void 0 : val.length)) return new Uint8Array(val);
+	if (val instanceof ArrayBuffer || ArrayBuffer.isView(val) || typeof val === "object" && !isNaN(val?.length)) return new Uint8Array(val);
 	throw new Error("Invalid PDF binary data: either TypedArray, string, or array-like object is expected in the data property.");
 }
 function getFactoryUrlProp(val) {
@@ -6302,12 +6160,12 @@ function getFactoryUrlProp(val) {
 	if (val.endsWith("/")) return val;
 	throw new Error(`Invalid factory url: "${val}" must include trailing slash.`);
 }
-var isRefProxy = (v) => typeof v === "object" && Number.isInteger(v === null || v === void 0 ? void 0 : v.num) && v.num >= 0 && Number.isInteger(v === null || v === void 0 ? void 0 : v.gen) && v.gen >= 0;
-var isNameProxy = (v) => typeof v === "object" && typeof (v === null || v === void 0 ? void 0 : v.name) === "string";
+var isRefProxy = (v) => typeof v === "object" && Number.isInteger(v?.num) && v.num >= 0 && Number.isInteger(v?.gen) && v.gen >= 0;
+var isNameProxy = (v) => typeof v === "object" && typeof v?.name === "string";
 var isValidExplicitDest = _isValidExplicitDest.bind(null, isRefProxy, isNameProxy);
 function isSameOrigin(baseUrl, otherUrl) {
 	const base = URL.parse(baseUrl);
-	if (!(base === null || base === void 0 ? void 0 : base.origin) || base.origin === "null") return false;
+	if (!base?.origin || base.origin === "null") return false;
 	const other = new URL(otherUrl, base);
 	return base.origin === other.origin;
 }
@@ -6333,7 +6191,7 @@ var LoopbackPort = class {
 	}
 	addEventListener(name, listener, options = null) {
 		let rmAbort = null;
-		if ((options === null || options === void 0 ? void 0 : options.signal) instanceof AbortSignal) {
+		if (options?.signal instanceof AbortSignal) {
 			const { signal } = options;
 			if (signal.aborted) {
 				warn("LoopbackPort - cannot use an `aborted` signal.");
@@ -6346,12 +6204,11 @@ var LoopbackPort = class {
 		_classPrivateFieldGet2(_listeners, this).set(listener, rmAbort);
 	}
 	removeEventListener(name, listener) {
-		const rmAbort = _classPrivateFieldGet2(_listeners, this).get(listener);
-		rmAbort === null || rmAbort === void 0 || rmAbort();
+		_classPrivateFieldGet2(_listeners, this).get(listener)?.();
 		_classPrivateFieldGet2(_listeners, this).delete(listener);
 	}
 	terminate() {
-		for (const [, rmAbort] of _classPrivateFieldGet2(_listeners, this)) rmAbort === null || rmAbort === void 0 || rmAbort();
+		for (const [, rmAbort] of _classPrivateFieldGet2(_listeners, this)) rmAbort?.();
 		_classPrivateFieldGet2(_listeners, this).clear();
 	}
 };
@@ -6550,8 +6407,7 @@ var WebGPU = class {
 	}
 };
 async function _initGPU() {
-	var _globalThis$navigator;
-	if (!((_globalThis$navigator = globalThis.navigator) === null || _globalThis$navigator === void 0 ? void 0 : _globalThis$navigator.gpu)) return false;
+	if (!globalThis.navigator?.gpu) return false;
 	try {
 		const adapter = await navigator.gpu.requestAdapter();
 		if (!adapter) return false;
@@ -6713,8 +6569,7 @@ var MessageHandler = class {
 		}, queueingStrategy);
 	}
 	destroy() {
-		var _classPrivateFieldGet98;
-		(_classPrivateFieldGet98 = _classPrivateFieldGet2(_messageAC, this)) === null || _classPrivateFieldGet98 === void 0 || _classPrivateFieldGet98.abort();
+		_classPrivateFieldGet2(_messageAC, this)?.abort();
 		_classPrivateFieldSet2(_messageAC, this, null);
 	}
 	get destroyed() {
@@ -6929,11 +6784,10 @@ function _processStreamMessage(data) {
 	}
 }
 async function _deleteStreamController(streamController, streamId) {
-	var _streamController$sta, _streamController$pul, _streamController$can;
 	await Promise.allSettled([
-		(_streamController$sta = streamController.startCall) === null || _streamController$sta === void 0 ? void 0 : _streamController$sta.promise,
-		(_streamController$pul = streamController.pullCall) === null || _streamController$pul === void 0 ? void 0 : _streamController$pul.promise,
-		(_streamController$can = streamController.cancelCall) === null || _streamController$can === void 0 ? void 0 : _streamController$can.promise
+		streamController.startCall?.promise,
+		streamController.pullCall?.promise,
+		streamController.cancelCall?.promise
 	]);
 	_classPrivateFieldGet2(_streamControllers, this).delete(streamId);
 }
@@ -7127,7 +6981,7 @@ var BBoxReader = class BBoxReader {
 		return (_classPrivateFieldGet2(_coords, this)[i * 4 + 3] + 1) / 256;
 	}
 };
-var ensureDebugMetadata = (map, key) => map === null || map === void 0 ? void 0 : map.getOrInsertComputed(key, () => ({
+var ensureDebugMetadata = (map, key) => map?.getOrInsertComputed(key, () => ({
 	dependencies: /* @__PURE__ */ new Set(),
 	isRenderingOperation: false
 }));
@@ -7185,7 +7039,7 @@ var CanvasBBoxTracker = class {
 		_classPrivateFieldSet2(_clipBox, this, previous);
 		const lastSave = this._savesStack.pop();
 		if (lastSave !== void 0) {
-			onSavePopped === null || onSavePopped === void 0 || onSavePopped(lastSave, opIdx);
+			onSavePopped?.(lastSave, opIdx);
 			_classPrivateFieldGet2(_bboxes2, this)[opIdx] = _classPrivateFieldGet2(_bboxes2, this)[lastSave];
 		}
 		return this;
@@ -7200,7 +7054,7 @@ var CanvasBBoxTracker = class {
 	recordCloseMarker(opIdx, onSavePopped) {
 		const lastSave = this._savesStack.pop();
 		if (lastSave !== void 0) {
-			onSavePopped === null || onSavePopped === void 0 || onSavePopped(lastSave, opIdx);
+			onSavePopped?.(lastSave, opIdx);
 			_classPrivateFieldGet2(_bboxes2, this)[opIdx] = _classPrivateFieldGet2(_bboxes2, this)[lastSave];
 		}
 		return this;
@@ -7212,7 +7066,7 @@ var CanvasBBoxTracker = class {
 	endMarkedContent(opIdx, onSavePopped) {
 		const lastSave = this._markedContentStack.pop();
 		if (lastSave !== void 0) {
-			onSavePopped === null || onSavePopped === void 0 || onSavePopped(lastSave, opIdx);
+			onSavePopped?.(lastSave, opIdx);
 			_classPrivateFieldGet2(_bboxes2, this)[opIdx] = _classPrivateFieldGet2(_bboxes2, this)[lastSave];
 		}
 		return this;
@@ -7464,8 +7318,7 @@ var CanvasDependencyTracker = class {
 		return this;
 	}
 	recordSimpleDataFromNamed(name, depName, fallbackIdx) {
-		var _this$namedDependenci;
-		_classPrivateFieldGet2(_simple, this)[name] = (_this$namedDependenci = _classPrivateFieldGet2(_namedDependencies, this).get(depName)) !== null && _this$namedDependenci !== void 0 ? _this$namedDependenci : fallbackIdx;
+		_classPrivateFieldGet2(_simple, this)[name] = _classPrivateFieldGet2(_namedDependencies, this).get(depName) ?? fallbackIdx;
 	}
 	recordFutureForcedDependency(name, idx) {
 		this.recordIncrementalData(FORCED_DEPENDENCY_LABEL, idx);
@@ -8065,7 +7918,7 @@ var RadialAxialShadingPattern = class extends BaseShadingPattern {
 		}
 		tmpCtx.fillStyle = this._createGradient(tmpCtx);
 		tmpCtx.fill();
-		transferMaps === null || transferMaps === void 0 || transferMaps.applyToCanvas(tmpCtx);
+		transferMaps?.applyToCanvas(tmpCtx);
 		const pattern = ctx.createPattern(tmpCanvas.canvas, "no-repeat");
 		owner.canvasFactory.destroy(tmpCanvas);
 		pattern.setTransform(new DOMMatrix(inverse));
@@ -8237,7 +8090,7 @@ var MeshShadingPattern = class extends BaseShadingPattern {
 			for (let i = 0, ii = this._vertexCount; i < ii; i += 3) drawTriangle(data, context, i, i + 1, i + 2, i, i + 1, i + 2);
 			tmpCanvas.context.putImageData(data, BORDER_SIZE, BORDER_SIZE);
 		}
-		transferMaps === null || transferMaps === void 0 || transferMaps.applyToCanvas(tmpCanvas.context);
+		transferMaps?.applyToCanvas(tmpCanvas.context);
 		return {
 			canvas: tmpCanvas.canvas,
 			offsetX: offsetX - BORDER_SIZE * scaleX,
@@ -8291,7 +8144,6 @@ var PaintType = {
 };
 var TilingPattern = class TilingPattern {
 	constructor(IR, ctx, canvasGraphicsFactory, baseTransform) {
-		var _IR$;
 		this.color = IR[1];
 		this.operatorList = IR[2];
 		this.matrix = IR[3];
@@ -8300,7 +8152,7 @@ var TilingPattern = class TilingPattern {
 		this.ystep = IR[6];
 		this.paintType = IR[7];
 		this.tilingType = IR[8];
-		this.needsIsolation = (_IR$ = IR[9]) !== null && _IR$ !== void 0 ? _IR$ : true;
+		this.needsIsolation = IR[9] ?? true;
 		this.ctx = ctx;
 		this.canvasGraphicsFactory = canvasGraphicsFactory;
 		this.baseTransform = baseTransform;
@@ -8326,7 +8178,6 @@ var TilingPattern = class TilingPattern {
 		dims[3] = bbox[1];
 	}
 	_renderTileCanvas(owner, opIdx, dimx, dimy) {
-		var _graphics$dependencyT, _graphics$dependencyT2;
 		const [x0, y0, x1, y1] = this.bbox;
 		const tmpCanvas = owner.canvasFactory.create(dimx.size, dimy.size);
 		const tmpCtx = tmpCanvas.context;
@@ -8337,12 +8188,12 @@ var TilingPattern = class TilingPattern {
 		tmpCtx.translate(-dimx.scale * x0, -dimy.scale * y0);
 		graphics.transform(0, dimx.scale, 0, 0, dimy.scale, 0, 0);
 		tmpCtx.save();
-		(_graphics$dependencyT = graphics.dependencyTracker) === null || _graphics$dependencyT === void 0 || _graphics$dependencyT.save();
+		graphics.dependencyTracker?.save();
 		this.clipBbox(graphics, x0, y0, x1, y1);
 		graphics.baseTransform = getCurrentTransform(graphics.ctx);
 		graphics.executeOperatorList(this.operatorList);
 		graphics.endDrawing();
-		(_graphics$dependencyT2 = graphics.dependencyTracker) === null || _graphics$dependencyT2 === void 0 || _graphics$dependencyT2.restore();
+		graphics.dependencyTracker?.restore();
 		tmpCtx.restore();
 		return tmpCanvas;
 	}
@@ -8469,7 +8320,6 @@ var TilingPattern = class TilingPattern {
 		graphics.current.updateClipFromPath();
 	}
 	setFillAndStrokeStyleToContext(graphics, paintType, color) {
-		var _current$transferMaps, _current$transferMaps2;
 		switch (paintType) {
 			case PaintType.COLORED:
 				color = "#000000";
@@ -8479,7 +8329,7 @@ var TilingPattern = class TilingPattern {
 		}
 		const { ctx, current } = graphics;
 		current.patternFill = current.patternStroke = false;
-		ctx.fillStyle = ctx.strokeStyle = (_current$transferMaps = (_current$transferMaps2 = current.transferMapsFallback) === null || _current$transferMaps2 === void 0 ? void 0 : _current$transferMaps2.applyToColor(color)) !== null && _current$transferMaps !== void 0 ? _current$transferMaps : color;
+		ctx.fillStyle = ctx.strokeStyle = current.transferMapsFallback?.applyToColor(color) ?? color;
 		current.fillColor = current.strokeColor = color;
 	}
 	isModifyingCurrentTransform() {
@@ -8615,11 +8465,10 @@ var CanvasExtraState = class {
 		]);
 	}
 	clone() {
-		var _this$tilingPatternDi;
 		const clone = Object.create(this);
 		clone.clipBox = this.clipBox.slice();
 		clone.minMax = this.minMax.slice();
-		clone.tilingPatternDims = (_this$tilingPatternDi = this.tilingPatternDims) === null || _this$tilingPatternDi === void 0 ? void 0 : _this$tilingPatternDi.slice();
+		clone.tilingPatternDims = this.tilingPatternDims?.slice();
 		return clone;
 	}
 	getPathBoundingBox(pathType = PathType.FILL, transform = null) {
@@ -8747,13 +8596,11 @@ function copyCtxState(sourceCtx, destCtx) {
 	}
 }
 function setAnnotationCanvasName(canvas, canvasName) {
-	var _canvas$setAttribute;
-	(_canvas$setAttribute = canvas.setAttribute) === null || _canvas$setAttribute === void 0 || _canvas$setAttribute.call(canvas, "data-canvas-name", canvasName);
+	canvas.setAttribute?.("data-canvas-name", canvasName);
 	canvas._pdfjsCanvasName = canvasName;
 }
 function getAnnotationCanvasName(canvas) {
-	var _canvas$_pdfjsCanvasN;
-	return (_canvas$_pdfjsCanvasN = canvas._pdfjsCanvasName) !== null && _canvas$_pdfjsCanvasN !== void 0 ? _canvas$_pdfjsCanvasN : null;
+	return canvas._pdfjsCanvasName ?? null;
 }
 function resetCtxToDefault(ctx) {
 	ctx.strokeStyle = ctx.fillStyle = "#000000";
@@ -8881,13 +8728,12 @@ var CanvasGraphics = class CanvasGraphics {
 		this.pageColors = pageColors;
 		this._cachedScaleForStroking = [-1, 0];
 		this._cachedBitmapsMap = /* @__PURE__ */ new Map();
-		this.dependencyTracker = dependencyTracker !== null && dependencyTracker !== void 0 ? dependencyTracker : null;
-		this.imagesTracker = imagesTracker !== null && imagesTracker !== void 0 ? imagesTracker : null;
+		this.dependencyTracker = dependencyTracker ?? null;
+		this.imagesTracker = imagesTracker ?? null;
 	}
 	getObject(opIdx, data, fallback = null) {
 		if (typeof data === "string") {
-			var _this$dependencyTrack;
-			(_this$dependencyTrack = this.dependencyTracker) === null || _this$dependencyTrack === void 0 || _this$dependencyTrack.recordNamedDependency(opIdx, data);
+			this.dependencyTracker?.recordNamedDependency(opIdx, data);
 			return data.startsWith("g_") ? this.commonObjs.get(data) : this.objs.get(data);
 		}
 		return fallback;
@@ -8918,11 +8764,10 @@ var CanvasGraphics = class CanvasGraphics {
 		this.baseTransform = getCurrentTransform(this.ctx);
 	}
 	executeOperatorList(operatorList, executionStartIdx, continueCallback, errorCallback, stepper, operationsFilter) {
-		var _operatorList$pathCac;
 		const argsArray = operatorList.argsArray;
 		const fnArray = operatorList.fnArray;
 		const prevPathCache = this._pathCache;
-		this._pathCache = (_operatorList$pathCac = operatorList.pathCache) !== null && _operatorList$pathCac !== void 0 ? _operatorList$pathCac : _pathCaches._.getOrInsertComputed(operatorList, makeMap);
+		this._pathCache = operatorList.pathCache ?? _pathCaches._.getOrInsertComputed(operatorList, makeMap);
 		try {
 			let i = executionStartIdx || 0;
 			const argsArrayLen = argsArray.length;
@@ -8945,15 +8790,13 @@ var CanvasGraphics = class CanvasGraphics {
 					}
 				}
 				if (!operationsFilter || operationsFilter(i, operatorList)) {
-					var _argsArray$i;
 					fnId = fnArray[i];
-					fnArgs = (_argsArray$i = argsArray[i]) !== null && _argsArray$i !== void 0 ? _argsArray$i : null;
+					fnArgs = argsArray[i] ?? null;
 					if (fnId !== OPS.dependency) {
 						if (fnArgs === null) this[fnId](i);
 						else this[fnId](i, ...fnArgs);
 					} else for (const depObjId of fnArgs) {
-						var _this$dependencyTrack2;
-						(_this$dependencyTrack2 = this.dependencyTracker) === null || _this$dependencyTrack2 === void 0 || _this$dependencyTrack2.recordNamedData(depObjId, i);
+						this.dependencyTracker?.recordNamedData(depObjId, i);
 						const objsPool = depObjId.startsWith("g_") ? commonObjs : objs;
 						if (!objsPool.has(depObjId)) {
 							objsPool.get(depObjId, continueCallback, errorCallback);
@@ -9001,9 +8844,8 @@ var CanvasGraphics = class CanvasGraphics {
 		_assertClassBrand(_CanvasGraphics_brand, this, _drawFilter).call(this);
 	}
 	_scaleImage(img, inverseTransform) {
-		var _img$width, _img$height;
-		const width = (_img$width = img.width) !== null && _img$width !== void 0 ? _img$width : img.displayWidth;
-		const height = (_img$height = img.height) !== null && _img$height !== void 0 ? _img$height : img.displayHeight;
+		const width = img.width ?? img.displayWidth;
+		const height = img.height ?? img.displayHeight;
 		const widthScale = Math.max(Math.hypot(inverseTransform[0], inverseTransform[1]), 1);
 		const heightScale = Math.max(Math.hypot(inverseTransform[2], inverseTransform[3]), 1);
 		const scaleSteps = [];
@@ -9063,7 +8905,6 @@ var CanvasGraphics = class CanvasGraphics {
 		};
 	}
 	_createMaskCanvas(opIdx, img) {
-		var _this$dependencyTrack4;
 		const ctx = this.ctx;
 		const { width, height } = img;
 		const isPatternFill = this.current.patternFill;
@@ -9076,10 +8917,9 @@ var CanvasGraphics = class CanvasGraphics {
 			cache = this._cachedBitmapsMap.getOrInsertComputed(mainKey, makeMap);
 			const cachedImage = cache.get(cacheKey);
 			if (cachedImage && !isPatternFill) {
-				var _this$dependencyTrack3;
 				const offsetX = Math.round(Math.min(currentTransform[0], currentTransform[2]) + currentTransform[4]);
 				const offsetY = Math.round(Math.min(currentTransform[1], currentTransform[3]) + currentTransform[5]);
-				(_this$dependencyTrack3 = this.dependencyTracker) === null || _this$dependencyTrack3 === void 0 || _this$dependencyTrack3.recordDependencies(opIdx, Dependencies.transformAndFill);
+				this.dependencyTracker?.recordDependencies(opIdx, Dependencies.transformAndFill);
 				return {
 					canvas: cachedImage,
 					offsetX,
@@ -9155,7 +8995,7 @@ var CanvasGraphics = class CanvasGraphics {
 		fillCtx.fillStyle = isPatternFill ? fillColor.getPattern(ctx, this, inverse, PathType.FILL, opIdx) : fillColor;
 		fillCtx.fillRect(0, 0, width, height);
 		if (cache && !isPatternFill) cache.set(cacheKey, fillCanvas.canvas);
-		(_this$dependencyTrack4 = this.dependencyTracker) === null || _this$dependencyTrack4 === void 0 || _this$dependencyTrack4.recordDependencies(opIdx, Dependencies.transformAndFill);
+		this.dependencyTracker?.recordDependencies(opIdx, Dependencies.transformAndFill);
 		return {
 			canvas: fillCanvas.canvas,
 			canvasEntry: cache && !isPatternFill ? null : fillCanvas,
@@ -9164,30 +9004,25 @@ var CanvasGraphics = class CanvasGraphics {
 		};
 	}
 	setLineWidth(opIdx, width) {
-		var _this$dependencyTrack5;
-		(_this$dependencyTrack5 = this.dependencyTracker) === null || _this$dependencyTrack5 === void 0 || _this$dependencyTrack5.recordSimpleData("lineWidth", opIdx);
+		this.dependencyTracker?.recordSimpleData("lineWidth", opIdx);
 		if (width !== this.current.lineWidth) this._cachedScaleForStroking[0] = -1;
 		this.current.lineWidth = width;
 		this.ctx.lineWidth = width;
 	}
 	setLineCap(opIdx, style) {
-		var _this$dependencyTrack6;
-		(_this$dependencyTrack6 = this.dependencyTracker) === null || _this$dependencyTrack6 === void 0 || _this$dependencyTrack6.recordSimpleData("lineCap", opIdx);
+		this.dependencyTracker?.recordSimpleData("lineCap", opIdx);
 		this.ctx.lineCap = LINE_CAP_STYLES[style];
 	}
 	setLineJoin(opIdx, style) {
-		var _this$dependencyTrack7;
-		(_this$dependencyTrack7 = this.dependencyTracker) === null || _this$dependencyTrack7 === void 0 || _this$dependencyTrack7.recordSimpleData("lineJoin", opIdx);
+		this.dependencyTracker?.recordSimpleData("lineJoin", opIdx);
 		this.ctx.lineJoin = LINE_JOIN_STYLES[style];
 	}
 	setMiterLimit(opIdx, limit) {
-		var _this$dependencyTrack8;
-		(_this$dependencyTrack8 = this.dependencyTracker) === null || _this$dependencyTrack8 === void 0 || _this$dependencyTrack8.recordSimpleData("miterLimit", opIdx);
+		this.dependencyTracker?.recordSimpleData("miterLimit", opIdx);
 		this.ctx.miterLimit = limit;
 	}
 	setDash(opIdx, dashArray, dashPhase) {
-		var _this$dependencyTrack9;
-		(_this$dependencyTrack9 = this.dependencyTracker) === null || _this$dependencyTrack9 === void 0 || _this$dependencyTrack9.recordSimpleData("dash", opIdx);
+		this.dependencyTracker?.recordSimpleData("dash", opIdx);
 		const ctx = this.ctx;
 		if (ctx.setLineDash !== void 0) {
 			ctx.setLineDash(dashArray);
@@ -9223,31 +9058,26 @@ var CanvasGraphics = class CanvasGraphics {
 				this.setFont(opIdx, value[0], value[1]);
 				break;
 			case "CA":
-				var _this$dependencyTrack10;
-				(_this$dependencyTrack10 = this.dependencyTracker) === null || _this$dependencyTrack10 === void 0 || _this$dependencyTrack10.recordSimpleData("strokeAlpha", opIdx);
+				this.dependencyTracker?.recordSimpleData("strokeAlpha", opIdx);
 				this.current.strokeAlpha = value;
 				break;
 			case "ca":
-				var _this$dependencyTrack11;
-				(_this$dependencyTrack11 = this.dependencyTracker) === null || _this$dependencyTrack11 === void 0 || _this$dependencyTrack11.recordSimpleData("fillAlpha", opIdx);
+				this.dependencyTracker?.recordSimpleData("fillAlpha", opIdx);
 				this.ctx.globalAlpha = this.current.fillAlpha = value;
 				break;
 			case "BM":
-				var _this$dependencyTrack12;
-				(_this$dependencyTrack12 = this.dependencyTracker) === null || _this$dependencyTrack12 === void 0 || _this$dependencyTrack12.recordSimpleData("globalCompositeOperation", opIdx);
+				this.dependencyTracker?.recordSimpleData("globalCompositeOperation", opIdx);
 				this.ctx.globalCompositeOperation = value;
 				break;
 			case "SMask":
-				var _this$dependencyTrack13;
-				(_this$dependencyTrack13 = this.dependencyTracker) === null || _this$dependencyTrack13 === void 0 || _this$dependencyTrack13.recordSimpleData("SMask", opIdx);
+				this.dependencyTracker?.recordSimpleData("SMask", opIdx);
 				this.current.activeSMask = value ? this.tempSMask : null;
 				if (this.current.activeSMask) this.current.activeSMask.blendMode = this.ctx.globalCompositeOperation;
 				this.tempSMask = null;
 				this.checkSMaskState(opIdx);
 				break;
 			case "TR": {
-				var _this$dependencyTrack14;
-				(_this$dependencyTrack14 = this.dependencyTracker) === null || _this$dependencyTrack14 === void 0 || _this$dependencyTrack14.recordSimpleData("filter", opIdx);
+				this.dependencyTracker?.recordSimpleData("filter", opIdx);
 				let filter = this.filterFactory.addFilter(value);
 				this.ctx.filter = filter;
 				let fallback = null;
@@ -9298,14 +9128,10 @@ var CanvasGraphics = class CanvasGraphics {
 		}
 		let filteredOOBAlpha;
 		if (subtype === "Luminosity" && backdrop) {
-			var _transferMap$inputAlp;
 			const [r, g, b] = getRGBA(backdrop);
 			const inputAlpha = Math.round(.3 * r + .59 * g + .11 * b);
-			filteredOOBAlpha = (_transferMap$inputAlp = transferMap === null || transferMap === void 0 ? void 0 : transferMap[inputAlpha]) !== null && _transferMap$inputAlp !== void 0 ? _transferMap$inputAlp : inputAlpha;
-		} else {
-			var _transferMap$;
-			filteredOOBAlpha = (_transferMap$ = transferMap === null || transferMap === void 0 ? void 0 : transferMap[0]) !== null && _transferMap$ !== void 0 ? _transferMap$ : 0;
-		}
+			filteredOOBAlpha = transferMap?.[inputAlpha] ?? inputAlpha;
+		} else filteredOOBAlpha = transferMap?.[0] ?? 0;
 		const SMASK_LAYER_TO_MASK_AREA_RATIO = 4;
 		const { width: layerW, height: layerH } = this.ctx.canvas;
 		const maskArea = maskCanvas.width * maskCanvas.height;
@@ -9354,10 +9180,9 @@ var CanvasGraphics = class CanvasGraphics {
 			const { data } = img;
 			const { transferMap } = filterSpec;
 			if (filterSpec.subtype === "Luminosity") for (let i = 0, ii = data.length; i < ii; i += 4) {
-				var _transferMap$a;
 				const a = .3 * data[i] + .59 * data[i + 1] + .11 * data[i + 2] + .5 | 0;
 				data[i] = data[i + 1] = data[i + 2] = 0;
-				data[i + 3] = (_transferMap$a = transferMap === null || transferMap === void 0 ? void 0 : transferMap[a]) !== null && _transferMap$a !== void 0 ? _transferMap$a : a;
+				data[i + 3] = transferMap?.[a] ?? a;
 			}
 			else for (let i = 3, ii = data.length; i < ii; i += 4) data[i] = transferMap[data[i]];
 			pCtx.putImageData(img, 0, 0);
@@ -9484,17 +9309,15 @@ var CanvasGraphics = class CanvasGraphics {
 		layerCtx.restore();
 	}
 	save(opIdx) {
-		var _this$dependencyTrack15;
 		if (this.inSMaskMode) copyCtxState(this.ctx, this.suspendedCtx);
 		this.ctx.save();
 		const old = this.current;
 		this.stateStack.push(old);
 		this.current = old.clone();
-		(_this$dependencyTrack15 = this.dependencyTracker) === null || _this$dependencyTrack15 === void 0 || _this$dependencyTrack15.save(opIdx);
+		this.dependencyTracker?.save(opIdx);
 	}
 	restore(opIdx) {
-		var _this$dependencyTrack16;
-		(_this$dependencyTrack16 = this.dependencyTracker) === null || _this$dependencyTrack16 === void 0 || _this$dependencyTrack16.restore(opIdx);
+		this.dependencyTracker?.restore(opIdx);
 		if (this.stateStack.length === 0) {
 			if (this.inSMaskMode) this.endSMaskMode();
 			return;
@@ -9527,8 +9350,7 @@ var CanvasGraphics = class CanvasGraphics {
 		this._cachedScaleForStroking[0] = -1;
 	}
 	transform(opIdx, a, b, c, d, e, f) {
-		var _this$dependencyTrack17;
-		(_this$dependencyTrack17 = this.dependencyTracker) === null || _this$dependencyTrack17 === void 0 || _this$dependencyTrack17.recordIncrementalData("transform", opIdx);
+		this.dependencyTracker?.recordIncrementalData("transform", opIdx);
 		this.ctx.transform(a, b, c, d, e, f);
 		this._cachedScaleForStroking[0] = -1;
 	}
@@ -9565,13 +9387,12 @@ var CanvasGraphics = class CanvasGraphics {
 		this.ctx.closePath();
 	}
 	stroke(opIdx, path, consumePath = true) {
-		var _this$dependencyTrack18;
 		const started = consumePath && _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.strokeAlpha);
 		const ctx = this.ctx;
 		const strokeColor = this.current.strokeColor;
 		ctx.globalAlpha = this.current.strokeAlpha;
 		if (this.contentVisible) {
-			if (typeof strokeColor === "object" && (strokeColor === null || strokeColor === void 0 ? void 0 : strokeColor.getPattern)) {
+			if (typeof strokeColor === "object" && strokeColor?.getPattern) {
 				const baseTransform = strokeColor.isModifyingCurrentTransform() ? ctx.getTransform() : null;
 				ctx.save();
 				ctx.strokeStyle = strokeColor.getPattern(ctx, this, getCurrentTransformInverse(ctx), PathType.STROKE, opIdx);
@@ -9584,7 +9405,7 @@ var CanvasGraphics = class CanvasGraphics {
 				ctx.restore();
 			} else this.rescaleAndStroke(path, true);
 		}
-		(_this$dependencyTrack18 = this.dependencyTracker) === null || _this$dependencyTrack18 === void 0 || _this$dependencyTrack18.recordDependencies(opIdx, Dependencies.stroke);
+		this.dependencyTracker?.recordDependencies(opIdx, Dependencies.stroke);
 		if (consumePath) this.consumePath(opIdx, path, this.current.getClippedPathBoundingBox(PathType.STROKE, getCurrentTransform(this.ctx)));
 		ctx.globalAlpha = this.current.fillAlpha;
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
@@ -9593,16 +9414,14 @@ var CanvasGraphics = class CanvasGraphics {
 		this.stroke(opIdx, path);
 	}
 	fill(opIdx, path, consumePath = true) {
-		var _this$dependencyTrack19;
 		const started = consumePath && _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
 		const ctx = this.ctx;
 		const fillColor = this.current.fillColor;
 		const isPatternFill = this.current.patternFill;
 		let needRestore = false;
 		const intersect = this.current.getClippedPathBoundingBox();
-		(_this$dependencyTrack19 = this.dependencyTracker) === null || _this$dependencyTrack19 === void 0 || _this$dependencyTrack19.recordDependencies(opIdx, Dependencies.fill);
+		this.dependencyTracker?.recordDependencies(opIdx, Dependencies.fill);
 		if (isPatternFill) {
-			var _this$dependencyTrack20;
 			const dims = this.current.tilingPatternDims;
 			const tileIdx = dims && fillColor.canSkipPatternCanvas(dims);
 			if (tileIdx) {
@@ -9617,7 +9436,7 @@ var CanvasGraphics = class CanvasGraphics {
 				return;
 			}
 			const baseTransform = fillColor.isModifyingCurrentTransform() ? ctx.getTransform() : null;
-			(_this$dependencyTrack20 = this.dependencyTracker) === null || _this$dependencyTrack20 === void 0 || _this$dependencyTrack20.save(opIdx);
+			this.dependencyTracker?.save(opIdx);
 			ctx.save();
 			ctx.fillStyle = fillColor.getPattern(ctx, this, getCurrentTransformInverse(ctx), PathType.FILL, opIdx);
 			if (baseTransform) {
@@ -9634,9 +9453,8 @@ var CanvasGraphics = class CanvasGraphics {
 			} else ctx.fill(path);
 		}
 		if (needRestore) {
-			var _this$dependencyTrack21;
 			ctx.restore();
-			(_this$dependencyTrack21 = this.dependencyTracker) === null || _this$dependencyTrack21 === void 0 || _this$dependencyTrack21.restore(opIdx);
+			this.dependencyTracker?.restore(opIdx);
 		}
 		if (consumePath) this.consumePath(opIdx, path, intersect);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
@@ -9667,29 +9485,25 @@ var CanvasGraphics = class CanvasGraphics {
 		this.consumePath(opIdx, path);
 	}
 	rawFillPath(opIdx, path) {
-		var _this$dependencyTrack22;
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
 		this.ctx.fill(path);
-		(_this$dependencyTrack22 = this.dependencyTracker) === null || _this$dependencyTrack22 === void 0 || _this$dependencyTrack22.recordDependencies(opIdx, Dependencies.rawFillPath).recordOperation(opIdx);
+		this.dependencyTracker?.recordDependencies(opIdx, Dependencies.rawFillPath).recordOperation(opIdx);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	clip(opIdx) {
-		var _this$dependencyTrack23;
-		(_this$dependencyTrack23 = this.dependencyTracker) === null || _this$dependencyTrack23 === void 0 || _this$dependencyTrack23.recordFutureForcedDependency("clipMode", opIdx);
+		this.dependencyTracker?.recordFutureForcedDependency("clipMode", opIdx);
 		this.pendingClip = NORMAL_CLIP;
 	}
 	eoClip(opIdx) {
-		var _this$dependencyTrack24;
-		(_this$dependencyTrack24 = this.dependencyTracker) === null || _this$dependencyTrack24 === void 0 || _this$dependencyTrack24.recordFutureForcedDependency("clipMode", opIdx);
+		this.dependencyTracker?.recordFutureForcedDependency("clipMode", opIdx);
 		this.pendingClip = EO_CLIP;
 	}
 	beginText(opIdx) {
-		var _this$dependencyTrack25;
 		this.current.textMatrix = null;
 		this.current.textMatrixScale = 1;
 		this.current.x = this.current.lineX = 0;
 		this.current.y = this.current.lineY = 0;
-		(_this$dependencyTrack25 = this.dependencyTracker) === null || _this$dependencyTrack25 === void 0 || _this$dependencyTrack25.recordOpenMarker(opIdx).resetIncrementalData("sameLineText").resetIncrementalData("moveText", opIdx);
+		this.dependencyTracker?.recordOpenMarker(opIdx).resetIncrementalData("sameLineText").resetIncrementalData("moveText", opIdx);
 	}
 	endText(opIdx) {
 		const paths = this.pendingTextPaths;
@@ -9711,28 +9525,23 @@ var CanvasGraphics = class CanvasGraphics {
 		delete this.pendingTextPaths;
 	}
 	setCharSpacing(opIdx, spacing) {
-		var _this$dependencyTrack26;
-		(_this$dependencyTrack26 = this.dependencyTracker) === null || _this$dependencyTrack26 === void 0 || _this$dependencyTrack26.recordSimpleData("charSpacing", opIdx);
+		this.dependencyTracker?.recordSimpleData("charSpacing", opIdx);
 		this.current.charSpacing = spacing;
 	}
 	setWordSpacing(opIdx, spacing) {
-		var _this$dependencyTrack27;
-		(_this$dependencyTrack27 = this.dependencyTracker) === null || _this$dependencyTrack27 === void 0 || _this$dependencyTrack27.recordSimpleData("wordSpacing", opIdx);
+		this.dependencyTracker?.recordSimpleData("wordSpacing", opIdx);
 		this.current.wordSpacing = spacing;
 	}
 	setHScale(opIdx, scale) {
-		var _this$dependencyTrack28;
-		(_this$dependencyTrack28 = this.dependencyTracker) === null || _this$dependencyTrack28 === void 0 || _this$dependencyTrack28.recordSimpleData("hScale", opIdx);
+		this.dependencyTracker?.recordSimpleData("hScale", opIdx);
 		this.current.textHScale = scale / 100;
 	}
 	setLeading(opIdx, leading) {
-		var _this$dependencyTrack29;
-		(_this$dependencyTrack29 = this.dependencyTracker) === null || _this$dependencyTrack29 === void 0 || _this$dependencyTrack29.recordSimpleData("leading", opIdx);
+		this.dependencyTracker?.recordSimpleData("leading", opIdx);
 		this.current.leading = -leading;
 	}
 	setFont(opIdx, fontRefName, size) {
-		var _this$dependencyTrack30, _fontObj$systemFontIn;
-		(_this$dependencyTrack30 = this.dependencyTracker) === null || _this$dependencyTrack30 === void 0 || _this$dependencyTrack30.recordSimpleData("font", opIdx).recordSimpleDataFromNamed("fontObj", fontRefName, opIdx);
+		this.dependencyTracker?.recordSimpleData("font", opIdx).recordSimpleDataFromNamed("fontObj", fontRefName, opIdx);
 		const fontObj = this.commonObjs.get(fontRefName);
 		const current = this.current;
 		if (!fontObj) throw new Error(`Can't find font for ${fontRefName}`);
@@ -9746,7 +9555,7 @@ var CanvasGraphics = class CanvasGraphics {
 		this.current.fontSize = size;
 		if (fontObj.isType3Font) return;
 		const name = fontObj.loadedName || "sans-serif";
-		const typeface = ((_fontObj$systemFontIn = fontObj.systemFontInfo) === null || _fontObj$systemFontIn === void 0 ? void 0 : _fontObj$systemFontIn.css) || `"${name}", ${fontObj.fallbackName}`;
+		const typeface = fontObj.systemFontInfo?.css || `"${name}", ${fontObj.fallbackName}`;
 		let bold = "normal";
 		if (fontObj.black) bold = "900";
 		else if (fontObj.bold) bold = "bold";
@@ -9756,18 +9565,15 @@ var CanvasGraphics = class CanvasGraphics {
 		this.ctx.font = `${italic} ${bold} ${browserFontSize}px ${typeface}`;
 	}
 	setTextRenderingMode(opIdx, mode) {
-		var _this$dependencyTrack31;
-		(_this$dependencyTrack31 = this.dependencyTracker) === null || _this$dependencyTrack31 === void 0 || _this$dependencyTrack31.recordSimpleData("textRenderingMode", opIdx);
+		this.dependencyTracker?.recordSimpleData("textRenderingMode", opIdx);
 		this.current.textRenderingMode = mode;
 	}
 	setTextRise(opIdx, rise) {
-		var _this$dependencyTrack32;
-		(_this$dependencyTrack32 = this.dependencyTracker) === null || _this$dependencyTrack32 === void 0 || _this$dependencyTrack32.recordSimpleData("textRise", opIdx);
+		this.dependencyTracker?.recordSimpleData("textRise", opIdx);
 		this.current.textRise = rise;
 	}
 	moveText(opIdx, x, y) {
-		var _this$dependencyTrack33;
-		(_this$dependencyTrack33 = this.dependencyTracker) === null || _this$dependencyTrack33 === void 0 || _this$dependencyTrack33.resetIncrementalData("sameLineText").recordIncrementalData("moveText", opIdx);
+		this.dependencyTracker?.resetIncrementalData("sameLineText").recordIncrementalData("moveText", opIdx);
 		this.current.x = this.current.lineX += x;
 		this.current.y = this.current.lineY += y;
 	}
@@ -9776,8 +9582,7 @@ var CanvasGraphics = class CanvasGraphics {
 		this.moveText(opIdx, x, y);
 	}
 	setTextMatrix(opIdx, matrix) {
-		var _this$dependencyTrack34;
-		(_this$dependencyTrack34 = this.dependencyTracker) === null || _this$dependencyTrack34 === void 0 || _this$dependencyTrack34.resetIncrementalData("sameLineText").recordSimpleData("textMatrix", opIdx);
+		this.dependencyTracker?.resetIncrementalData("sameLineText").recordSimpleData("textMatrix", opIdx);
 		const { current } = this;
 		current.textMatrix = matrix;
 		current.textMatrixScale = Math.hypot(matrix[0], matrix[1]);
@@ -9785,9 +9590,8 @@ var CanvasGraphics = class CanvasGraphics {
 		current.y = current.lineY = 0;
 	}
 	nextLine(opIdx) {
-		var _this$dependencyTrack35, _this$dependencyTrack36;
 		this.moveText(opIdx, 0, this.current.leading);
-		(_this$dependencyTrack35 = this.dependencyTracker) === null || _this$dependencyTrack35 === void 0 || _this$dependencyTrack35.recordIncrementalData("moveText", (_this$dependencyTrack36 = this.dependencyTracker.getSimpleIndex("leading")) !== null && _this$dependencyTrack36 !== void 0 ? _this$dependencyTrack36 : opIdx);
+		this.dependencyTracker?.recordIncrementalData("moveText", this.dependencyTracker.getSimpleIndex("leading") ?? opIdx);
 	}
 	paintChar(opIdx, character, x, y, patternFillTransform, patternStrokeTransform) {
 		const ctx = this.ctx;
@@ -9802,11 +9606,10 @@ var CanvasGraphics = class CanvasGraphics {
 		let path;
 		if ((font.disableFontFace || isAddToPathSet || patternFill || patternStroke) && !font.missingFile) path = font.getPathGenerator(this.commonObjs, character);
 		if (path && (font.disableFontFace || patternFill || patternStroke)) {
-			var _this$dependencyTrack37;
 			ctx.save();
 			ctx.translate(x, y);
 			ctx.scale(fontSize, -fontSize);
-			(_this$dependencyTrack37 = this.dependencyTracker) === null || _this$dependencyTrack37 === void 0 || _this$dependencyTrack37.recordCharacterBBox(opIdx, ctx, font);
+			this.dependencyTracker?.recordCharacterBBox(opIdx, ctx, font);
 			let currentTransform;
 			if (fillStrokeMode === TextRenderingMode.FILL || fillStrokeMode === TextRenderingMode.FILL_STROKE) {
 				if (patternFillTransform) {
@@ -9841,20 +9644,15 @@ var CanvasGraphics = class CanvasGraphics {
 			ctx.restore();
 		} else {
 			if (fillStrokeMode === TextRenderingMode.FILL || fillStrokeMode === TextRenderingMode.FILL_STROKE) {
-				var _this$dependencyTrack38;
 				ctx.fillText(character, x, y);
-				(_this$dependencyTrack38 = this.dependencyTracker) === null || _this$dependencyTrack38 === void 0 || _this$dependencyTrack38.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y, () => ctx.measureText(character));
+				this.dependencyTracker?.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y, () => ctx.measureText(character));
 			}
 			if (fillStrokeMode === TextRenderingMode.STROKE || fillStrokeMode === TextRenderingMode.FILL_STROKE) {
-				if (this.dependencyTracker) {
-					var _this$dependencyTrack39;
-					(_this$dependencyTrack39 = this.dependencyTracker) === null || _this$dependencyTrack39 === void 0 || _this$dependencyTrack39.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y, () => ctx.measureText(character)).recordDependencies(opIdx, Dependencies.stroke);
-				}
+				if (this.dependencyTracker) this.dependencyTracker?.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y, () => ctx.measureText(character)).recordDependencies(opIdx, Dependencies.stroke);
 				ctx.strokeText(character, x, y);
 			}
 		}
 		if (isAddToPathSet) {
-			var _this$dependencyTrack40;
 			(this.pendingTextPaths || (this.pendingTextPaths = [])).push({
 				transform: getCurrentTransform(ctx),
 				x,
@@ -9862,7 +9660,7 @@ var CanvasGraphics = class CanvasGraphics {
 				fontSize,
 				path
 			});
-			(_this$dependencyTrack40 = this.dependencyTracker) === null || _this$dependencyTrack40 === void 0 || _this$dependencyTrack40.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y);
+			this.dependencyTracker?.recordCharacterBBox(opIdx, ctx, font, fontSize, x, y);
 		}
 	}
 	get isFontSubpixelAAEnabled() {
@@ -9880,7 +9678,6 @@ var CanvasGraphics = class CanvasGraphics {
 		return shadow(this, "isFontSubpixelAAEnabled", enabled);
 	}
 	showText(opIdx, glyphs) {
-		var _this$dependencyTrack44;
 		if (this.dependencyTracker) {
 			this.dependencyTracker.recordDependencies(opIdx, Dependencies.showText).resetBBox(opIdx);
 			if (this.current.textRenderingMode & TextRenderingMode.ADD_TO_PATH_FLAG) this.dependencyTracker.recordFutureForcedDependency("textClip", opIdx).inheritPendingDependenciesAsFutureForcedDependencies();
@@ -9888,17 +9685,15 @@ var CanvasGraphics = class CanvasGraphics {
 		const current = this.current;
 		const font = current.font;
 		if (font.isType3Font) {
-			var _this$dependencyTrack41;
 			const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, current.fillAlpha);
 			this.showType3Text(opIdx, glyphs);
-			(_this$dependencyTrack41 = this.dependencyTracker) === null || _this$dependencyTrack41 === void 0 || _this$dependencyTrack41.recordShowTextOperation(opIdx);
+			this.dependencyTracker?.recordShowTextOperation(opIdx);
 			_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 			return;
 		}
 		const fontSize = current.fontSize;
 		if (fontSize === 0) {
-			var _this$dependencyTrack42;
-			(_this$dependencyTrack42 = this.dependencyTracker) === null || _this$dependencyTrack42 === void 0 || _this$dependencyTrack42.recordOperation(opIdx);
+			this.dependencyTracker?.recordOperation(opIdx);
 			return;
 		}
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, current.fillAlpha);
@@ -9991,8 +9786,7 @@ var CanvasGraphics = class CanvasGraphics {
 			const glyphWidth = glyph.isRotated ? glyph.width : width;
 			let characterScaleX = 1;
 			if ((font.remeasure || glyph.isRotated) && glyphWidth > 0) {
-				var _measure;
-				(_measure = measure) !== null && _measure !== void 0 || (measure = ctx.measureText(character));
+				measure ?? (measure = ctx.measureText(character));
 				const measuredWidth = measure.width * 1e3 / fontSize * fontSizeScale;
 				if (glyphWidth < measuredWidth && this.isFontSubpixelAAEnabled) {
 					characterScaleX = glyphWidth / measuredWidth;
@@ -10010,12 +9804,8 @@ var CanvasGraphics = class CanvasGraphics {
 			}
 			if (this.contentVisible && (glyph.isInFont || font.missingFile)) {
 				if (simpleFillText && !accent) {
-					var _this$dependencyTrack43;
 					ctx.fillText(character, scaledX, scaledY);
-					(_this$dependencyTrack43 = this.dependencyTracker) === null || _this$dependencyTrack43 === void 0 || _this$dependencyTrack43.recordCharacterBBox(opIdx, ctx, measure ? { bbox: null } : font, fontSize / fontSizeScale, scaledX, scaledY, () => {
-						var _measure2;
-						return (_measure2 = measure) !== null && _measure2 !== void 0 ? _measure2 : ctx.measureText(character);
-					});
+					this.dependencyTracker?.recordCharacterBBox(opIdx, ctx, measure ? { bbox: null } : font, fontSize / fontSizeScale, scaledX, scaledY, () => measure ?? ctx.measureText(character));
 				} else {
 					this.paintChar(opIdx, character, scaledX, scaledY, patternFillTransform, patternStrokeTransform);
 					if (accent) {
@@ -10033,7 +9823,7 @@ var CanvasGraphics = class CanvasGraphics {
 		else current.x += x * textHScale;
 		ctx.restore();
 		this.compose();
-		(_this$dependencyTrack44 = this.dependencyTracker) === null || _this$dependencyTrack44 === void 0 || _this$dependencyTrack44.recordShowTextOperation(opIdx);
+		this.dependencyTracker?.recordShowTextOperation(opIdx);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	showType3Text(opIdx, glyphs) {
@@ -10088,11 +9878,10 @@ var CanvasGraphics = class CanvasGraphics {
 	}
 	setCharWidth(opIdx, xWidth, yWidth) {}
 	setCharWidthAndBounds(opIdx, xWidth, yWidth, llx, lly, urx, ury) {
-		var _this$dependencyTrack45;
 		const clip = new Path2D();
 		clip.rect(llx, lly, urx - llx, ury - lly);
 		this.ctx.clip(clip);
-		(_this$dependencyTrack45 = this.dependencyTracker) === null || _this$dependencyTrack45 === void 0 || _this$dependencyTrack45.recordBBox(opIdx, this.ctx, llx, urx, lly, ury).recordClipBox(opIdx, this.ctx, llx, urx, lly, ury);
+		this.dependencyTracker?.recordBBox(opIdx, this.ctx, llx, urx, lly, ury).recordClipBox(opIdx, this.ctx, llx, urx, lly, ury);
 		this.endPath(opIdx);
 	}
 	getColorN_Pattern(opIdx, IR) {
@@ -10108,14 +9897,12 @@ var CanvasGraphics = class CanvasGraphics {
 		return pattern;
 	}
 	setStrokeColorN(opIdx, ...args) {
-		var _this$dependencyTrack46;
-		(_this$dependencyTrack46 = this.dependencyTracker) === null || _this$dependencyTrack46 === void 0 || _this$dependencyTrack46.recordSimpleData("strokeColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("strokeColor", opIdx);
 		this.current.strokeColor = this.getColorN_Pattern(opIdx, args);
 		this.current.patternStroke = true;
 	}
 	setFillColorN(opIdx, ...args) {
-		var _this$dependencyTrack47;
-		(_this$dependencyTrack47 = this.dependencyTracker) === null || _this$dependencyTrack47 === void 0 || _this$dependencyTrack47.recordSimpleData("fillColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("fillColor", opIdx);
 		const pattern = this.current.fillColor = this.getColorN_Pattern(opIdx, args);
 		this.current.patternFill = true;
 		this.current.tilingPatternDims = pattern instanceof TilingPattern ? [
@@ -10126,29 +9913,25 @@ var CanvasGraphics = class CanvasGraphics {
 		] : null;
 	}
 	setStrokeRGBColor(opIdx, color) {
-		var _this$dependencyTrack48;
-		(_this$dependencyTrack48 = this.dependencyTracker) === null || _this$dependencyTrack48 === void 0 || _this$dependencyTrack48.recordSimpleData("strokeColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("strokeColor", opIdx);
 		this.current.strokeColor = color;
 		this.ctx.strokeStyle = _assertClassBrand(_CanvasGraphics_brand, this, _transferColor).call(this, color);
 		this.current.patternStroke = false;
 	}
 	setStrokeTransparent(opIdx) {
-		var _this$dependencyTrack49;
-		(_this$dependencyTrack49 = this.dependencyTracker) === null || _this$dependencyTrack49 === void 0 || _this$dependencyTrack49.recordSimpleData("strokeColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("strokeColor", opIdx);
 		this.ctx.strokeStyle = this.current.strokeColor = "transparent";
 		this.current.patternStroke = false;
 	}
 	setFillRGBColor(opIdx, color) {
-		var _this$dependencyTrack50;
-		(_this$dependencyTrack50 = this.dependencyTracker) === null || _this$dependencyTrack50 === void 0 || _this$dependencyTrack50.recordSimpleData("fillColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("fillColor", opIdx);
 		this.current.fillColor = color;
 		this.ctx.fillStyle = _assertClassBrand(_CanvasGraphics_brand, this, _transferColor).call(this, color);
 		this.current.patternFill = false;
 		this.current.tilingPatternDims = null;
 	}
 	setFillTransparent(opIdx) {
-		var _this$dependencyTrack51;
-		(_this$dependencyTrack51 = this.dependencyTracker) === null || _this$dependencyTrack51 === void 0 || _this$dependencyTrack51.recordSimpleData("fillColor", opIdx);
+		this.dependencyTracker?.recordSimpleData("fillColor", opIdx);
 		this.ctx.fillStyle = this.current.fillColor = "transparent";
 		this.current.patternFill = false;
 		this.current.tilingPatternDims = null;
@@ -10159,7 +9942,6 @@ var CanvasGraphics = class CanvasGraphics {
 		return pattern;
 	}
 	shadingFill(opIdx, objId) {
-		var _this$dependencyTrack52;
 		if (!this.contentVisible) return;
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
 		const ctx = this.ctx;
@@ -10178,7 +9960,7 @@ var CanvasGraphics = class CanvasGraphics {
 			const [x0, y0, x1, y1] = minMax;
 			this.ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
 		} else this.ctx.fillRect(-1e10, -1e10, 2e10, 2e10);
-		(_this$dependencyTrack52 = this.dependencyTracker) === null || _this$dependencyTrack52 === void 0 || _this$dependencyTrack52.resetBBox(opIdx).recordFullPageBBox(opIdx).recordDependencies(opIdx, Dependencies.transform).recordDependencies(opIdx, Dependencies.fill).recordOperation(opIdx);
+		this.dependencyTracker?.resetBBox(opIdx).recordFullPageBBox(opIdx).recordDependencies(opIdx, Dependencies.transform).recordDependencies(opIdx, Dependencies.fill).recordOperation(opIdx);
 		this.compose(this.current.getClippedPathBoundingBox());
 		this.restore(opIdx);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
@@ -10196,13 +9978,12 @@ var CanvasGraphics = class CanvasGraphics {
 		if (matrix) this.transform(opIdx, ...matrix);
 		this.baseTransform = getCurrentTransform(this.ctx);
 		if (bbox) {
-			var _this$dependencyTrack53;
 			Util.axialAlignedBoundingBox(bbox, this.baseTransform, this.current.minMax);
 			const [x0, y0, x1, y1] = bbox;
 			const clip = new Path2D();
 			clip.rect(x0, y0, x1 - x0, y1 - y0);
 			this.ctx.clip(clip);
-			(_this$dependencyTrack53 = this.dependencyTracker) === null || _this$dependencyTrack53 === void 0 || _this$dependencyTrack53.recordClipBox(opIdx, this.ctx, x0, x1, y0, y1);
+			this.dependencyTracker?.recordClipBox(opIdx, this.ctx, x0, x1, y0, y1);
 			this.endPath(opIdx);
 		}
 	}
@@ -10212,7 +9993,6 @@ var CanvasGraphics = class CanvasGraphics {
 		this.baseTransform = this.baseTransformStack.pop();
 	}
 	beginGroup(opIdx, group) {
-		var _this$dependencyTrack54;
 		if (!this.contentVisible) return;
 		this.save(opIdx);
 		const { inSMaskMode } = this;
@@ -10316,7 +10096,7 @@ var CanvasGraphics = class CanvasGraphics {
 		}
 		copyCtxState(currentCtx, groupCtx);
 		this.ctx = groupCtx;
-		(_this$dependencyTrack54 = this.dependencyTracker) === null || _this$dependencyTrack54 === void 0 || _this$dependencyTrack54.inheritSimpleDataAsFutureForcedDependencies([
+		this.dependencyTracker?.inheritSimpleDataAsFutureForcedDependencies([
 			"fillAlpha",
 			"strokeAlpha",
 			"globalCompositeOperation"
@@ -10342,7 +10122,6 @@ var CanvasGraphics = class CanvasGraphics {
 		this.groupLevel++;
 	}
 	endGroup(opIdx, group) {
-		var _this$dependencyTrack55;
 		if (!this.contentVisible) return;
 		this.groupLevel--;
 		const groupCtx = this.ctx;
@@ -10356,7 +10135,7 @@ var CanvasGraphics = class CanvasGraphics {
 		if (group.isGray) _assertClassBrand(_CanvasGraphics_brand, this, _convertGroupToGray).call(this, groupCtx);
 		this.ctx = ctx;
 		this.ctx.imageSmoothingEnabled = false;
-		(_this$dependencyTrack55 = this.dependencyTracker) === null || _this$dependencyTrack55 === void 0 || _this$dependencyTrack55.popBaseTransform();
+		this.dependencyTracker?.popBaseTransform();
 		if (group.smask) {
 			this.tempSMask = this.smaskStack.pop();
 			this.restore(opIdx);
@@ -10366,11 +10145,10 @@ var CanvasGraphics = class CanvasGraphics {
 			}
 			_assertClassBrand(_CanvasGraphics_brand, this, _destroyKnockoutPools).call(this, groupMeta);
 		} else {
-			var _this$current$transfe3;
 			this.ctx.restore();
 			const currentMtx = getCurrentTransform(this.ctx);
 			this.restore(opIdx);
-			(_this$current$transfe3 = this.current.transferMapsFallback) === null || _this$current$transfe3 === void 0 || _this$current$transfe3.applyToCanvas(groupCtx);
+			this.current.transferMapsFallback?.applyToCanvas(groupCtx);
 			this.ctx.save();
 			this.ctx.setTransform(...currentMtx);
 			const dirtyBox = F32_BBOX_INIT.slice();
@@ -10403,16 +10181,15 @@ var CanvasGraphics = class CanvasGraphics {
 					this.ctx.drawImage(shapeMaskEntry.canvas, 0, 0);
 					this.ctx.globalCompositeOperation = sourceCompositeOperation;
 					this.ctx.globalAlpha = sourceAlpha;
-					if (FeatureTest.isCanvasFilterSupported) this.ctx.filter = sourceFilter !== null && sourceFilter !== void 0 ? sourceFilter : "none";
+					if (FeatureTest.isCanvasFilterSupported) this.ctx.filter = sourceFilter ?? "none";
 					this.ctx.drawImage(colorEntry.canvas, 0, 0);
 					this.ctx.restore();
 					this.canvasFactory.destroy(shapeMaskEntry);
 					this.canvasFactory.destroy(colorEntry);
 				} else {
-					var _parentGroupMeta$back, _backdropCtx$canvas;
-					const backdropCtx = (_parentGroupMeta$back = parentGroupMeta === null || parentGroupMeta === void 0 ? void 0 : parentGroupMeta.backdropCtx) !== null && _parentGroupMeta$back !== void 0 ? _parentGroupMeta$back : null;
+					const backdropCtx = parentGroupMeta?.backdropCtx ?? null;
 					_assertClassBrand(_CanvasGraphics_brand, this, _compositeKnockoutSurface).call(this, this.ctx, groupCtx.canvas, {
-						backdropCanvas: (_backdropCtx$canvas = backdropCtx === null || backdropCtx === void 0 ? void 0 : backdropCtx.canvas) !== null && _backdropCtx$canvas !== void 0 ? _backdropCtx$canvas : null,
+						backdropCanvas: backdropCtx?.canvas ?? null,
 						destTransform: currentMtx,
 						backdropOffset: backdropCtx ? [parentGroupMeta.offsetX + groupMeta.offsetX, parentGroupMeta.offsetY + groupMeta.offsetY] : [0, 0],
 						sourceAlpha: this.ctx.globalAlpha,
@@ -10493,7 +10270,6 @@ var CanvasGraphics = class CanvasGraphics {
 		this.baseTransform = this.baseTransformStack.pop();
 	}
 	paintImageMaskXObject(opIdx, img) {
-		var _this$dependencyTrack56;
 		if (!this.contentVisible) return;
 		const count = img.count;
 		img = this.getObject(opIdx, img.data, img);
@@ -10505,14 +10281,13 @@ var CanvasGraphics = class CanvasGraphics {
 		ctx.save();
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.drawImage(maskCanvas, mask.offsetX, mask.offsetY);
-		(_this$dependencyTrack56 = this.dependencyTracker) === null || _this$dependencyTrack56 === void 0 || _this$dependencyTrack56.resetBBox(opIdx).recordBBox(opIdx, this.ctx, mask.offsetX, mask.offsetX + maskCanvas.width, mask.offsetY, mask.offsetY + maskCanvas.height).recordOperation(opIdx);
+		this.dependencyTracker?.resetBBox(opIdx).recordBBox(opIdx, this.ctx, mask.offsetX, mask.offsetX + maskCanvas.width, mask.offsetY, mask.offsetY + maskCanvas.height).recordOperation(opIdx);
 		ctx.restore();
 		if (mask.canvasEntry) this.canvasFactory.destroy(mask.canvasEntry);
 		this.compose();
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	paintImageMaskXObjectRepeat(opIdx, img, scaleX, skewX = 0, skewY = 0, scaleY, positions) {
-		var _this$dependencyTrack57, _this$dependencyTrack59;
 		if (!this.contentVisible) return;
 		img = this.getObject(opIdx, img.data, img);
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
@@ -10522,9 +10297,8 @@ var CanvasGraphics = class CanvasGraphics {
 		ctx.transform(scaleX, skewX, skewY, scaleY, 0, 0);
 		const mask = this._createMaskCanvas(opIdx, img);
 		ctx.setTransform(1, 0, 0, 1, mask.offsetX - currentTransform[4], mask.offsetY - currentTransform[5]);
-		(_this$dependencyTrack57 = this.dependencyTracker) === null || _this$dependencyTrack57 === void 0 || _this$dependencyTrack57.resetBBox(opIdx);
+		this.dependencyTracker?.resetBBox(opIdx);
 		for (let i = 0, ii = positions.length; i < ii; i += 2) {
-			var _this$dependencyTrack58;
 			const trans = Util.transform(currentTransform, [
 				scaleX,
 				skewX,
@@ -10534,24 +10308,22 @@ var CanvasGraphics = class CanvasGraphics {
 				positions[i + 1]
 			]);
 			ctx.drawImage(mask.canvas, trans[4], trans[5]);
-			(_this$dependencyTrack58 = this.dependencyTracker) === null || _this$dependencyTrack58 === void 0 || _this$dependencyTrack58.recordBBox(opIdx, this.ctx, trans[4], trans[4] + mask.canvas.width, trans[5], trans[5] + mask.canvas.height);
+			this.dependencyTracker?.recordBBox(opIdx, this.ctx, trans[4], trans[4] + mask.canvas.width, trans[5], trans[5] + mask.canvas.height);
 		}
 		ctx.restore();
 		if (mask.canvasEntry) this.canvasFactory.destroy(mask.canvasEntry);
 		this.compose();
-		(_this$dependencyTrack59 = this.dependencyTracker) === null || _this$dependencyTrack59 === void 0 || _this$dependencyTrack59.recordOperation(opIdx);
+		this.dependencyTracker?.recordOperation(opIdx);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	paintImageMaskXObjectGroup(opIdx, images) {
-		var _this$dependencyTrack60, _this$dependencyTrack62;
 		if (!this.contentVisible) return;
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
 		const ctx = this.ctx;
 		const isPatternFill = this.current.patternFill;
 		const fillColor = isPatternFill ? this.current.fillColor : ctx.fillStyle;
-		(_this$dependencyTrack60 = this.dependencyTracker) === null || _this$dependencyTrack60 === void 0 || _this$dependencyTrack60.resetBBox(opIdx).recordDependencies(opIdx, Dependencies.transformAndFill);
+		this.dependencyTracker?.resetBBox(opIdx).recordDependencies(opIdx, Dependencies.transformAndFill);
 		for (const image of images) {
-			var _this$dependencyTrack61;
 			const { data, width, height, transform } = image;
 			const maskCanvas = this.canvasFactory.create(width, height);
 			const maskCtx = maskCanvas.context;
@@ -10566,11 +10338,11 @@ var CanvasGraphics = class CanvasGraphics {
 			ctx.scale(1, -1);
 			drawImageAtIntegerCoords(ctx, maskCanvas.canvas, 0, 0, width, height, 0, -1, 1, 1);
 			this.canvasFactory.destroy(maskCanvas);
-			(_this$dependencyTrack61 = this.dependencyTracker) === null || _this$dependencyTrack61 === void 0 || _this$dependencyTrack61.recordBBox(opIdx, ctx, 0, width, 0, height);
+			this.dependencyTracker?.recordBBox(opIdx, ctx, 0, width, 0, height);
 			ctx.restore();
 		}
 		this.compose();
-		(_this$dependencyTrack62 = this.dependencyTracker) === null || _this$dependencyTrack62 === void 0 || _this$dependencyTrack62.recordOperation(opIdx);
+		this.dependencyTracker?.recordOperation(opIdx);
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	paintImageXObject(opIdx, objId) {
@@ -10613,10 +10385,7 @@ var CanvasGraphics = class CanvasGraphics {
 			ctx.filter = this.current.transferMaps;
 			ctx.drawImage(ctx.canvas, 0, 0);
 			ctx.filter = "none";
-		} else {
-			var _this$current$transfe4;
-			(_this$current$transfe4 = this.current.transferMapsFallback) === null || _this$current$transfe4 === void 0 || _this$current$transfe4.applyToCanvas(ctx);
-		}
+		} else this.current.transferMapsFallback?.applyToCanvas(ctx);
 		return ctx.canvas;
 	}
 	applyTransferMapsToBitmap(imgData) {
@@ -10631,7 +10400,7 @@ var CanvasGraphics = class CanvasGraphics {
 		tmpCtx.filter = transferMaps;
 		tmpCtx.drawImage(bitmap, 0, 0);
 		tmpCtx.filter = "none";
-		transferMapsFallback === null || transferMapsFallback === void 0 || transferMapsFallback.applyToCanvas(tmpCtx);
+		transferMapsFallback?.applyToCanvas(tmpCtx);
 		return {
 			img: tmpCanvas.canvas,
 			canvasEntry: tmpCanvas
@@ -10662,9 +10431,8 @@ var CanvasGraphics = class CanvasGraphics {
 		const scaled = this._scaleImage(imgToPaint, getCurrentTransformInverse(ctx));
 		ctx.imageSmoothingEnabled = getImageSmoothingEnabled(getCurrentTransform(ctx), imgData.interpolate, this.pixelRatio);
 		if (this.dependencyTracker) {
-			var _this$imagesTracker;
 			this.dependencyTracker.resetBBox(opIdx).recordBBox(opIdx, ctx, 0, width, -height, 0).recordDependencies(opIdx, Dependencies.imageXObject).recordOperation(opIdx);
-			(_this$imagesTracker = this.imagesTracker) === null || _this$imagesTracker === void 0 || _this$imagesTracker.record(ctx, width, height, this.dependencyTracker.clipBox);
+			this.imagesTracker?.record(ctx, width, height, this.dependencyTracker.clipBox);
 		}
 		drawImageAtIntegerCoords(ctx, scaled.img, 0, 0, scaled.paintWidth, scaled.paintHeight, 0, -height, width, height);
 		if (scaled.tmpCanvas) this.canvasFactory.destroy(scaled.tmpCanvas);
@@ -10674,7 +10442,6 @@ var CanvasGraphics = class CanvasGraphics {
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	paintInlineImageXObjectGroup(opIdx, imgData, map) {
-		var _this$dependencyTrack63, _this$dependencyTrack65;
 		if (!this.contentVisible) return;
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
 		const ctx = this.ctx;
@@ -10690,26 +10457,24 @@ var CanvasGraphics = class CanvasGraphics {
 			imgToPaint = this.applyTransferMapsToCanvas(tmpCanvas.context);
 			inlineImgCanvas = tmpCanvas;
 		}
-		(_this$dependencyTrack63 = this.dependencyTracker) === null || _this$dependencyTrack63 === void 0 || _this$dependencyTrack63.resetBBox(opIdx);
+		this.dependencyTracker?.resetBBox(opIdx);
 		for (const entry of map) {
-			var _this$dependencyTrack64;
 			ctx.save();
 			ctx.transform(...entry.transform);
 			ctx.scale(1, -1);
 			drawImageAtIntegerCoords(ctx, imgToPaint, entry.x, entry.y, entry.w, entry.h, 0, -1, 1, 1);
-			(_this$dependencyTrack64 = this.dependencyTracker) === null || _this$dependencyTrack64 === void 0 || _this$dependencyTrack64.recordBBox(opIdx, ctx, 0, 1, -1, 0);
+			this.dependencyTracker?.recordBBox(opIdx, ctx, 0, 1, -1, 0);
 			ctx.restore();
 		}
 		if (inlineImgCanvas) this.canvasFactory.destroy(inlineImgCanvas);
-		(_this$dependencyTrack65 = this.dependencyTracker) === null || _this$dependencyTrack65 === void 0 || _this$dependencyTrack65.recordOperation(opIdx);
+		this.dependencyTracker?.recordOperation(opIdx);
 		this.compose();
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
 	}
 	paintSolidColorImageMask(opIdx) {
-		var _this$dependencyTrack66;
 		if (!this.contentVisible) return;
 		const started = _assertClassBrand(_CanvasGraphics_brand, this, _beginKnockoutElement).call(this, this.current.fillAlpha);
-		(_this$dependencyTrack66 = this.dependencyTracker) === null || _this$dependencyTrack66 === void 0 || _this$dependencyTrack66.resetBBox(opIdx).recordBBox(opIdx, this.ctx, 0, 1, 0, 1).recordDependencies(opIdx, Dependencies.fill).recordOperation(opIdx);
+		this.dependencyTracker?.resetBBox(opIdx).recordBBox(opIdx, this.ctx, 0, 1, 0, 1).recordDependencies(opIdx, Dependencies.fill).recordOperation(opIdx);
 		this.ctx.fillRect(0, 0, 1, 1);
 		this.compose();
 		_assertClassBrand(_CanvasGraphics_brand, this, _endKnockoutElement).call(this, started);
@@ -10717,20 +10482,17 @@ var CanvasGraphics = class CanvasGraphics {
 	markPoint(opIdx, tag) {}
 	markPointProps(opIdx, tag, properties) {}
 	beginMarkedContent(opIdx, tag) {
-		var _this$dependencyTrack67;
-		(_this$dependencyTrack67 = this.dependencyTracker) === null || _this$dependencyTrack67 === void 0 || _this$dependencyTrack67.beginMarkedContent(opIdx);
+		this.dependencyTracker?.beginMarkedContent(opIdx);
 		this.markedContentStack.push({ visible: true });
 	}
 	beginMarkedContentProps(opIdx, tag, properties) {
-		var _this$dependencyTrack68;
-		(_this$dependencyTrack68 = this.dependencyTracker) === null || _this$dependencyTrack68 === void 0 || _this$dependencyTrack68.beginMarkedContent(opIdx);
+		this.dependencyTracker?.beginMarkedContent(opIdx);
 		if (tag === "OC") this.markedContentStack.push({ visible: this.optionalContentConfig.isVisible(properties) });
 		else this.markedContentStack.push({ visible: true });
 		this.contentVisible = this.isContentVisible();
 	}
 	endMarkedContent(opIdx) {
-		var _this$dependencyTrack69;
-		(_this$dependencyTrack69 = this.dependencyTracker) === null || _this$dependencyTrack69 === void 0 || _this$dependencyTrack69.endMarkedContent(opIdx);
+		this.dependencyTracker?.endMarkedContent(opIdx);
 		this.markedContentStack.pop();
 		this.contentVisible = this.isContentVisible();
 	}
@@ -10742,17 +10504,13 @@ var CanvasGraphics = class CanvasGraphics {
 		if (!this.pendingClip) this.compose(clipBox);
 		const ctx = this.ctx;
 		if (this.pendingClip) {
-			var _this$dependencyTrack70;
 			if (!isEmpty) {
 				if (this.pendingClip === EO_CLIP) ctx.clip(path, "evenodd");
 				else ctx.clip(path);
 			}
 			this.pendingClip = null;
-			(_this$dependencyTrack70 = this.dependencyTracker) === null || _this$dependencyTrack70 === void 0 || _this$dependencyTrack70.bboxToClipBoxDropOperation(opIdx).recordFutureForcedDependency("clipPath", opIdx);
-		} else {
-			var _this$dependencyTrack71;
-			(_this$dependencyTrack71 = this.dependencyTracker) === null || _this$dependencyTrack71 === void 0 || _this$dependencyTrack71.recordOperation(opIdx);
-		}
+			this.dependencyTracker?.bboxToClipBoxDropOperation(opIdx).recordFutureForcedDependency("clipPath", opIdx);
+		} else this.dependencyTracker?.recordOperation(opIdx);
 		this.current.startNewPathAndClipBox(this.current.clipBox);
 	}
 	getSinglePixelWidth() {
@@ -10805,7 +10563,6 @@ var CanvasGraphics = class CanvasGraphics {
 		return this._cachedScaleForStroking;
 	}
 	rescaleAndStroke(path, saveRestore) {
-		var _SCALE_MATRIX$_;
 		const { ctx, current: { lineWidth } } = this;
 		const [scaleX, scaleY] = this.getScaleForStroking();
 		if (scaleX === scaleY) {
@@ -10813,7 +10570,7 @@ var CanvasGraphics = class CanvasGraphics {
 			ctx.stroke(path);
 			return;
 		}
-		const SCALE_MATRIX = (_SCALE_MATRIX$_ = _SCALE_MATRIX._) !== null && _SCALE_MATRIX$_ !== void 0 ? _SCALE_MATRIX$_ : _SCALE_MATRIX._ = new DOMMatrix();
+		const SCALE_MATRIX = _SCALE_MATRIX._ ?? (_SCALE_MATRIX._ = new DOMMatrix());
 		const dashes = ctx.getLineDash();
 		if (saveRestore) ctx.save();
 		ctx.scale(scaleX, scaleY);
@@ -10863,7 +10620,7 @@ function _drawFilter() {
 }
 function _createKnockoutMaskCanvas(sourceCanvas, reuseEntry = null, alpha = 1) {
 	const { width, height } = sourceCanvas;
-	const maskEntry = reuseEntry !== null && reuseEntry !== void 0 ? reuseEntry : this.canvasFactory.create(width, height);
+	const maskEntry = reuseEntry ?? this.canvasFactory.create(width, height);
 	const maskCtx = maskEntry.context;
 	alpha = Math.round(alpha * 255) / 255;
 	const needsAlphaScaling = alpha < 1;
@@ -10891,8 +10648,7 @@ function _createKnockoutMaskCanvas(sourceCanvas, reuseEntry = null, alpha = 1) {
 	return maskEntry;
 }
 function _getOrCreatePooledEntry(meta, key, width, height) {
-	var _meta$key;
-	let entry = (_meta$key = meta === null || meta === void 0 ? void 0 : meta[key]) !== null && _meta$key !== void 0 ? _meta$key : null;
+	let entry = meta?.[key] ?? null;
 	if (entry && (entry.canvas.width !== width || entry.canvas.height !== height)) {
 		this.canvasFactory.destroy(entry);
 		entry = null;
@@ -10941,7 +10697,7 @@ function _compositeKnockoutSurface(destCtx, surfaceCanvas, options = {}) {
 	}
 	destCtx.globalCompositeOperation = sourceCompositeOperation;
 	destCtx.globalAlpha = sourceAlpha;
-	if (FeatureTest.isCanvasFilterSupported) destCtx.filter = sourceFilter !== null && sourceFilter !== void 0 ? sourceFilter : "none";
+	if (FeatureTest.isCanvasFilterSupported) destCtx.filter = sourceFilter ?? "none";
 	destCtx.drawImage(surfaceCanvas, 0, 0);
 	destCtx.restore();
 	if (!reuseMaskEntry) this.canvasFactory.destroy(knockoutMaskEntry);
@@ -10990,11 +10746,10 @@ function _endKnockoutElement(started) {
 	const knockoutAlpha = _classPrivateFieldGet2(_knockoutElementAlpha, this);
 	_classPrivateFieldSet2(_knockoutElementAlpha, this, 1);
 	try {
-		var _groupMeta$backdropCt, _groupMeta$backdropCt2, _groupMeta$knockoutMa;
-		_assertClassBrand(_CanvasGraphics_brand, this, _compositeKnockoutSurface).call(this, savedSMaskCtx !== null && savedSMaskCtx !== void 0 ? savedSMaskCtx : savedCtx, tempEntry.canvas, {
-			backdropCanvas: (_groupMeta$backdropCt = groupMeta === null || groupMeta === void 0 || (_groupMeta$backdropCt2 = groupMeta.backdropCtx) === null || _groupMeta$backdropCt2 === void 0 ? void 0 : _groupMeta$backdropCt2.canvas) !== null && _groupMeta$backdropCt !== void 0 ? _groupMeta$backdropCt : null,
-			backdropOffset: (groupMeta === null || groupMeta === void 0 ? void 0 : groupMeta.backdropCtx) ? [groupMeta.offsetX, groupMeta.offsetY] : [0, 0],
-			reuseMaskEntry: (_groupMeta$knockoutMa = groupMeta === null || groupMeta === void 0 ? void 0 : groupMeta.knockoutMaskEntry) !== null && _groupMeta$knockoutMa !== void 0 ? _groupMeta$knockoutMa : null,
+		_assertClassBrand(_CanvasGraphics_brand, this, _compositeKnockoutSurface).call(this, savedSMaskCtx ?? savedCtx, tempEntry.canvas, {
+			backdropCanvas: groupMeta?.backdropCtx?.canvas ?? null,
+			backdropOffset: groupMeta?.backdropCtx ? [groupMeta.offsetX, groupMeta.offsetY] : [0, 0],
+			reuseMaskEntry: groupMeta?.knockoutMaskEntry ?? null,
 			poolMeta: groupMeta,
 			knockoutAlpha
 		});
@@ -11019,8 +10774,7 @@ function _getTextPattern(color, pathType, opIdx) {
 	return [pattern, transform];
 }
 function _transferColor(color) {
-	var _this$current$transfe, _this$current$transfe2;
-	return (_this$current$transfe = (_this$current$transfe2 = this.current.transferMapsFallback) === null || _this$current$transfe2 === void 0 ? void 0 : _this$current$transfe2.applyToColor(color)) !== null && _this$current$transfe !== void 0 ? _this$current$transfe : color;
+	return this.current.transferMapsFallback?.applyToColor(color) ?? color;
 }
 function _convertGroupToGray(groupCtx) {
 	const { canvas } = groupCtx;
@@ -11119,10 +10873,9 @@ var DOMFilterFactory = class extends BaseFilterFactory {
 		const key = `${fgColor}-${bgColor}`;
 		const filterName = "base";
 		let info = _get_hcmCache.call(_assertClassBrand(_DOMFilterFactory_brand, this)).get(filterName);
-		if ((info === null || info === void 0 ? void 0 : info.key) === key) return info.url;
+		if (info?.key === key) return info.url;
 		if (info) {
-			var _info$filter;
-			(_info$filter = info.filter) === null || _info$filter === void 0 || _info$filter.remove();
+			info.filter?.remove();
 			info.key = key;
 			info.url = "none";
 			info.filter = null;
@@ -11235,10 +10988,9 @@ var DOMFilterFactory = class extends BaseFilterFactory {
 	addHighlightHCMFilter(filterName, fgColor, bgColor, newFgColor, newBgColor) {
 		const key = `${fgColor}-${bgColor}-${newFgColor}-${newBgColor}`;
 		let info = _get_hcmCache.call(_assertClassBrand(_DOMFilterFactory_brand, this)).get(filterName);
-		if ((info === null || info === void 0 ? void 0 : info.key) === key) return info.url;
+		if (info?.key === key) return info.url;
 		if (info) {
-			var _info$filter2;
-			(_info$filter2 = info.filter) === null || _info$filter2 === void 0 || _info$filter2.remove();
+			info.filter?.remove();
 			info.key = key;
 			info.url = "none";
 			info.filter = null;
@@ -11285,13 +11037,12 @@ var DOMFilterFactory = class extends BaseFilterFactory {
 		return info.url;
 	}
 	destroy(keepHCM = false) {
-		var _classPrivateFieldGet99, _classPrivateFieldGet100, _classPrivateFieldGet101, _classPrivateFieldGet102;
-		if (keepHCM && ((_classPrivateFieldGet99 = _classPrivateFieldGet2(_hcmCache, this)) === null || _classPrivateFieldGet99 === void 0 ? void 0 : _classPrivateFieldGet99.size)) return;
-		(_classPrivateFieldGet100 = _classPrivateFieldGet2(_defs, this)) === null || _classPrivateFieldGet100 === void 0 || _classPrivateFieldGet100.parentNode.parentNode.remove();
+		if (keepHCM && _classPrivateFieldGet2(_hcmCache, this)?.size) return;
+		_classPrivateFieldGet2(_defs, this)?.parentNode.parentNode.remove();
 		_classPrivateFieldSet2(_defs, this, null);
-		(_classPrivateFieldGet101 = _classPrivateFieldGet2(_cache2, this)) === null || _classPrivateFieldGet101 === void 0 || _classPrivateFieldGet101.clear();
+		_classPrivateFieldGet2(_cache2, this)?.clear();
 		_classPrivateFieldSet2(_cache2, this, null);
-		(_classPrivateFieldGet102 = _classPrivateFieldGet2(_hcmCache, this)) === null || _classPrivateFieldGet102 === void 0 || _classPrivateFieldGet102.clear();
+		_classPrivateFieldGet2(_hcmCache, this)?.clear();
 		_classPrivateFieldSet2(_hcmCache, this, null);
 		_classPrivateFieldSet2(_id3, this, 0);
 	}
@@ -11466,16 +11217,15 @@ var FontLoader = class {
 		styleSheet.insertRule(rule, styleSheet.cssRules.length);
 	}
 	clear() {
-		var _this$styleElement;
 		for (const nativeFontFace of _classPrivateFieldGet2(_nativeFontFaces, this)) this._document.fonts.delete(nativeFontFace);
 		_classPrivateFieldGet2(_nativeFontFaces, this).clear();
 		_classPrivateFieldGet2(_systemFonts, this).clear();
 		if (_classPrivateFieldGet2(_styleSheet, this)) {
 			const { adoptedStyleSheets } = this._document;
-			if (adoptedStyleSheets === null || adoptedStyleSheets === void 0 ? void 0 : adoptedStyleSheets.includes(_classPrivateFieldGet2(_styleSheet, this))) this._document.adoptedStyleSheets = adoptedStyleSheets.filter((styleSheet) => styleSheet !== _classPrivateFieldGet2(_styleSheet, this));
+			if (adoptedStyleSheets?.includes(_classPrivateFieldGet2(_styleSheet, this))) this._document.adoptedStyleSheets = adoptedStyleSheets.filter((styleSheet) => styleSheet !== _classPrivateFieldGet2(_styleSheet, this));
 			_classPrivateFieldSet2(_styleSheet, this, null);
 		}
-		(_this$styleElement = this.styleElement) === null || _this$styleElement === void 0 || _this$styleElement.remove();
+		this.styleElement?.remove();
 		this.styleElement = null;
 	}
 	async loadSystemFont({ systemFontInfo: info, disableFontFace, _inspectFont }) {
@@ -11488,7 +11238,7 @@ var FontLoader = class {
 			try {
 				await fontFace.load();
 				_classPrivateFieldGet2(_systemFonts, this).add(loadedName);
-				_inspectFont === null || _inspectFont === void 0 || _inspectFont(info);
+				_inspectFont?.(info);
 			} catch {
 				warn(`Cannot load system font: ${info.baseFontName}, installing it could help to improve PDF rendering.`);
 				this.removeNativeFontFace(fontFace);
@@ -11526,17 +11276,15 @@ var FontLoader = class {
 		}
 	}
 	get isFontLoadingAPISupported() {
-		var _this$_document;
-		return shadow(this, "isFontLoadingAPISupported", !!((_this$_document = this._document) === null || _this$_document === void 0 ? void 0 : _this$_document.fonts));
+		return shadow(this, "isFontLoadingAPISupported", !!this._document?.fonts);
 	}
 	get isSyncFontLoadingSupported() {
 		return shadow(this, "isSyncFontLoadingSupported", isNodeJS || FeatureTest.platform.isFirefox);
 	}
 };
 function _getStyleSheet() {
-	var _this$_document$defau;
 	if (_classPrivateFieldGet2(_styleSheet, this)) return _classPrivateFieldGet2(_styleSheet, this);
-	const StyleSheet = ((_this$_document$defau = this._document.defaultView) === null || _this$_document$defau === void 0 ? void 0 : _this$_document$defau.CSSStyleSheet) || globalThis.CSSStyleSheet;
+	const StyleSheet = this._document.defaultView?.CSSStyleSheet || globalThis.CSSStyleSheet;
 	if (!this.styleElement && StyleSheet) {
 		const { adoptedStyleSheets } = this._document;
 		if (adoptedStyleSheets) {
@@ -11552,7 +11300,6 @@ function _getStyleSheet() {
 	return _classPrivateFieldSet2(_styleSheet, this, this.styleElement.sheet);
 }
 function _testFontLoaded(font) {
-	var _this$_loadTestFont;
 	function completeRequest() {
 		assert(!request.done, "completeRequest() cannot be called twice.");
 		request.done = true;
@@ -11568,7 +11315,7 @@ function _testFontLoaded(font) {
 		resolve
 	};
 	loadingRequests.push(request);
-	(_this$_loadTestFont = this._loadTestFont) !== null && _this$_loadTestFont !== void 0 || (this._loadTestFont = atob("T1RUTwALAIAAAwAwQ0ZGIDHtZg4AAAOYAAAAgUZGVE1lkzZwAAAEHAAAABxHREVGABQAFQAABDgAAAAeT1MvMlYNYwkAAAEgAAAAYGNtYXABDQLUAAACNAAAAUJoZWFk/xVFDQAAALwAAAA2aGhlYQdkA+oAAAD0AAAAJGhtdHgD6AAAAAAEWAAAAAZtYXhwAAJQAAAAARgAAAAGbmFtZVjmdH4AAAGAAAAAsXBvc3T/hgAzAAADeAAAACAAAQAAAAEAALZRFsRfDzz1AAsD6AAAAADOBOTLAAAAAM4KHDwAAAAAA+gDIQAAAAgAAgAAAAAAAAABAAADIQAAAFoD6AAAAAAD6AABAAAAAAAAAAAAAAAAAAAAAQAAUAAAAgAAAAQD6AH0AAUAAAKKArwAAACMAooCvAAAAeAAMQECAAACAAYJAAAAAAAAAAAAAQAAAAAAAAAAAAAAAFBmRWQAwAAuAC4DIP84AFoDIQAAAAAAAQAAAAAAAAAAACAAIAABAAAADgCuAAEAAAAAAAAAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAAQAAQAAAAEAAAAAAAUAAQAAAAEAAAAAAAYAAQAAAAMAAQQJAAAAAgABAAMAAQQJAAEAAgABAAMAAQQJAAIAAgABAAMAAQQJAAMAAgABAAMAAQQJAAQAAgABAAMAAQQJAAUAAgABAAMAAQQJAAYAAgABWABYAAAAAAAAAwAAAAMAAAAcAAEAAAAAADwAAwABAAAAHAAEACAAAAAEAAQAAQAAAC7//wAAAC7////TAAEAAAAAAAABBgAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAD/gwAyAAAAAQAAAAAAAAAAAAAAAAAAAAABAAQEAAEBAQJYAAEBASH4DwD4GwHEAvgcA/gXBIwMAYuL+nz5tQXkD5j3CBLnEQACAQEBIVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAABAQAADwACAQEEE/t3Dov6fAH6fAT+fPp8+nwHDosMCvm1Cvm1DAz6fBQAAAAAAAABAAAAAMmJbzEAAAAAzgTjFQAAAADOBOQpAAEAAAAAAAAADAAUAAQAAAABAAAAAgABAAAAAAAAAAAD6AAAAAAAAA=="));
+	this._loadTestFont ?? (this._loadTestFont = atob("T1RUTwALAIAAAwAwQ0ZGIDHtZg4AAAOYAAAAgUZGVE1lkzZwAAAEHAAAABxHREVGABQAFQAABDgAAAAeT1MvMlYNYwkAAAEgAAAAYGNtYXABDQLUAAACNAAAAUJoZWFk/xVFDQAAALwAAAA2aGhlYQdkA+oAAAD0AAAAJGhtdHgD6AAAAAAEWAAAAAZtYXhwAAJQAAAAARgAAAAGbmFtZVjmdH4AAAGAAAAAsXBvc3T/hgAzAAADeAAAACAAAQAAAAEAALZRFsRfDzz1AAsD6AAAAADOBOTLAAAAAM4KHDwAAAAAA+gDIQAAAAgAAgAAAAAAAAABAAADIQAAAFoD6AAAAAAD6AABAAAAAAAAAAAAAAAAAAAAAQAAUAAAAgAAAAQD6AH0AAUAAAKKArwAAACMAooCvAAAAeAAMQECAAACAAYJAAAAAAAAAAAAAQAAAAAAAAAAAAAAAFBmRWQAwAAuAC4DIP84AFoDIQAAAAAAAQAAAAAAAAAAACAAIAABAAAADgCuAAEAAAAAAAAAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAAQAAQAAAAEAAAAAAAUAAQAAAAEAAAAAAAYAAQAAAAMAAQQJAAAAAgABAAMAAQQJAAEAAgABAAMAAQQJAAIAAgABAAMAAQQJAAMAAgABAAMAAQQJAAQAAgABAAMAAQQJAAUAAgABAAMAAQQJAAYAAgABWABYAAAAAAAAAwAAAAMAAAAcAAEAAAAAADwAAwABAAAAHAAEACAAAAAEAAQAAQAAAC7//wAAAC7////TAAEAAAAAAAABBgAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAD/gwAyAAAAAQAAAAAAAAAAAAAAAAAAAAABAAQEAAEBAQJYAAEBASH4DwD4GwHEAvgcA/gXBIwMAYuL+nz5tQXkD5j3CBLnEQACAQEBIVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAABAQAADwACAQEEE/t3Dov6fAH6fAT+fPp8+nwHDosMCvm1Cvm1DAz6fBQAAAAAAAABAAAAAMmJbzEAAAAAzgTjFQAAAADOBOQpAAEAAAAAAAAADAAUAAQAAAABAAAAAgABAAAAAAAAAAAD6AAAAAAAAA=="));
 	function int32(data, offset) {
 		return data.charCodeAt(offset) << 24 | data.charCodeAt(offset + 1) << 16 | data.charCodeAt(offset + 2) << 8 | data.charCodeAt(offset + 3) & 255;
 	}
@@ -11641,7 +11388,6 @@ var FontFaceObject = class {
 		if (extra) Object.assign(this, extra);
 	}
 	createNativeFontFace() {
-		var _this$_inspectFont;
 		const { data } = this;
 		if (!data || this.disableFontFace) return null;
 		let nativeFontFace;
@@ -11651,11 +11397,10 @@ var FontFaceObject = class {
 			if (this.cssFontInfo.italicAngle) css.style = `oblique ${this.cssFontInfo.italicAngle}deg`;
 			nativeFontFace = new FontFace(serializeFontFamily(this.cssFontInfo.fontFamily), data, css);
 		}
-		(_this$_inspectFont = this._inspectFont) === null || _this$_inspectFont === void 0 || _this$_inspectFont.call(this, this);
+		this._inspectFont?.(this);
 		return nativeFontFace;
 	}
 	createFontFaceRule() {
-		var _this$_inspectFont2;
 		const { data } = this;
 		if (!data || this.disableFontFace) return null;
 		const url = `url(data:${this.mimetype};base64,${data.toBase64()});`;
@@ -11666,7 +11411,7 @@ var FontFaceObject = class {
 			if (this.cssFontInfo.italicAngle) css += `font-style: oblique ${this.cssFontInfo.italicAngle}deg;`;
 			rule = `@font-face {font-family:${serializeFontFamily(this.cssFontInfo.fontFamily)};${css}src:${url}}`;
 		}
-		(_this$_inspectFont2 = this._inspectFont) === null || _this$_inspectFont2 === void 0 || _this$_inspectFont2.call(this, this, url);
+		this._inspectFont?.(this, url);
 		return rule;
 	}
 	getPathGenerator(objs, character) {
@@ -11679,7 +11424,7 @@ var FontFaceObject = class {
 		} catch (ex) {
 			warn(`getPathGenerator - ignoring character: "${ex}".`);
 		}
-		path = makePathFromDrawOPS(cmds === null || cmds === void 0 ? void 0 : cmds.path);
+		path = makePathFromDrawOPS(cmds?.path);
 		if (!this.fontExtraProperties) objs.delete(objId);
 		_classPrivateFieldGet2(_compiledPaths, this).set(character, path);
 		return path;
@@ -11759,8 +11504,7 @@ var BasePDFStream = class {
 		_classPrivateFieldSet2(_PDFStreamRangeReader, this, PDFStreamRangeReader);
 	}
 	get _progressiveDataLength() {
-		var _this$_fullReader$_lo, _this$_fullReader;
-		return (_this$_fullReader$_lo = (_this$_fullReader = this._fullReader) === null || _this$_fullReader === void 0 ? void 0 : _this$_fullReader._loaded) !== null && _this$_fullReader$_lo !== void 0 ? _this$_fullReader$_lo : 0;
+		return this._fullReader?._loaded ?? 0;
 	}
 	getFullReader() {
 		assert(!this._fullReader, "BasePDFStream.getFullReader can only be called once.");
@@ -11773,8 +11517,7 @@ var BasePDFStream = class {
 		return reader;
 	}
 	cancelAllRequests(reason) {
-		var _this$_fullReader2;
-		(_this$_fullReader2 = this._fullReader) === null || _this$_fullReader2 === void 0 || _this$_fullReader2.cancel(reason);
+		this._fullReader?.cancel(reason);
 		for (const reader of new Set(this._rangeReaders)) reader.cancel(reason);
 	}
 };
@@ -11791,8 +11534,7 @@ var BasePDFStreamReader = class {
 		this._stream = stream;
 	}
 	_callOnProgress() {
-		var _this$onProgress;
-		(_this$onProgress = this.onProgress) === null || _this$onProgress === void 0 || _this$onProgress.call(this, {
+		this.onProgress?.({
 			loaded: this._loaded,
 			total: this._contentLength
 		});
@@ -11949,8 +11691,7 @@ function trimHeadersEnd(str) {
 	return str.slice(0, end);
 }
 function getResponseOrigin(url) {
-	var _URL$parse$origin, _URL$parse;
-	return (_URL$parse$origin = (_URL$parse = URL.parse(url)) === null || _URL$parse === void 0 ? void 0 : _URL$parse.origin) !== null && _URL$parse$origin !== void 0 ? _URL$parse$origin : null;
+	return URL.parse(url)?.origin ?? null;
 }
 function validateRangeRequestCapabilities({ responseHeaders, isHttp, rangeChunkSize, disableRange }) {
 	const rv = {
@@ -12049,8 +11790,7 @@ var PDFFetchStreamReader = class extends BasePDFStreamReader {
 		};
 	}
 	cancel(reason) {
-		var _this$_reader;
-		(_this$_reader = this._reader) === null || _this$_reader === void 0 || _this$_reader.cancel(reason).catch(() => {});
+		this._reader?.cancel(reason).catch(() => {});
 		this._abortController.abort();
 	}
 };
@@ -12083,8 +11823,7 @@ var PDFFetchStreamRangeReader = class extends BasePDFStreamRangeReader {
 		};
 	}
 	cancel(reason) {
-		var _this$_reader2;
-		(_this$_reader2 = this._reader) === null || _this$_reader2 === void 0 || _this$_reader2.cancel(reason).catch(() => {});
+		this._reader?.cancel(reason).catch(() => {});
 		this._abortController.abort();
 	}
 };
@@ -12107,7 +11846,7 @@ var PDFDataTransportStream = class extends BasePDFStream {
 		_defineProperty(this, "_queuedChunks", []);
 		const { pdfDataRangeTransport } = source;
 		const { initialData, progressiveDone } = pdfDataRangeTransport;
-		if ((initialData === null || initialData === void 0 ? void 0 : initialData.length) > 0) {
+		if (initialData?.length > 0) {
 			const buffer = transport_stream_getArrayBuffer(initialData);
 			this._queuedChunks.push(buffer);
 		}
@@ -12119,8 +11858,7 @@ var PDFDataTransportStream = class extends BasePDFStream {
 					_assertClassBrand(_PDFDataTransportStream_brand, this, _onReceiveData).call(this, args.begin, args.chunk);
 					break;
 				case "progressiveDone":
-					var _this$_fullReader3;
-					(_this$_fullReader3 = this._fullReader) === null || _this$_fullReader3 === void 0 || _this$_fullReader3.progressiveDone();
+					this._fullReader?.progressiveDone();
 					this._progressiveDone = true;
 			}
 		};
@@ -12223,7 +11961,6 @@ var PDFDataTransportStreamRangeReader = class extends BasePDFStreamRangeReader {
 		this._begin = begin;
 	}
 	_enqueue(chunk) {
-		var _this$onDone;
 		if (this._done) return;
 		if (this._requests.length === 0) this._queuedChunk = chunk;
 		else {
@@ -12234,7 +11971,7 @@ var PDFDataTransportStreamRangeReader = class extends BasePDFStreamRangeReader {
 			_classPrivateFieldGet2(_endRequests2, this).call(this);
 		}
 		this._done = true;
-		(_this$onDone = this.onDone) === null || _this$onDone === void 0 || _this$onDone.call(this);
+		this.onDone?.();
 	}
 	async read() {
 		if (this._queuedChunk) {
@@ -12254,10 +11991,9 @@ var PDFDataTransportStreamRangeReader = class extends BasePDFStreamRangeReader {
 		return capability.promise;
 	}
 	cancel(reason) {
-		var _this$onDone2;
 		this._done = true;
 		_classPrivateFieldGet2(_endRequests2, this).call(this);
-		(_this$onDone2 = this.onDone) === null || _this$onDone2 === void 0 || _this$onDone2.call(this);
+		this.onDone?.();
 	}
 };
 var OK_RESPONSE = 200;
@@ -12316,9 +12052,7 @@ var PDFNetworkStream = class extends BasePDFStream {
 	}
 };
 function _onProgress(xhr, evt) {
-	var _pendingRequest$onPro;
-	const pendingRequest = _classPrivateFieldGet2(_pendingRequests, this).get(xhr);
-	pendingRequest === null || pendingRequest === void 0 || (_pendingRequest$onPro = pendingRequest.onProgress) === null || _pendingRequest$onPro === void 0 || _pendingRequest$onPro.call(pendingRequest, evt);
+	_classPrivateFieldGet2(_pendingRequests, this).get(xhr)?.onProgress?.(evt);
 }
 function _onStateChange(xhr, evt) {
 	const pendingRequest = _classPrivateFieldGet2(_pendingRequests, this).get(xhr);
@@ -12430,8 +12164,7 @@ function _onError(status) {
 	this._cachedChunks.length = 0;
 }
 function _onProgress2(evt) {
-	var _this$onProgress2;
-	(_this$onProgress2 = this.onProgress) === null || _this$onProgress2 === void 0 || _this$onProgress2.call(this, {
+	this.onProgress?.({
 		loaded: evt.loaded,
 		total: evt.lengthComputable ? evt.total : this._contentLength
 	});
@@ -12476,16 +12209,14 @@ var PDFNetworkStreamRangeReader = class extends BasePDFStreamRangeReader {
 		return capability.promise;
 	}
 	cancel(reason) {
-		var _this$onClosed2;
 		this._done = true;
 		_classPrivateFieldGet2(_endRequests4, this).call(this);
 		this._stream._abortRequest(this._requestXhr);
-		(_this$onClosed2 = this.onClosed) === null || _this$onClosed2 === void 0 || _this$onClosed2.call(this);
+		this.onClosed?.();
 	}
 };
 function _onHeadersReceived2() {
-	var _this$_requestXhr;
-	const responseOrigin = getResponseOrigin((_this$_requestXhr = this._requestXhr) === null || _this$_requestXhr === void 0 ? void 0 : _this$_requestXhr.responseURL);
+	const responseOrigin = getResponseOrigin(this._requestXhr?.responseURL);
 	try {
 		ensureResponseOrigin(responseOrigin, this._stream._responseOrigin);
 	} catch (ex) {
@@ -12494,7 +12225,6 @@ function _onHeadersReceived2() {
 	}
 }
 function _onDone2(chunk) {
-	var _this$onClosed;
 	if (this._requests.length > 0) this._requests.shift().resolve({
 		value: chunk,
 		done: false
@@ -12502,11 +12232,10 @@ function _onDone2(chunk) {
 	else this._queuedChunk = chunk;
 	this._done = true;
 	_classPrivateFieldGet2(_endRequests4, this).call(this);
-	(_this$onClosed = this.onClosed) === null || _this$onClosed === void 0 || _this$onClosed.call(this);
+	this.onClosed?.();
 }
 function _onError2(status) {
-	var _this$_storedError;
-	(_this$_storedError = this._storedError) !== null && _this$_storedError !== void 0 || (this._storedError = createResponseError(status, this._stream.url));
+	this._storedError ?? (this._storedError = createResponseError(status, this._stream.url));
 	for (const capability of this._requests) capability.reject(this._storedError);
 	this._requests.length = 0;
 	this._queuedChunk = null;
@@ -12558,8 +12287,7 @@ var PDFNodeStreamReader = class extends BasePDFStreamReader {
 		};
 	}
 	cancel(reason) {
-		var _this$_reader3;
-		(_this$_reader3 = this._reader) === null || _this$_reader3 === void 0 || _this$_reader3.cancel(reason).catch(() => {});
+		this._reader?.cancel(reason).catch(() => {});
 	}
 };
 var PDFNodeStreamRangeReader = class extends BasePDFStreamRangeReader {
@@ -12592,8 +12320,7 @@ var PDFNodeStreamRangeReader = class extends BasePDFStreamRangeReader {
 		};
 	}
 	cancel(reason) {
-		var _this$_reader4;
-		(_this$_reader4 = this._reader) === null || _this$_reader4 === void 0 || _this$_reader4.cancel(reason).catch(() => {});
+		this._reader?.cancel(reason).catch(() => {});
 	}
 };
 function getNetworkStream(url) {
@@ -12647,8 +12374,7 @@ var Metadata = class {
 		return _classPrivateFieldGet2(_data2, this);
 	}
 	get(name) {
-		var _this$map$get;
-		return (_this$map$get = _classPrivateFieldGet2(_map, this).get(name)) !== null && _this$map$get !== void 0 ? _this$map$get : null;
+		return _classPrivateFieldGet2(_map, this).get(name) ?? null;
 	}
 	[_Symbol$iterator2]() {
 		return _classPrivateFieldGet2(_map, this).entries();
@@ -13014,10 +12740,7 @@ var PDFObjects = class {
 		obj.reject(reason);
 	}
 	clear() {
-		for (const { data } of _classPrivateFieldGet2(_objs, this).values()) {
-			var _data$bitmap;
-			data === null || data === void 0 || (_data$bitmap = data.bitmap) === null || _data$bitmap === void 0 || _data$bitmap.close();
-		}
+		for (const { data } of _classPrivateFieldGet2(_objs, this).values()) data?.bitmap?.close();
 		_classPrivateFieldGet2(_objs, this).clear();
 	}
 	*[_Symbol$iterator3]() {
@@ -13040,7 +12763,7 @@ var ObjectHandler = class {
 			for (const pageOrObjs of this.pageCache.values()) {
 				const objs = pageOrObjs.objs || pageOrObjs;
 				for (const [, data] of objs) {
-					if ((data === null || data === void 0 ? void 0 : data.ref) !== imageRef) continue;
+					if (data?.ref !== imageRef) continue;
 					if (!data.dataLen) return null;
 					const copy = structuredClone(data);
 					this.commonObjs.resolve(id, copy);
@@ -13051,14 +12774,13 @@ var ObjectHandler = class {
 		}
 		switch (type) {
 			case "Font":
-				var _globalThis$FontInspe;
 				if ("error" in exportedData) {
 					const exportedError = exportedData.error;
 					warn(`Error during font loading: ${exportedError}`);
 					this.commonObjs.resolve(id, exportedError);
 					break;
 				}
-				const font = new FontFaceObject(new FontInfo(exportedData.buffer), this.pdfBug && ((_globalThis$FontInspe = globalThis.FontInspector) === null || _globalThis$FontInspe === void 0 ? void 0 : _globalThis$FontInspe.enabled) ? (font, url) => globalThis.FontInspector.fontAdded(font, url) : null, exportedData.charProcOperatorList, exportedData.extra);
+				const font = new FontFaceObject(new FontInfo(exportedData.buffer), this.pdfBug && globalThis.FontInspector?.enabled ? (font, url) => globalThis.FontInspector.fontAdded(font, url) : null, exportedData.charProcOperatorList, exportedData.extra);
 				this.fontLoader.bind(font).catch(() => this.messageHandler.sendWithPromise("FontFallback", { id }).catch((reason) => {
 					warn(`FontFallback failed for "${id}": ${reason}`);
 				})).finally(() => {
@@ -13081,7 +12803,6 @@ var ObjectHandler = class {
 		return null;
 	}
 	resolveObject(id, pageProxyId, type, exportedData) {
-		var _pageOrObjs$_intentSt;
 		let pageOrObjs = this.pageCache.get(pageProxyId);
 		if (!pageOrObjs) {
 			if (!this.shouldCreatePageObjs) return false;
@@ -13090,9 +12811,8 @@ var ObjectHandler = class {
 		}
 		const objs = pageOrObjs.objs || pageOrObjs;
 		if (objs.has(id)) return false;
-		if (((_pageOrObjs$_intentSt = pageOrObjs._intentStates) === null || _pageOrObjs$_intentSt === void 0 ? void 0 : _pageOrObjs$_intentSt.size) === 0) {
-			var _exportedData$bitmap;
-			exportedData === null || exportedData === void 0 || (_exportedData$bitmap = exportedData.bitmap) === null || _exportedData$bitmap === void 0 || _exportedData$bitmap.close();
+		if (pageOrObjs._intentStates?.size === 0) {
+			exportedData?.bitmap?.close();
 			return false;
 		}
 		switch (type) {
@@ -13126,8 +12846,8 @@ var OptionalContentGroup = class {
 		if (_classPrivateFieldGet2(_userSet, this)) return _classPrivateFieldGet2(_visible, this);
 		if (!_classPrivateFieldGet2(_visible, this)) return false;
 		const { print, view } = this.usage;
-		if (_classPrivateFieldGet2(_isDisplay, this)) return (view === null || view === void 0 ? void 0 : view.viewState) !== "OFF";
-		else if (_classPrivateFieldGet2(_isPrint, this)) return (print === null || print === void 0 ? void 0 : print.printState) !== "OFF";
+		if (_classPrivateFieldGet2(_isDisplay, this)) return view?.viewState !== "OFF";
+		else if (_classPrivateFieldGet2(_isPrint, this)) return print?.printState !== "OFF";
 		return true;
 	}
 	_setVisible(internal, visible, userSet = false) {
@@ -13240,10 +12960,7 @@ var OptionalContentConfig = class OptionalContentConfig {
 			return;
 		}
 		if (preserveRB && visible && group.rbGroups.length) {
-			for (const rbGroup of group.rbGroups) for (const otherId of rbGroup) if (otherId !== id) {
-				var _classPrivateFieldGet103;
-				(_classPrivateFieldGet103 = _classPrivateFieldGet2(_groups, this).get(otherId)) === null || _classPrivateFieldGet103 === void 0 || _classPrivateFieldGet103._setVisible(INTERNAL, false, true);
-			}
+			for (const rbGroup of group.rbGroups) for (const otherId of rbGroup) if (otherId !== id) _classPrivateFieldGet2(_groups, this).get(otherId)?._setVisible(INTERNAL, false, true);
 		}
 		group._setVisible(INTERNAL, !!visible, true);
 		_classPrivateFieldSet2(_cachedGetHash, this, null);
@@ -13448,8 +13165,7 @@ var PagesMapper = class {
 		return _classPrivateFieldGet2(_pageNumberToId, this) !== null;
 	}
 	getPageMappingForSaving(idToPageNumber = null, copyLevels = _assertClassBrand(_PagesMapper_brand, this, _buildCopyLevels).call(this)) {
-		var _idToPageNumber;
-		(_idToPageNumber = idToPageNumber) !== null && _idToPageNumber !== void 0 || (idToPageNumber = _assertClassBrand(_PagesMapper_brand, this, _buildIdToPageNumber).call(this));
+		idToPageNumber ?? (idToPageNumber = _assertClassBrand(_PagesMapper_brand, this, _buildIdToPageNumber).call(this));
 		let nCopy = 0;
 		for (const pageNumbers of idToPageNumber.values()) nCopy = Math.max(nCopy, pageNumbers.length);
 		const extractParams = new Array(nCopy);
@@ -13481,8 +13197,7 @@ var PagesMapper = class {
 		return this.getPageMappingForSaving(usedIds, _assertClassBrand(_PagesMapper_brand, this, _buildCopyLevels).call(this, extractedPageNumbers));
 	}
 	getPrevPageNumber(pageNumber) {
-		var _this$prevPageNumbers, _classPrivateFieldGet104;
-		return (_this$prevPageNumbers = (_classPrivateFieldGet104 = _classPrivateFieldGet2(_prevPageNumbers, this)) === null || _classPrivateFieldGet104 === void 0 ? void 0 : _classPrivateFieldGet104[pageNumber - 1]) !== null && _this$prevPageNumbers !== void 0 ? _this$prevPageNumbers : 0;
+		return _classPrivateFieldGet2(_prevPageNumbers, this)?.[pageNumber - 1] ?? 0;
 	}
 	getPageNumber(id) {
 		if (!_classPrivateFieldGet2(_pageNumberToId, this)) return id;
@@ -13491,12 +13206,10 @@ var PagesMapper = class {
 		return 0;
 	}
 	getPageId(pageNumber) {
-		var _this$pageNumberToId, _classPrivateFieldGet105;
-		return (_this$pageNumberToId = (_classPrivateFieldGet105 = _classPrivateFieldGet2(_pageNumberToId, this)) === null || _classPrivateFieldGet105 === void 0 ? void 0 : _classPrivateFieldGet105[pageNumber - 1]) !== null && _this$pageNumberToId !== void 0 ? _this$pageNumberToId : pageNumber;
+		return _classPrivateFieldGet2(_pageNumberToId, this)?.[pageNumber - 1] ?? pageNumber;
 	}
 	getMapping() {
-		var _classPrivateFieldGet106;
-		return (_classPrivateFieldGet106 = _classPrivateFieldGet2(_pageNumberToId, this)) === null || _classPrivateFieldGet106 === void 0 ? void 0 : _classPrivateFieldGet106.subarray(0, this.pagesNumber);
+		return _classPrivateFieldGet2(_pageNumberToId, this)?.subarray(0, this.pagesNumber);
 	}
 };
 function _ensureInit() {
@@ -13518,10 +13231,9 @@ function _buildIdToPageNumber() {
 	return idToPageNumber;
 }
 function _updatePrevPageNumbers(prevIdToPageNumber, deletedPageNumbers = null, pasteIndex = -1, copiedPageNumbers = null) {
-	var _copiedPageNumbers$le;
 	const prevPageNumbers = _classPrivateFieldGet2(_prevPageNumbers, this);
 	const newPageNumberToId = _classPrivateFieldGet2(_pageNumberToId, this);
-	const pasteEnd = pasteIndex + ((_copiedPageNumbers$le = copiedPageNumbers === null || copiedPageNumbers === void 0 ? void 0 : copiedPageNumbers.length) !== null && _copiedPageNumbers$le !== void 0 ? _copiedPageNumbers$le : 0);
+	const pasteEnd = pasteIndex + (copiedPageNumbers?.length ?? 0);
 	const idsIndices = /* @__PURE__ */ new Map();
 	for (let i = 0, ii = _classPrivateFieldGet2(_pagesNumber, this); i < ii; i++) {
 		if (i >= pasteIndex && i < pasteEnd) {
@@ -13532,7 +13244,7 @@ function _updatePrevPageNumbers(prevIdToPageNumber, deletedPageNumbers = null, p
 		const oldPositions = prevIdToPageNumber.get(id);
 		let j = idsIndices.get(id) || 0;
 		if (deletedPageNumbers && oldPositions) while (j < oldPositions.length && deletedPageNumbers.has(oldPositions[j])) j++;
-		prevPageNumbers[i] = oldPositions === null || oldPositions === void 0 ? void 0 : oldPositions[j];
+		prevPageNumbers[i] = oldPositions?.[j];
 		idsIndices.set(id, j + 1);
 	}
 }
@@ -13541,16 +13253,14 @@ function _buildCopyLevels(extractedPageNumbers = null) {
 	const copyLevels = new Int32Array(_classPrivateFieldGet2(_pagesNumber, this)).fill(-1);
 	const counts = /* @__PURE__ */ new Map();
 	if (extractedPageNumbers) for (const pageNumber of extractedPageNumbers) {
-		var _counts$get;
 		const id = this.getPageId(pageNumber);
-		const level = (_counts$get = counts.get(id)) !== null && _counts$get !== void 0 ? _counts$get : 0;
+		const level = counts.get(id) ?? 0;
 		counts.set(id, level + 1);
 		copyLevels[pageNumber - 1] = level;
 	}
 	else for (let i = 0, ii = _classPrivateFieldGet2(_pagesNumber, this); i < ii; i++) {
-		var _counts$get2;
 		const id = _classPrivateFieldGet2(_pageNumberToId, this)[i];
-		const level = (_counts$get2 = counts.get(id)) !== null && _counts$get2 !== void 0 ? _counts$get2 : 0;
+		const level = counts.get(id) ?? 0;
 		counts.set(id, level + 1);
 		copyLevels[i] = level;
 	}
@@ -13558,7 +13268,7 @@ function _buildCopyLevels(extractedPageNumbers = null) {
 }
 var PORT_CONNECTION_TIMEOUT = 5e3;
 function closeFrame({ bitmap, annotationBitmaps }) {
-	bitmap === null || bitmap === void 0 || bitmap.close();
+	bitmap?.close();
 	if (annotationBitmaps) for (const [, , annotationBitmap] of annotationBitmaps) annotationBitmap.close();
 }
 var _annotationCanvasMap = /* @__PURE__ */ new WeakMap();
@@ -13665,15 +13375,14 @@ var WorkerRenderTask = class {
 			_classPrivateFieldGet2(_renderTasks, this).delete(_classPrivateFieldGet2(_id4, this));
 			const { recordedBBoxesBuffer, imageCoordinates } = response;
 			if (recordedBBoxesBuffer) this.recordedBBoxes = BBoxReader.fromBuffer(recordedBBoxesBuffer);
-			this.imageCoordinates = imageCoordinates !== null && imageCoordinates !== void 0 ? imageCoordinates : null;
+			this.imageCoordinates = imageCoordinates ?? null;
 		}
 		return response.operatorListIdx;
 	}
 	cancel() {
-		var _classPrivateFieldGet107;
 		_classPrivateFieldSet2(_cancelled, this, true);
 		_classPrivateFieldGet2(_renderTasks, this).delete(_classPrivateFieldGet2(_id4, this));
-		(_classPrivateFieldGet107 = _classPrivateFieldGet2(_rendererWorker, this).messageHandler) === null || _classPrivateFieldGet107 === void 0 || _classPrivateFieldGet107.send("CleanupRenderTask", { renderTaskId: _classPrivateFieldGet2(_id4, this) });
+		_classPrivateFieldGet2(_rendererWorker, this).messageHandler?.send("CleanupRenderTask", { renderTaskId: _classPrivateFieldGet2(_id4, this) });
 	}
 	drawFrame(frame) {
 		try {
@@ -13748,8 +13457,7 @@ var RendererWorker = class RendererWorker {
 		else _assertClassBrand(_RendererWorker_brand, this, _initialize).call(this);
 	}
 	static get isAvailable() {
-		var _globalThis$document;
-		return (!!GlobalWorkerOptions.rendererSrc || GlobalWorkerOptions.rendererPorts.length > 0) && typeof Worker !== "undefined" && FeatureTest.isOffscreenCanvasSupported && !!((_globalThis$document = globalThis.document) === null || _globalThis$document === void 0 ? void 0 : _globalThis$document.fonts);
+		return (!!GlobalWorkerOptions.rendererSrc || GlobalWorkerOptions.rendererPorts.length > 0) && typeof Worker !== "undefined" && FeatureTest.isOffscreenCanvasSupported && !!globalThis.document?.fonts;
 	}
 	get promise() {
 		return _classPrivateFieldGet2(_capability, this).promise;
@@ -13761,7 +13469,6 @@ var RendererWorker = class RendererWorker {
 		return _classPrivateFieldGet2(_port2, this);
 	}
 	destroy() {
-		var _classPrivateFieldGet108, _classPrivateFieldGet109, _classPrivateFieldGet110, _classPrivateFieldGet111;
 		this.destroyed = true;
 		if (_classPrivateFieldGet2(_port2, this)) {
 			if (_classPrivateFieldGet2(_messageHandler, this)) {
@@ -13771,19 +13478,18 @@ var RendererWorker = class RendererWorker {
 			_usedPorts._.delete(_classPrivateFieldGet2(_port2, this));
 			_classPrivateFieldSet2(_port2, this, null);
 		}
-		(_classPrivateFieldGet108 = _classPrivateFieldGet2(_terminateEarly, this)) === null || _classPrivateFieldGet108 === void 0 || _classPrivateFieldGet108.call(this, "Worker was destroyed.");
-		(_classPrivateFieldGet109 = _classPrivateFieldGet2(_workerAC, this)) === null || _classPrivateFieldGet109 === void 0 || _classPrivateFieldGet109.abort();
+		_classPrivateFieldGet2(_terminateEarly, this)?.call(this, "Worker was destroyed.");
+		_classPrivateFieldGet2(_workerAC, this)?.abort();
 		_classPrivateFieldSet2(_workerAC, this, null);
-		(_classPrivateFieldGet110 = _classPrivateFieldGet2(_webWorker, this)) === null || _classPrivateFieldGet110 === void 0 || _classPrivateFieldGet110.terminate();
+		_classPrivateFieldGet2(_webWorker, this)?.terminate();
 		_classPrivateFieldSet2(_webWorker, this, null);
-		(_classPrivateFieldGet111 = _classPrivateFieldGet2(_messageHandler, this)) === null || _classPrivateFieldGet111 === void 0 || _classPrivateFieldGet111.destroy();
+		_classPrivateFieldGet2(_messageHandler, this)?.destroy();
 		_classPrivateFieldSet2(_messageHandler, this, null);
 		for (const reject of _classPrivateFieldGet2(_pendingRequests2, this)) reject(/* @__PURE__ */ new Error("Renderer worker was destroyed."));
 		_classPrivateFieldGet2(_pendingRequests2, this).clear();
 	}
 	static create({ ports = [], ...params } = {}) {
-		var _ports$find;
-		const port = (_ports$find = ports.find((p) => !_assertClassBrand(RendererWorker, this, _usedPorts)._.has(p))) !== null && _ports$find !== void 0 ? _ports$find : null;
+		const port = ports.find((p) => !_assertClassBrand(RendererWorker, this, _usedPorts)._.has(p)) ?? null;
 		if (!port && ports.length > 0) warn("RendererWorker.create - no unused `rendererPorts` available, falling back to `rendererSrc`.");
 		return new RendererWorker({
 			...params,
@@ -13909,14 +13615,13 @@ function _initialize() {
 function _waitForReady(worker, messageHandler, isPort) {
 	let timeoutId = null;
 	const terminateEarly = (reason) => {
-		var _reason$message;
 		_classPrivateFieldSet2(_terminateEarly, this, null);
 		clearTimeout(timeoutId);
 		ac.abort();
 		messageHandler.destroy();
 		if (isPort) _classPrivateFieldSet2(_port2, this, null);
 		else worker.terminate();
-		_assertClassBrand(_RendererWorker_brand, this, _reject).call(this, /* @__PURE__ */ new Error(`Renderer worker failed to initialize: "${(_reason$message = reason === null || reason === void 0 ? void 0 : reason.message) !== null && _reason$message !== void 0 ? _reason$message : reason}".`));
+		_assertClassBrand(_RendererWorker_brand, this, _reject).call(this, /* @__PURE__ */ new Error(`Renderer worker failed to initialize: "${reason?.message ?? reason}".`));
 	};
 	_classPrivateFieldSet2(_terminateEarly, this, terminateEarly);
 	const ac = new AbortController();
@@ -13929,14 +13634,11 @@ function _waitForReady(worker, messageHandler, isPort) {
 		warn(`Renderer worker failed: "${reason}". Falling back to main-thread rendering.`);
 		this.destroy();
 	};
-	worker.addEventListener("error", (event) => {
-		var _event$error$message, _event$error;
-		return onError(event, (_event$error$message = (_event$error = event.error) === null || _event$error === void 0 ? void 0 : _event$error.message) !== null && _event$error$message !== void 0 ? _event$error$message : event.message);
-	}, { signal: ac.signal });
+	worker.addEventListener("error", (event) => onError(event, event.error?.message ?? event.message), { signal: ac.signal });
 	worker.addEventListener("messageerror", (event) => onError(event, "Cannot deserialize a message."), { signal: ac.signal });
 	if (isPort) timeoutId = setTimeout(() => terminateEarly("Connection timed out."), PORT_CONNECTION_TIMEOUT);
 	messageHandler.on("ready", (data) => {
-		if (!((data === null || data === void 0 ? void 0 : data.testObj) instanceof Uint8Array)) {
+		if (!(data?.testObj instanceof Uint8Array)) {
 			terminateEarly("TypedArray transfer test failed.");
 			return;
 		}
@@ -13958,7 +13660,7 @@ function _closeStrayFrames(port) {
 	const ac = new AbortController();
 	const timeoutId = setTimeout(() => ac.abort(), PORT_CONNECTION_TIMEOUT);
 	port.addEventListener("message", ({ data }) => {
-		if ((data === null || data === void 0 ? void 0 : data.targetName) !== sourceName || data.sourceName !== targetName) return;
+		if (data?.targetName !== sourceName || data.sourceName !== targetName) return;
 		if (data.action === "RenderFrame") closeFrame(data.data);
 		else if (data.action === "Disconnected") {
 			clearTimeout(timeoutId);
@@ -13967,22 +13669,20 @@ function _closeStrayFrames(port) {
 	}, { signal: ac.signal });
 }
 function _send(action, data) {
-	var _classPrivateFieldGet112;
 	if (_classPrivateFieldGet2(_pendingMessages, this)) {
 		_classPrivateFieldGet2(_pendingMessages, this).push(() => _assertClassBrand(_RendererWorker_brand, this, _send).call(this, action, data));
 		return;
 	}
-	(_classPrivateFieldGet112 = _classPrivateFieldGet2(_messageHandler, this)) === null || _classPrivateFieldGet112 === void 0 || _classPrivateFieldGet112.send(action, data);
+	_classPrivateFieldGet2(_messageHandler, this)?.send(action, data);
 }
 function _sendObj(action, data, id, pageProxyId, isFont = false) {
 	try {
-		var _classPrivateFieldGet113;
 		if (_classPrivateFieldGet2(_pendingMessages, this)) {
 			const queuedData = isFont ? structuredClone(data) : data;
 			_classPrivateFieldGet2(_pendingMessages, this).push(() => _assertClassBrand(_RendererWorker_brand, this, _sendObj).call(this, action, queuedData, id, pageProxyId));
 			return;
 		}
-		(_classPrivateFieldGet113 = _classPrivateFieldGet2(_messageHandler, this)) === null || _classPrivateFieldGet113 === void 0 || _classPrivateFieldGet113.send(action, data);
+		_classPrivateFieldGet2(_messageHandler, this)?.send(action, data);
 	} catch (reason) {
 		warn(`RendererWorker - failed to send "${action}": ${reason}`);
 		_assertClassBrand(_RendererWorker_brand, this, _send).call(this, "objFailed", {
@@ -14018,12 +13718,11 @@ var _transform = /* @__PURE__ */ new WeakMap();
 var _TextLayer_brand = /* @__PURE__ */ new WeakSet();
 var TextLayer = class TextLayer {
 	constructor({ textContentSource, images, container, viewport }) {
-		var _globalThis$FontInspe2;
 		_classPrivateMethodInitSpec(this, _TextLayer_brand);
 		_classPrivateFieldInitSpec(this, _capability2, Promise.withResolvers());
 		_classPrivateFieldInitSpec(this, _container3, null);
 		_classPrivateFieldInitSpec(this, _disableProcessItems, false);
-		_classPrivateFieldInitSpec(this, _fontInspectorEnabled, !!((_globalThis$FontInspe2 = globalThis.FontInspector) === null || _globalThis$FontInspe2 === void 0 ? void 0 : _globalThis$FontInspe2.enabled));
+		_classPrivateFieldInitSpec(this, _fontInspectorEnabled, !!globalThis.FontInspector?.enabled);
 		_classPrivateFieldInitSpec(this, _imagesHandler, null);
 		_classPrivateFieldInitSpec(this, _lang, null);
 		_classPrivateFieldInitSpec(this, _layoutTextParams, null);
@@ -14082,12 +13781,11 @@ var TextLayer = class TextLayer {
 		if (_classPrivateFieldGet2(_imagesHandler, this)) _classPrivateFieldGet2(_container3, this).append(_classPrivateFieldGet2(_imagesHandler, this).render());
 		const pump = () => {
 			_classPrivateFieldGet2(_reader, this).read().then(({ value, done }) => {
-				var _classPrivateFieldGet114;
 				if (done) {
 					_classPrivateFieldGet2(_capability2, this).resolve();
 					return;
 				}
-				(_classPrivateFieldGet114 = _classPrivateFieldGet2(_lang, this)) !== null && _classPrivateFieldGet114 !== void 0 || _classPrivateFieldSet2(_lang, this, value.lang);
+				_classPrivateFieldGet2(_lang, this) ?? _classPrivateFieldSet2(_lang, this, value.lang);
 				Object.assign(_classPrivateFieldGet2(_styleCache, this), value.styles);
 				_assertClassBrand(_TextLayer_brand, this, _processItems).call(this, value.items);
 				pump();
@@ -14111,9 +13809,8 @@ var TextLayer = class TextLayer {
 		}
 	}
 	cancel() {
-		var _classPrivateFieldGet115;
 		const abortEx = new AbortException("TextLayer task cancelled.");
-		(_classPrivateFieldGet115 = _classPrivateFieldGet2(_reader, this)) === null || _classPrivateFieldGet115 === void 0 || _classPrivateFieldGet115.cancel(abortEx).catch(() => {});
+		_classPrivateFieldGet2(_reader, this)?.cancel(abortEx).catch(() => {});
 		_classPrivateFieldSet2(_reader, this, null);
 		_classPrivateFieldGet2(_capability2, this).reject(abortEx);
 	}
@@ -14132,9 +13829,9 @@ var TextLayer = class TextLayer {
 };
 _TextLayer = TextLayer;
 function _processItems(items) {
-	var _this$layoutTextParam, _this$layoutTextParam2;
+	var _this$layoutTextParam;
 	if (_classPrivateFieldGet2(_disableProcessItems, this)) return;
-	(_this$layoutTextParam2 = (_this$layoutTextParam = _classPrivateFieldGet2(_layoutTextParams, this)).ctx) !== null && _this$layoutTextParam2 !== void 0 || (_this$layoutTextParam.ctx = _getCtx.call(_TextLayer, _classPrivateFieldGet2(_lang, this)));
+	(_this$layoutTextParam = _classPrivateFieldGet2(_layoutTextParams, this)).ctx ?? (_this$layoutTextParam.ctx = _getCtx.call(_TextLayer, _classPrivateFieldGet2(_lang, this)));
 	const textDivs = _classPrivateFieldGet2(_textDivs, this), textContentItemsStr = _classPrivateFieldGet2(_textContentItemsStr, this);
 	for (const item of items) {
 		if (textDivs.length > MAX_TEXT_DIVS_TO_RENDER) {
@@ -14294,14 +13991,13 @@ var _minFontSize = { _: null };
 var _pendingTextLayers = { _: /* @__PURE__ */ new Set() };
 var RENDERING_CANCELLED_TIMEOUT = 100;
 function getDocument(src = {}) {
-	var _src$password;
 	const task = new PDFDocumentLoadingTask();
 	const { docId } = task;
 	const url = src.url ? getUrlProp(src.url) : null;
 	const data = src.data ? getDataProp(src.data) : null;
 	const httpHeaders = src.httpHeaders || null;
 	const withCredentials = src.withCredentials === true;
-	const password = (_src$password = src.password) !== null && _src$password !== void 0 ? _src$password : null;
+	const password = src.password ?? null;
 	const rangeTransport = src.range instanceof PDFDataRangeTransport ? src.range : null;
 	const rangeChunkSize = Number.isInteger(src.rangeChunkSize) && src.rangeChunkSize > 0 ? src.rangeChunkSize : 2 ** 16;
 	let worker = src.worker instanceof PDFWorker ? src.worker : null;
@@ -14459,25 +14155,21 @@ var PDFDocumentLoadingTask = class {
 		return this._capability.promise;
 	}
 	async destroy() {
-		var _this$_worker3;
 		this.destroyed = true;
 		this._capability.promise.catch(() => {});
 		try {
-			var _this$_worker, _this$_transport;
-			if ((_this$_worker = this._worker) === null || _this$_worker === void 0 ? void 0 : _this$_worker.port) this._worker._pendingDestroy = true;
+			if (this._worker?.port) this._worker._pendingDestroy = true;
 			await this._setupCapability.promise;
-			await ((_this$_transport = this._transport) === null || _this$_transport === void 0 ? void 0 : _this$_transport.destroy());
+			await this._transport?.destroy();
 		} catch (ex) {
-			var _this$_worker2;
-			if ((_this$_worker2 = this._worker) === null || _this$_worker2 === void 0 ? void 0 : _this$_worker2.port) delete this._worker._pendingDestroy;
+			if (this._worker?.port) delete this._worker._pendingDestroy;
 			throw ex;
 		} finally {
-			var _this$_rendererWorker;
-			(_this$_rendererWorker = this._rendererWorker) === null || _this$_rendererWorker === void 0 || _this$_rendererWorker.destroy();
+			this._rendererWorker?.destroy();
 			this._rendererWorker = null;
 		}
 		this._transport = null;
-		(_this$_worker3 = this._worker) === null || _this$_worker3 === void 0 || _this$_worker3.destroy();
+		this._worker?.destroy();
 		this._worker = null;
 	}
 	async getData() {
@@ -14673,9 +14365,8 @@ var PDFPageProxy = class PDFPageProxy {
 		this.imageCoordinates = null;
 	}
 	clone(id) {
-		var _this$clonedFromIndex;
 		const clone = new PDFPageProxy(id, this._pageInfo, this._transport, _classPrivateFieldGet2(_pagesMapper, this), this._pdfBug);
-		clone.clonedFromIndex = (_this$clonedFromIndex = this.clonedFromIndex) !== null && _this$clonedFromIndex !== void 0 ? _this$clonedFromIndex : this._pageIndex;
+		clone.clonedFromIndex = this.clonedFromIndex ?? this._pageIndex;
 		this._transport.updatePage(clone);
 		return clone;
 	}
@@ -14723,12 +14414,10 @@ var PDFPageProxy = class PDFPageProxy {
 		return shadow(this, "isPureXfa", !!this._transport._htmlForXfa);
 	}
 	async getXfa() {
-		var _this$_transport$_htm;
-		return ((_this$_transport$_htm = this._transport._htmlForXfa) === null || _this$_transport$_htm === void 0 ? void 0 : _this$_transport$_htm.children[this._pageIndex]) || null;
+		return this._transport._htmlForXfa?.children[this._pageIndex] || null;
 	}
 	render({ canvasContext, canvas = canvasContext.canvas, viewport, intent = "display", annotationMode = AnnotationMode.ENABLE, transform = null, background = null, optionalContentConfigPromise = null, annotationCanvasMap = null, pageColors = null, printAnnotationStorage = null, isEditing = false, recordImages = false, recordOperations = false, partialFrames = false, operationsFilter = null }) {
-		var _this$_stats, _globalThis$StepperMa;
-		(_this$_stats = this._stats) === null || _this$_stats === void 0 || _this$_stats.time("Overall");
+		this._stats?.time("Overall");
 		const intentArgs = this._transport.getRenderingIntent(intent, annotationMode, printAnnotationStorage, isEditing);
 		const { renderingIntent, cacheKey } = intentArgs;
 		_classPrivateFieldSet2(_pendingCleanup, this, false);
@@ -14740,7 +14429,6 @@ var PDFPageProxy = class PDFPageProxy {
 		}
 		const intentPrint = !!(renderingIntent & RenderingIntentFlag.PRINT);
 		if (!intentState.displayReadyCapability) {
-			var _this$_stats2;
 			intentState.displayReadyCapability = Promise.withResolvers();
 			intentState.operatorList = {
 				fnArray: [],
@@ -14748,10 +14436,10 @@ var PDFPageProxy = class PDFPageProxy {
 				lastChunk: false,
 				separateAnnots: null
 			};
-			(_this$_stats2 = this._stats) === null || _this$_stats2 === void 0 || _this$_stats2.time("Page Request");
+			this._stats?.time("Page Request");
 			this._pumpOperatorList(intentArgs);
 		}
-		const recordForDebugger = !!(this._pdfBug && ((_globalThis$StepperMa = globalThis.StepperManager) === null || _globalThis$StepperMa === void 0 ? void 0 : _globalThis$StepperMa.enabled));
+		const recordForDebugger = !!(this._pdfBug && globalThis.StepperManager?.enabled);
 		const shouldRecordOperations = !!canvas && !this.recordedBBoxes && (recordOperations || recordForDebugger);
 		const shouldRecordImages = !!canvas && !this.imageCoordinates && recordImages;
 		const complete = (error) => {
@@ -14759,8 +14447,7 @@ var PDFPageProxy = class PDFPageProxy {
 			if (shouldRecordOperations) {
 				const { recordedBBoxes } = internalRenderTask;
 				if (recordedBBoxes) {
-					var _internalRenderTask$s;
-					(_internalRenderTask$s = internalRenderTask.stepper) === null || _internalRenderTask$s === void 0 || _internalRenderTask$s.setOperatorBBoxes(recordedBBoxes, internalRenderTask.debugMetadata);
+					internalRenderTask.stepper?.setOperatorBBoxes(recordedBBoxes, internalRenderTask.debugMetadata);
 					if (recordOperations) this.recordedBBoxes = recordedBBoxes;
 				}
 			}
@@ -14775,10 +14462,9 @@ var PDFPageProxy = class PDFPageProxy {
 				});
 			} else internalRenderTask.capability.resolve();
 			if (this._stats) {
-				var _globalThis$Stats;
 				this._stats.timeEnd("Rendering");
 				this._stats.timeEnd("Overall");
-				if ((_globalThis$Stats = globalThis.Stats) === null || _globalThis$Stats === void 0 ? void 0 : _globalThis$Stats.enabled) globalThis.Stats.add(this.pageNumber, this._stats);
+				if (globalThis.Stats?.enabled) globalThis.Stats.add(this.pageNumber, this._stats);
 			}
 		};
 		const internalRenderTask = new InternalRenderTask({
@@ -14812,12 +14498,11 @@ var PDFPageProxy = class PDFPageProxy {
 		(intentState.renderTasks || (intentState.renderTasks = /* @__PURE__ */ new Set())).add(internalRenderTask);
 		const renderTask = internalRenderTask.task;
 		Promise.all([intentState.displayReadyCapability.promise, optionalContentConfigPromise]).then(async ([transparency, optionalContentConfig]) => {
-			var _this$_stats3;
 			if (this.destroyed) {
 				complete();
 				return;
 			}
-			(_this$_stats3 = this._stats) === null || _this$_stats3 === void 0 || _this$_stats3.time("Rendering");
+			this._stats?.time("Rendering");
 			if (!(optionalContentConfig.renderingIntent & renderingIntent)) throw new Error("Must use the same `intent`-argument when calling the `PDFPageProxy.render` and `PDFDocumentProxy.getOptionalContentConfig` methods.");
 			await internalRenderTask.initializeGraphics({
 				transparency,
@@ -14838,7 +14523,6 @@ var PDFPageProxy = class PDFPageProxy {
 		const intentState = this._intentStates.getOrInsertComputed(intentArgs.cacheKey, makeObj);
 		let opListTask;
 		if (!intentState.opListReadCapability) {
-			var _this$_stats4;
 			opListTask = Object.create(null);
 			opListTask.operatorListChanged = operatorListChanged;
 			intentState.opListReadCapability = Promise.withResolvers();
@@ -14849,7 +14533,7 @@ var PDFPageProxy = class PDFPageProxy {
 				lastChunk: false,
 				separateAnnots: null
 			};
-			(_this$_stats4 = this._stats) === null || _this$_stats4 === void 0 || _this$_stats4.time("Page Request");
+			this._stats?.time("Page Request");
 			this._pumpOperatorList(intentArgs);
 		}
 		return intentState.opListReadCapability.promise;
@@ -14874,10 +14558,9 @@ var PDFPageProxy = class PDFPageProxy {
 			lang: null
 		};
 		while (true) {
-			var _textContent$lang;
 			const { value, done } = await reader.read();
 			if (done) break;
-			(_textContent$lang = textContent.lang) !== null && _textContent$lang !== void 0 || (textContent.lang = value.lang);
+			textContent.lang ?? (textContent.lang = value.lang);
 			Object.assign(textContent.styles, value.styles);
 			textContent.items.push(...value.items);
 		}
@@ -14913,11 +14596,10 @@ var PDFPageProxy = class PDFPageProxy {
 		return success;
 	}
 	_startRenderPage(transparency, cacheKey) {
-		var _this$_stats5, _intentState$displayR;
 		const intentState = this._intentStates.get(cacheKey);
 		if (!intentState) return;
-		(_this$_stats5 = this._stats) === null || _this$_stats5 === void 0 || _this$_stats5.timeEnd("Page Request");
-		(_intentState$displayR = intentState.displayReadyCapability) === null || _intentState$displayR === void 0 || _intentState$displayR.resolve(transparency);
+		this._stats?.timeEnd("Page Request");
+		intentState.displayReadyCapability?.resolve(transparency);
 	}
 	_renderPageChunk(operatorListChunk, intentState) {
 		for (let i = 0, ii = operatorListChunk.length; i < ii; i++) {
@@ -15042,17 +14724,16 @@ var PDFWorker = class PDFWorker {
 		return _classPrivateFieldGet2(_messageHandler2, this);
 	}
 	destroy() {
-		var _classPrivateFieldGet116, _classPrivateFieldGet117;
 		this.destroyed = true;
-		(_classPrivateFieldGet116 = _classPrivateFieldGet2(_webWorker2, this)) === null || _classPrivateFieldGet116 === void 0 || _classPrivateFieldGet116.terminate();
+		_classPrivateFieldGet2(_webWorker2, this)?.terminate();
 		_classPrivateFieldSet2(_webWorker2, this, null);
 		_workerPorts._.delete(_classPrivateFieldGet2(_port3, this));
 		_classPrivateFieldSet2(_port3, this, null);
-		(_classPrivateFieldGet117 = _classPrivateFieldGet2(_messageHandler2, this)) === null || _classPrivateFieldGet117 === void 0 || _classPrivateFieldGet117.destroy();
+		_classPrivateFieldGet2(_messageHandler2, this)?.destroy();
 		_classPrivateFieldSet2(_messageHandler2, this, null);
 	}
 	static create(params) {
-		const cachedPort = _assertClassBrand(PDFWorker, this, _workerPorts)._.get(params === null || params === void 0 ? void 0 : params.port);
+		const cachedPort = _assertClassBrand(PDFWorker, this, _workerPorts)._.get(params?.port);
 		if (cachedPort) {
 			if (cachedPort._pendingDestroy) throw new Error("PDFWorker.create - the worker is being destroyed.\nPlease remember to await `PDFDocumentLoadingTask.destroy()`-calls.");
 			return cachedPort;
@@ -15146,8 +14827,7 @@ function _setupFakeWorker() {
 }
 function _get_mainThreadWorkerMessageHandler() {
 	try {
-		var _globalThis$pdfjsWork;
-		return ((_globalThis$pdfjsWork = globalThis.pdfjsWorker) === null || _globalThis$pdfjsWork === void 0 ? void 0 : _globalThis$pdfjsWork.WorkerMessageHandler) || null;
+		return globalThis.pdfjsWorker?.WorkerMessageHandler || null;
 	} catch {
 		return null;
 	}
@@ -15254,11 +14934,10 @@ var WorkerTransport = class {
 		};
 	}
 	destroy() {
-		var _classPrivateFieldGet118;
 		if (this.destroyCapability) return this.destroyCapability.promise;
 		this.destroyed = true;
 		this.destroyCapability = Promise.withResolvers();
-		(_classPrivateFieldGet118 = _classPrivateFieldGet2(_passwordCapability, this)) === null || _classPrivateFieldGet118 === void 0 || _classPrivateFieldGet118.reject(/* @__PURE__ */ new Error("Worker was destroyed during onPassword callback"));
+		_classPrivateFieldGet2(_passwordCapability, this)?.reject(/* @__PURE__ */ new Error("Worker was destroyed during onPassword callback"));
 		const waitOn = [];
 		for (const page of _classPrivateFieldGet2(_pageCache, this).values()) waitOn.push(page._destroy());
 		_classPrivateFieldGet2(_pageCache, this).clear();
@@ -15268,14 +14947,13 @@ var WorkerTransport = class {
 		const terminated = this.messageHandler.sendWithPromise("Terminate", null);
 		waitOn.push(terminated);
 		Promise.all(waitOn).then(() => {
-			var _classPrivateFieldGet119, _this$messageHandler;
 			this.commonObjs.clear();
 			this.fontLoader.clear();
 			_classPrivateFieldGet2(_methodPromises, this).clear();
 			this.filterFactory.destroy();
 			TextLayer.cleanup();
-			(_classPrivateFieldGet119 = _classPrivateFieldGet2(_networkStream, this)) === null || _classPrivateFieldGet119 === void 0 || _classPrivateFieldGet119.cancelAllRequests(new AbortException("Worker was terminated."));
-			(_this$messageHandler = this.messageHandler) === null || _this$messageHandler === void 0 || _this$messageHandler.destroy();
+			_classPrivateFieldGet2(_networkStream, this)?.cancelAllRequests(new AbortException("Worker was terminated."));
+			this.messageHandler?.destroy();
 			this.messageHandler = null;
 			this.rendererWorker = null;
 			this.destroyCapability.resolve();
@@ -15283,7 +14961,6 @@ var WorkerTransport = class {
 		return this.destroyCapability.promise;
 	}
 	setupMessageHandler() {
-		var _this$rendererWorker;
 		const { messageHandler, loadingTask } = this;
 		messageHandler.on("GetReader", (data, sink) => {
 			assert(_classPrivateFieldGet2(_networkStream, this), "GetReader - no `BasePDFStream` instance available.");
@@ -15388,9 +15065,8 @@ var WorkerTransport = class {
 			pageCache: _classPrivateFieldGet2(_pageCache, this),
 			pdfBug: this._params.pdfBug
 		});
-		(_this$rendererWorker = this.rendererWorker) === null || _this$rendererWorker === void 0 || _this$rendererWorker.promise.then(() => {
-			var _this$rendererWorker2;
-			(_this$rendererWorker2 = this.rendererWorker) === null || _this$rendererWorker2 === void 0 || (_this$rendererWorker2 = _this$rendererWorker2.messageHandler) === null || _this$rendererWorker2 === void 0 || _this$rendererWorker2.on("FontFallback", (data) => this.destroyed ? null : messageHandler.sendWithPromise("FontFallback", data));
+		this.rendererWorker?.promise.then(() => {
+			this.rendererWorker?.messageHandler?.on("FontFallback", (data) => this.destroyed ? null : messageHandler.sendWithPromise("FontFallback", data));
 		}, () => {});
 		messageHandler.on("commonobj", ([id, type, exportedData]) => {
 			if (this.destroyed) return null;
@@ -15398,10 +15074,10 @@ var WorkerTransport = class {
 			if (type === "CopyLocalImage") {
 				if (this.commonObjs.has(id)) return null;
 				const dataLen = objectHandler.resolveCommonObject(id, type, exportedData);
-				if (dataLen) rendererWorker === null || rendererWorker === void 0 || rendererWorker.sendCommonObj(id, "Image", this.commonObjs.get(id));
+				if (dataLen) rendererWorker?.sendCommonObj(id, "Image", this.commonObjs.get(id));
 				return dataLen;
 			}
-			rendererWorker === null || rendererWorker === void 0 || rendererWorker.sendCommonObj(id, type, exportedData);
+			rendererWorker?.sendCommonObj(id, type, exportedData);
 			if (!this.commonObjs.has(id)) {
 				objectHandler.resolveCommonObject(id, type, exportedData);
 				if (type === "Pattern" && this.commonObjs.get(id)[0] === "Mesh") _classPrivateFieldSet2(_hasMeshPattern, this, true);
@@ -15411,10 +15087,7 @@ var WorkerTransport = class {
 		messageHandler.on("obj", ([id, pageProxyId, type, imageData]) => {
 			if (this.destroyed) return;
 			if (type === "Pattern" && imageData[0] === "Mesh") _classPrivateFieldSet2(_hasMeshPattern, this, true);
-			if (objectHandler.resolveObject(id, pageProxyId, type, imageData)) {
-				var _this$rendererWorker3;
-				(_this$rendererWorker3 = this.rendererWorker) === null || _this$rendererWorker3 === void 0 || _this$rendererWorker3.sendObj(id, pageProxyId, type, imageData);
-			}
+			if (objectHandler.resolveObject(id, pageProxyId, type, imageData)) this.rendererWorker?.sendObj(id, pageProxyId, type, imageData);
 		});
 		messageHandler.on("DocProgress", (data) => {
 			if (this.destroyed) return;
@@ -15430,7 +15103,6 @@ var WorkerTransport = class {
 		return this.messageHandler.sendWithPromise("GetData", null);
 	}
 	saveDocument(printToPDF = null) {
-		var _this$fullReader$file, _classPrivateFieldGet120;
 		if (this.annotationStorage.size <= 0) warn("saveDocument called while `annotationStorage` is empty, please use the getData-method instead.");
 		const { map, transfer } = this.annotationStorage.serializable;
 		return this.messageHandler.sendWithPromise("SaveDocument", {
@@ -15438,7 +15110,7 @@ var WorkerTransport = class {
 			numPages: this._numPages,
 			annotationStorage: map,
 			supportsPrintToPDF: _classPrivateFieldGet2(_printToPDF, this) !== null,
-			filename: (_this$fullReader$file = (_classPrivateFieldGet120 = _classPrivateFieldGet2(_fullReader, this)) === null || _classPrivateFieldGet120 === void 0 ? void 0 : _classPrivateFieldGet120.filename) !== null && _this$fullReader$file !== void 0 ? _this$fullReader$file : null
+			filename: _classPrivateFieldGet2(_fullReader, this)?.filename ?? null
 		}, transfer).finally(() => {
 			_classPrivateFieldSet2(_printToPDF, this, null);
 			this.annotationStorage.resetModified();
@@ -15450,13 +15122,12 @@ var WorkerTransport = class {
 		const ImageBitmapCtor = globalThis.ImageBitmap;
 		if (typeof ImageBitmapCtor === "function") {
 			const infos = Array.isArray(pageInfos) ? pageInfos : [pageInfos];
-			for (const pageInfo of infos) if ((pageInfo === null || pageInfo === void 0 ? void 0 : pageInfo.image) instanceof ImageBitmapCtor) (transfer || (transfer = [])).push(pageInfo.image);
+			for (const pageInfo of infos) if (pageInfo?.image instanceof ImageBitmapCtor) (transfer || (transfer = [])).push(pageInfo.image);
 		}
 		if (this.annotationStorage.size > 0) {
-			var _serialized$transfer;
 			const serialized = this.annotationStorage.serializable;
 			let { map } = serialized;
-			if ((_serialized$transfer = serialized.transfer) === null || _serialized$transfer === void 0 ? void 0 : _serialized$transfer.length) {
+			if (serialized.transfer?.length) {
 				if (transfer) transfer.push(...serialized.transfer);
 				else transfer = serialized.transfer;
 			}
@@ -15464,9 +15135,8 @@ var WorkerTransport = class {
 			if (mapping) {
 				const remapped = /* @__PURE__ */ new Map();
 				for (const [k, v] of map) {
-					if ((v === null || v === void 0 ? void 0 : v.pageIndex) !== void 0 && v.pageIndex >= 0 && v.pageIndex < mapping.length) {
-						var _copyLevels$v$pageInd;
-						const copyLevel = (_copyLevels$v$pageInd = copyLevels === null || copyLevels === void 0 ? void 0 : copyLevels[v.pageIndex]) !== null && _copyLevels$v$pageInd !== void 0 ? _copyLevels$v$pageInd : 0;
+					if (v?.pageIndex !== void 0 && v.pageIndex >= 0 && v.pageIndex < mapping.length) {
+						const copyLevel = copyLevels?.[v.pageIndex] ?? 0;
 						const sourceIdx = mapping[v.pageIndex] - 1;
 						if (sourceIdx !== v.pageIndex || copyLevel !== 0) {
 							remapped.set(k, {
@@ -15594,36 +15264,31 @@ var WorkerTransport = class {
 	}
 	getMetadata() {
 		const name = "GetMetadata";
-		return _classPrivateFieldGet2(_methodPromises, this).getOrInsertComputed(name, () => this.messageHandler.sendWithPromise(name, null).then((results) => {
-			var _this$fullReader$file2, _classPrivateFieldGet121, _this$fullReader$cont, _classPrivateFieldGet122;
-			return {
-				info: results[0],
-				metadata: results[1] ? new Metadata(results[1]) : null,
-				contentDispositionFilename: (_this$fullReader$file2 = (_classPrivateFieldGet121 = _classPrivateFieldGet2(_fullReader, this)) === null || _classPrivateFieldGet121 === void 0 ? void 0 : _classPrivateFieldGet121.filename) !== null && _this$fullReader$file2 !== void 0 ? _this$fullReader$file2 : null,
-				contentLength: (_this$fullReader$cont = (_classPrivateFieldGet122 = _classPrivateFieldGet2(_fullReader, this)) === null || _classPrivateFieldGet122 === void 0 ? void 0 : _classPrivateFieldGet122.contentLength) !== null && _this$fullReader$cont !== void 0 ? _this$fullReader$cont : null,
-				hasStructTree: results[2]
-			};
-		}));
+		return _classPrivateFieldGet2(_methodPromises, this).getOrInsertComputed(name, () => this.messageHandler.sendWithPromise(name, null).then((results) => ({
+			info: results[0],
+			metadata: results[1] ? new Metadata(results[1]) : null,
+			contentDispositionFilename: _classPrivateFieldGet2(_fullReader, this)?.filename ?? null,
+			contentLength: _classPrivateFieldGet2(_fullReader, this)?.contentLength ?? null,
+			hasStructTree: results[2]
+		})));
 	}
 	getMarkInfo() {
 		return this.messageHandler.sendWithPromise("GetMarkInfo", null);
 	}
 	async startCleanup(keepLoadedFonts = false) {
-		var _this$rendererWorker4;
 		if (this.destroyed) return;
 		await this.messageHandler.sendWithPromise("Cleanup", null);
 		for (const page of _classPrivateFieldGet2(_pageCache, this).values()) if (!page.cleanup()) throw new Error(`startCleanup: Page ${page.pageNumber} is currently rendering.`);
 		this.commonObjs.clear();
 		if (!keepLoadedFonts) this.fontLoader.clear();
-		(_this$rendererWorker4 = this.rendererWorker) === null || _this$rendererWorker4 === void 0 || _this$rendererWorker4.cleanup(keepLoadedFonts);
+		this.rendererWorker?.cleanup(keepLoadedFonts);
 		_classPrivateFieldGet2(_methodPromises, this).clear();
 		this.filterFactory.destroy(true);
 		TextLayer.cleanup();
 	}
 	cleanupPage(pageProxyId) {
-		var _this$rendererWorker5;
 		if (!this.destroyed) this.messageHandler.send("CleanupPage", { pageProxyId });
-		(_this$rendererWorker5 = this.rendererWorker) === null || _this$rendererWorker5 === void 0 || _this$rendererWorker5.cleanupPage(pageProxyId);
+		this.rendererWorker?.cleanupPage(pageProxyId);
 	}
 	cachedPageNumber(ref) {
 		if (!isRefProxy(ref)) return null;
@@ -15640,8 +15305,7 @@ function _cacheSimpleMethod(name, data = null) {
 	return _classPrivateFieldGet2(_methodPromises, this).getOrInsertComputed(name, () => this.messageHandler.sendWithPromise(name, data));
 }
 function _onProgress3({ loaded, total }) {
-	var _this$loadingTask$onP, _this$loadingTask;
-	(_this$loadingTask$onP = (_this$loadingTask = this.loadingTask).onProgress) === null || _this$loadingTask$onP === void 0 || _this$loadingTask$onP.call(_this$loadingTask, {
+	this.loadingTask.onProgress?.({
 		loaded,
 		total,
 		percent: total ? MathClamp(Math.round(loaded / total * 100), 0, 100) : NaN
@@ -15665,7 +15329,7 @@ var RenderTask = class {
 		const { separateAnnots } = this._internalRenderTask.operatorList;
 		if (!separateAnnots) return false;
 		const { annotationCanvasMap } = this._internalRenderTask;
-		return separateAnnots.form || separateAnnots.canvas && (annotationCanvasMap === null || annotationCanvasMap === void 0 ? void 0 : annotationCanvasMap.size) > 0;
+		return separateAnnots.form || separateAnnots.canvas && annotationCanvasMap?.size > 0;
 	}
 	get imageCoordinates() {
 		return this._internalRenderTask.imageCoordinates || null;
@@ -15681,7 +15345,6 @@ var _rendererTask = /* @__PURE__ */ new WeakMap();
 var _waitForGPU = /* @__PURE__ */ new WeakMap();
 var InternalRenderTask = class {
 	constructor({ callback, params, objs, commonObjs, annotationCanvasMap, operatorList, pageIndex, pageProxyId, canvasFactory, filterFactory, useRequestAnimationFrame = false, pdfBug = false, pageColors = null, operationsFilter = null, rendererWorker = null, waitForGPU = null }) {
-		var _rendererWorker$creat;
 		_classPrivateFieldInitSpec(this, _dependencyTracker2, null);
 		_classPrivateFieldInitSpec(this, _imagesTracker, null);
 		_classPrivateFieldInitSpec(this, _rAF, null);
@@ -15714,19 +15377,16 @@ var InternalRenderTask = class {
 		this._canvasContext = params.canvas ? null : params.canvasContext;
 		this._operationsFilter = operationsFilter;
 		_classPrivateFieldSet2(_waitForGPU, this, waitForGPU);
-		_classPrivateFieldSet2(_rendererTask, this, (_rendererWorker$creat = rendererWorker === null || rendererWorker === void 0 ? void 0 : rendererWorker.createRenderTask({
+		_classPrivateFieldSet2(_rendererTask, this, rendererWorker?.createRenderTask({
 			pageProxyId,
 			operatorList,
 			params,
 			pageColors,
 			canvasFactory,
 			annotationCanvasMap,
-			onFrame: () => {
-				var _this$task$onFrame, _this$task;
-				return (_this$task$onFrame = (_this$task = this.task).onFrame) === null || _this$task$onFrame === void 0 ? void 0 : _this$task$onFrame.call(_this$task);
-			},
+			onFrame: () => this.task.onFrame?.(),
 			onError: (reason) => this.cancel(reason)
-		})) !== null && _rendererWorker$creat !== void 0 ? _rendererWorker$creat : null);
+		}) ?? null);
 	}
 	get completed() {
 		return this.capability.promise.catch(() => {});
@@ -15735,25 +15395,21 @@ var InternalRenderTask = class {
 		return !!_classPrivateFieldGet2(_rendererTask, this);
 	}
 	get imageCoordinates() {
-		var _classPrivateFieldGet123;
-		return _classPrivateFieldGet2(_rendererTask, this) ? _classPrivateFieldGet2(_rendererTask, this).imageCoordinates : (_classPrivateFieldGet123 = _classPrivateFieldGet2(_imagesTracker, this)) === null || _classPrivateFieldGet123 === void 0 ? void 0 : _classPrivateFieldGet123.take();
+		return _classPrivateFieldGet2(_rendererTask, this) ? _classPrivateFieldGet2(_rendererTask, this).imageCoordinates : _classPrivateFieldGet2(_imagesTracker, this)?.take();
 	}
 	get recordedBBoxes() {
-		var _classPrivateFieldGet124;
-		return _classPrivateFieldGet2(_rendererTask, this) ? _classPrivateFieldGet2(_rendererTask, this).recordedBBoxes : (_classPrivateFieldGet124 = _classPrivateFieldGet2(_dependencyTracker2, this)) === null || _classPrivateFieldGet124 === void 0 ? void 0 : _classPrivateFieldGet124.take();
+		return _classPrivateFieldGet2(_rendererTask, this) ? _classPrivateFieldGet2(_rendererTask, this).recordedBBoxes : _classPrivateFieldGet2(_dependencyTracker2, this)?.take();
 	}
 	get debugMetadata() {
-		var _this$dependencyTrack72, _classPrivateFieldGet125;
-		return (_this$dependencyTrack72 = (_classPrivateFieldGet125 = _classPrivateFieldGet2(_dependencyTracker2, this)) === null || _classPrivateFieldGet125 === void 0 ? void 0 : _classPrivateFieldGet125.takeDebugMetadata()) !== null && _this$dependencyTrack72 !== void 0 ? _this$dependencyTrack72 : null;
+		return _classPrivateFieldGet2(_dependencyTracker2, this)?.takeDebugMetadata() ?? null;
 	}
 	async initializeGraphics({ transparency = false, optionalContentConfig }) {
-		var _globalThis$StepperMa2, _this$graphicsReadyCa;
 		if (this.cancelled) return;
 		if (this._canvas) {
 			if (_canvasInUse._.has(this._canvas)) throw new Error("Cannot use the same canvas during multiple render() operations. Use different canvas or ensure previous operations were cancelled or completed.");
 			_canvasInUse._.add(this._canvas);
 		}
-		if (this._pdfBug && ((_globalThis$StepperMa2 = globalThis.StepperManager) === null || _globalThis$StepperMa2 === void 0 ? void 0 : _globalThis$StepperMa2.enabled)) {
+		if (this._pdfBug && globalThis.StepperManager?.enabled) {
 			this.stepper = globalThis.StepperManager.create(this._pageIndex);
 			this.stepper.init(this.operatorList);
 			this.stepper.nextBreakPoint = this.stepper.getNextBreakPoint();
@@ -15783,14 +15439,13 @@ var InternalRenderTask = class {
 		}
 		this.operatorListIdx = 0;
 		this.graphicsReady = true;
-		(_this$graphicsReadyCa = this.graphicsReadyCallback) === null || _this$graphicsReadyCa === void 0 || _this$graphicsReadyCa.call(this);
+		this.graphicsReadyCallback?.();
 	}
 	cancel(error = null, extraDelay = 0) {
-		var _classPrivateFieldGet126, _this$gfx, _this$task$onError, _this$task2;
 		this.running = false;
 		this.cancelled = true;
-		(_classPrivateFieldGet126 = _classPrivateFieldGet2(_rendererTask, this)) === null || _classPrivateFieldGet126 === void 0 || _classPrivateFieldGet126.cancel();
-		(_this$gfx = this.gfx) === null || _this$gfx === void 0 || _this$gfx.endDrawing();
+		_classPrivateFieldGet2(_rendererTask, this)?.cancel();
+		this.gfx?.endDrawing();
 		if (_classPrivateFieldGet2(_rAF, this)) {
 			window.cancelAnimationFrame(_classPrivateFieldGet2(_rAF, this));
 			_classPrivateFieldSet2(_rAF, this, null);
@@ -15798,16 +15453,15 @@ var InternalRenderTask = class {
 		_canvasInUse._.delete(this._canvas);
 		error || (error = new RenderingCancelledException(`Rendering cancelled, page ${this._pageIndex + 1}`, extraDelay));
 		this.callback(error);
-		(_this$task$onError = (_this$task2 = this.task).onError) === null || _this$task$onError === void 0 || _this$task$onError.call(_this$task2, error);
+		this.task.onError?.(error);
 	}
 	operatorListChanged() {
-		var _classPrivateFieldGet127, _this$stepper;
 		if (!this.graphicsReady) {
 			this.graphicsReadyCallback || (this.graphicsReadyCallback = this._continueBound);
 			return;
 		}
-		(_classPrivateFieldGet127 = _classPrivateFieldGet2(_dependencyTracker2, this)) === null || _classPrivateFieldGet127 === void 0 || _classPrivateFieldGet127.growOperationsCount(this.operatorList.fnArray.length);
-		(_this$stepper = this.stepper) === null || _this$stepper === void 0 || _this$stepper.updateOperatorList(this.operatorList);
+		_classPrivateFieldGet2(_dependencyTracker2, this)?.growOperationsCount(this.operatorList.fnArray.length);
+		this.stepper?.updateOperatorList(this.operatorList);
 		if (this.running) return;
 		this._continue();
 	}
@@ -15827,8 +15481,7 @@ var InternalRenderTask = class {
 	async _next() {
 		if (this.cancelled) return;
 		if (!_classPrivateFieldGet2(_rendererTask, this)) {
-			var _classPrivateFieldGet128;
-			const gpuPromise = (_classPrivateFieldGet128 = _classPrivateFieldGet2(_waitForGPU, this)) === null || _classPrivateFieldGet128 === void 0 ? void 0 : _classPrivateFieldGet128.call(this);
+			const gpuPromise = _classPrivateFieldGet2(_waitForGPU, this)?.call(this);
 			if (gpuPromise) {
 				await gpuPromise;
 				if (this.cancelled) return;
@@ -15847,8 +15500,7 @@ var InternalRenderTask = class {
 		if (this.operatorListIdx === operatorList.argsArray.length) {
 			this.running = false;
 			if (lastChunk) {
-				var _this$gfx2;
-				(_this$gfx2 = this.gfx) === null || _this$gfx2 === void 0 || _this$gfx2.endDrawing();
+				this.gfx?.endDrawing();
 				_canvasInUse._.delete(this._canvas);
 				this.callback();
 			}
@@ -15881,7 +15533,6 @@ var ColorPicker = class ColorPicker {
 		]));
 	}
 	constructor({ editor = null, uiManager = null }) {
-		var _editor$color, _classPrivateFieldGet129;
 		_classPrivateMethodInitSpec(this, _ColorPicker_brand);
 		_classPrivateFieldInitSpec(this, _button, null);
 		_classPrivateFieldInitSpec(this, _buttonSwatch, null);
@@ -15897,9 +15548,9 @@ var ColorPicker = class ColorPicker {
 			_classPrivateFieldSet2(_isMainColorPicker, this, false);
 			_classPrivateFieldSet2(_editor4, this, editor);
 		} else _classPrivateFieldSet2(_isMainColorPicker, this, true);
-		_classPrivateFieldSet2(_uiManager3, this, (editor === null || editor === void 0 ? void 0 : editor._uiManager) || uiManager);
+		_classPrivateFieldSet2(_uiManager3, this, editor?._uiManager || uiManager);
 		_classPrivateFieldSet2(_eventBus, this, _classPrivateFieldGet2(_uiManager3, this)._eventBus);
-		_classPrivateFieldSet2(_defaultColor, this, (editor === null || editor === void 0 || (_editor$color = editor.color) === null || _editor$color === void 0 ? void 0 : _editor$color.toUpperCase()) || ((_classPrivateFieldGet129 = _classPrivateFieldGet2(_uiManager3, this)) === null || _classPrivateFieldGet129 === void 0 ? void 0 : _classPrivateFieldGet129.highlightColors.values().next().value) || "#FFFF98");
+		_classPrivateFieldSet2(_defaultColor, this, editor?.color?.toUpperCase() || _classPrivateFieldGet2(_uiManager3, this)?.highlightColors.values().next().value || "#FFFF98");
 		_l10nColor._ || (_l10nColor._ = Object.freeze({
 			blue: "pdfjs-editor-colorpicker-blue",
 			green: "pdfjs-editor-colorpicker-green",
@@ -15941,55 +15592,48 @@ var ColorPicker = class ColorPicker {
 		_assertClassBrand(_ColorPicker_brand, this, _colorSelect).call(this, color, event);
 	}
 	_moveToNext(event) {
-		var _event$target$nextSib;
 		if (!_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) {
 			_assertClassBrand(_ColorPicker_brand, this, _openDropdown).call(this, event);
 			return;
 		}
 		if (event.target === _classPrivateFieldGet2(_button, this)) {
-			var _classPrivateFieldGet130;
-			(_classPrivateFieldGet130 = _classPrivateFieldGet2(_dropdown, this).firstElementChild) === null || _classPrivateFieldGet130 === void 0 || _classPrivateFieldGet130.focus();
+			_classPrivateFieldGet2(_dropdown, this).firstElementChild?.focus();
 			return;
 		}
-		(_event$target$nextSib = event.target.nextSibling) === null || _event$target$nextSib === void 0 || _event$target$nextSib.focus();
+		event.target.nextSibling?.focus();
 	}
 	_moveToPrevious(event) {
-		var _classPrivateFieldGet131, _event$target$previou;
-		if (event.target === ((_classPrivateFieldGet131 = _classPrivateFieldGet2(_dropdown, this)) === null || _classPrivateFieldGet131 === void 0 ? void 0 : _classPrivateFieldGet131.firstElementChild) || event.target === _classPrivateFieldGet2(_button, this)) {
+		if (event.target === _classPrivateFieldGet2(_dropdown, this)?.firstElementChild || event.target === _classPrivateFieldGet2(_button, this)) {
 			if (_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) this._hideDropdownFromKeyboard();
 			return;
 		}
 		if (!_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) _assertClassBrand(_ColorPicker_brand, this, _openDropdown).call(this, event);
-		(_event$target$previou = event.target.previousSibling) === null || _event$target$previou === void 0 || _event$target$previou.focus();
+		event.target.previousSibling?.focus();
 	}
 	_moveToBeginning(event) {
-		var _classPrivateFieldGet132;
 		if (!_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) {
 			_assertClassBrand(_ColorPicker_brand, this, _openDropdown).call(this, event);
 			return;
 		}
-		(_classPrivateFieldGet132 = _classPrivateFieldGet2(_dropdown, this).firstElementChild) === null || _classPrivateFieldGet132 === void 0 || _classPrivateFieldGet132.focus();
+		_classPrivateFieldGet2(_dropdown, this).firstElementChild?.focus();
 	}
 	_moveToEnd(event) {
-		var _classPrivateFieldGet133;
 		if (!_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) {
 			_assertClassBrand(_ColorPicker_brand, this, _openDropdown).call(this, event);
 			return;
 		}
-		(_classPrivateFieldGet133 = _classPrivateFieldGet2(_dropdown, this).lastElementChild) === null || _classPrivateFieldGet133 === void 0 || _classPrivateFieldGet133.focus();
+		_classPrivateFieldGet2(_dropdown, this).lastElementChild?.focus();
 	}
 	hideDropdown() {
-		var _classPrivateFieldGet135, _classPrivateFieldGet136;
-		(_classPrivateFieldGet135 = _classPrivateFieldGet2(_dropdown, this)) === null || _classPrivateFieldGet135 === void 0 || _classPrivateFieldGet135.classList.add("hidden");
+		_classPrivateFieldGet2(_dropdown, this)?.classList.add("hidden");
 		_classPrivateFieldGet2(_button, this).ariaExpanded = "false";
-		(_classPrivateFieldGet136 = _classPrivateFieldGet2(_openDropdownAC, this)) === null || _classPrivateFieldGet136 === void 0 || _classPrivateFieldGet136.abort();
+		_classPrivateFieldGet2(_openDropdownAC, this)?.abort();
 		_classPrivateFieldSet2(_openDropdownAC, this, null);
 	}
 	_hideDropdownFromKeyboard() {
 		if (_classPrivateFieldGet2(_isMainColorPicker, this)) return;
 		if (!_get_isDropdownVisible.call(_assertClassBrand(_ColorPicker_brand, this))) {
-			var _classPrivateFieldGet137;
-			(_classPrivateFieldGet137 = _classPrivateFieldGet2(_editor4, this)) === null || _classPrivateFieldGet137 === void 0 || _classPrivateFieldGet137.unselect();
+			_classPrivateFieldGet2(_editor4, this)?.unselect();
 			return;
 		}
 		this.hideDropdown();
@@ -16005,11 +15649,10 @@ var ColorPicker = class ColorPicker {
 		for (const child of _classPrivateFieldGet2(_dropdown, this).children) child.ariaSelected = i.next().value === color.toUpperCase();
 	}
 	destroy() {
-		var _classPrivateFieldGet138, _classPrivateFieldGet139;
-		(_classPrivateFieldGet138 = _classPrivateFieldGet2(_button, this)) === null || _classPrivateFieldGet138 === void 0 || _classPrivateFieldGet138.remove();
+		_classPrivateFieldGet2(_button, this)?.remove();
 		_classPrivateFieldSet2(_button, this, null);
 		_classPrivateFieldSet2(_buttonSwatch, this, null);
-		(_classPrivateFieldGet139 = _classPrivateFieldGet2(_dropdown, this)) === null || _classPrivateFieldGet139 === void 0 || _classPrivateFieldGet139.remove();
+		_classPrivateFieldGet2(_dropdown, this)?.remove();
 		_classPrivateFieldSet2(_dropdown, this, null);
 	}
 };
@@ -16073,8 +15716,7 @@ function _openDropdown(event) {
 	_classPrivateFieldGet2(_button, this).append(root);
 }
 function _pointerDown2(event) {
-	var _classPrivateFieldGet134;
-	if ((_classPrivateFieldGet134 = _classPrivateFieldGet2(_dropdown, this)) === null || _classPrivateFieldGet134 === void 0 ? void 0 : _classPrivateFieldGet134.contains(event.target)) return;
+	if (_classPrivateFieldGet2(_dropdown, this)?.contains(event.target)) return;
 	this.hideDropdown();
 }
 function _get_isDropdownVisible() {
@@ -16106,7 +15748,7 @@ var BasicColorPicker = class {
 		input.type = "color";
 		if (hasAlpha) {
 			input.setAttribute("alpha", "");
-			const alphaHex = Util.hexNums[Math.round((opacity !== null && opacity !== void 0 ? opacity : 1) * 255)];
+			const alphaHex = Util.hexNums[Math.round((opacity ?? 1) * 255)];
 			input.value = (color || "#000000") + alphaHex;
 		} else input.value = color || "#000000";
 		input.className = "basicColorPicker";
@@ -16143,8 +15785,7 @@ var BasicColorPicker = class {
 		_classPrivateFieldGet2(_input, this).value = _classPrivateFieldGet2(_editor5, this).color + alphaHex;
 	}
 	destroy() {
-		var _classPrivateFieldGet140;
-		(_classPrivateFieldGet140 = _classPrivateFieldGet2(_input, this)) === null || _classPrivateFieldGet140 === void 0 || _classPrivateFieldGet140.remove();
+		_classPrivateFieldGet2(_input, this)?.remove();
 		_classPrivateFieldSet2(_input, this, null);
 	}
 	hideDropdown() {}
@@ -16332,7 +15973,7 @@ var AnnotationElement = class AnnotationElement {
 		if (createQuadrilaterals) this._createQuadrilaterals();
 	}
 	static _hasPopupData({ contentsObj, richText }) {
-		return !!((contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || (richText === null || richText === void 0 ? void 0 : richText.str));
+		return !!(contentsObj?.str || richText?.str);
 	}
 	static get _svgFactory() {
 		return shadow(this, "_svgFactory", new DOMSVGFactory());
@@ -16344,29 +15985,27 @@ var AnnotationElement = class AnnotationElement {
 		return AnnotationElement._hasPopupData(this.data) || this.enableComment && !!this.commentText;
 	}
 	get commentData() {
-		var _this$annotationStora;
 		const { data } = this;
-		const editor = (_this$annotationStora = this.annotationStorage) === null || _this$annotationStora === void 0 ? void 0 : _this$annotationStora.getEditor(data.id);
+		const editor = this.annotationStorage?.getEditor(data.id);
 		return editor ? editor.getData() : data;
 	}
 	get hasCommentButton() {
 		return this.enableComment && this.hasPopupElement;
 	}
 	get commentButtonPosition() {
-		var _this$annotationStora2;
-		const editor = (_this$annotationStora2 = this.annotationStorage) === null || _this$annotationStora2 === void 0 ? void 0 : _this$annotationStora2.getEditor(this.data.id);
+		const editor = this.annotationStorage?.getEditor(this.data.id);
 		if (editor) return editor.commentButtonPositionInPage;
 		const { quadPoints, inkLists, rect } = this.data;
 		let maxX = -1e400;
 		let maxY = -1e400;
-		if ((quadPoints === null || quadPoints === void 0 ? void 0 : quadPoints.length) >= 8) {
+		if (quadPoints?.length >= 8) {
 			for (let i = 0; i < quadPoints.length; i += 8) if (quadPoints[i + 1] > maxY) {
 				maxY = quadPoints[i + 1];
 				maxX = quadPoints[i + 2];
 			} else if (quadPoints[i + 1] === maxY) maxX = Math.max(maxX, quadPoints[i + 2]);
 			return [maxX, maxY];
 		}
-		if ((inkLists === null || inkLists === void 0 ? void 0 : inkLists.length) >= 1) {
+		if (inkLists?.length >= 1) {
 			for (const inkList of inkLists) for (let i = 0, ii = inkList.length; i < ii; i += 2) if (inkList[i + 1] > maxY) {
 				maxY = inkList[i + 1];
 				maxX = inkList[i];
@@ -16383,9 +16022,8 @@ var AnnotationElement = class AnnotationElement {
 		return point;
 	}
 	get commentText() {
-		var _this$annotationStora3, _data$contentsObj;
 		const { data } = this;
-		return ((_this$annotationStora3 = this.annotationStorage.getRawValue(`${AnnotationEditorPrefix}${data.id}`)) === null || _this$annotationStora3 === void 0 || (_this$annotationStora3 = _this$annotationStora3.popup) === null || _this$annotationStora3 === void 0 ? void 0 : _this$annotationStora3.contents) || ((_data$contentsObj = data.contentsObj) === null || _data$contentsObj === void 0 ? void 0 : _data$contentsObj.str) || "";
+		return this.annotationStorage.getRawValue(`${AnnotationEditorPrefix}${data.id}`)?.popup?.contents || data.contentsObj?.str || "";
 	}
 	set commentText(text) {
 		const { data } = this;
@@ -16404,34 +16042,31 @@ var AnnotationElement = class AnnotationElement {
 		if (!text) this.removePopup();
 	}
 	removePopup() {
-		var _ref2, _classPrivateFieldGet141;
-		(_ref2 = ((_classPrivateFieldGet141 = _classPrivateFieldGet2(_popupElement, this)) === null || _classPrivateFieldGet141 === void 0 ? void 0 : _classPrivateFieldGet141.popup) || this.popup) === null || _ref2 === void 0 || _ref2.remove();
+		(_classPrivateFieldGet2(_popupElement, this)?.popup || this.popup)?.remove();
 		_classPrivateFieldSet2(_popupElement, this, this.popup = null);
 	}
 	updateEdited(params) {
-		var _classPrivateFieldGet142;
 		if (!this.container) return;
 		if (params.rect) _classPrivateFieldGet2(_updates, this) || _classPrivateFieldSet2(_updates, this, { rect: this.data.rect.slice(0) });
 		const { rect, popup: newPopup } = params;
 		if (rect) _assertClassBrand(_AnnotationElement_brand, this, _setRectEdited).call(this, rect);
-		let popup = ((_classPrivateFieldGet142 = _classPrivateFieldGet2(_popupElement, this)) === null || _classPrivateFieldGet142 === void 0 ? void 0 : _classPrivateFieldGet142.popup) || this.popup;
-		if (!popup && (newPopup === null || newPopup === void 0 ? void 0 : newPopup.text)) {
+		let popup = _classPrivateFieldGet2(_popupElement, this)?.popup || this.popup;
+		if (!popup && newPopup?.text) {
 			this._createPopup(newPopup);
 			popup = _classPrivateFieldGet2(_popupElement, this).popup;
 		}
 		if (!popup) return;
 		popup.updateEdited(params);
-		if (newPopup === null || newPopup === void 0 ? void 0 : newPopup.deleted) {
+		if (newPopup?.deleted) {
 			popup.remove();
 			_classPrivateFieldSet2(_popupElement, this, null);
 			this.popup = null;
 		}
 	}
 	resetEdited() {
-		var _classPrivateFieldGet143;
 		if (!_classPrivateFieldGet2(_updates, this)) return;
 		_assertClassBrand(_AnnotationElement_brand, this, _setRectEdited).call(this, _classPrivateFieldGet2(_updates, this).rect);
-		(_classPrivateFieldGet143 = _classPrivateFieldGet2(_popupElement, this)) === null || _classPrivateFieldGet143 === void 0 || _classPrivateFieldGet143.popup.resetEdited();
+		_classPrivateFieldGet2(_popupElement, this)?.popup.resetEdited();
 		_classPrivateFieldSet2(_updates, this, null);
 	}
 	_createContainer(ignoreBorder) {
@@ -16569,10 +16204,7 @@ var AnnotationElement = class AnnotationElement {
 	}
 	_dispatchEventFromSandbox(actions, jsEvent) {
 		const commonActions = this._commonActions;
-		for (const name of Object.keys(jsEvent.detail)) {
-			const action = actions[name] || commonActions[name];
-			action === null || action === void 0 || action(jsEvent);
-		}
+		for (const name of Object.keys(jsEvent.detail)) (actions[name] || commonActions[name])?.(jsEvent);
 	}
 	_setDefaultPropertiesFromJS(element) {
 		if (!this.enableScripting) return;
@@ -16641,7 +16273,7 @@ var AnnotationElement = class AnnotationElement {
 			rect.setAttribute("width", rectWidth);
 			rect.setAttribute("height", rectHeight);
 			clipPath.append(rect);
-			svgBuffer === null || svgBuffer === void 0 || svgBuffer.push(`<rect vector-effect="non-scaling-stroke" x="${x}" y="${y}" width="${rectWidth}" height="${rectHeight}"/>`);
+			svgBuffer?.push(`<rect vector-effect="non-scaling-stroke" x="${x}" y="${y}" width="${rectWidth}" height="${rectHeight}"/>`);
 		}
 		if (_classPrivateFieldGet2(_hasBorder, this)) {
 			svgBuffer.push(`</g></svg>')`);
@@ -16720,14 +16352,12 @@ var AnnotationElement = class AnnotationElement {
 		return fields;
 	}
 	show() {
-		var _this$popup;
 		if (this.container) this.container.hidden = false;
-		(_this$popup = this.popup) === null || _this$popup === void 0 || _this$popup.maybeShow();
+		this.popup?.maybeShow();
 	}
 	hide() {
-		var _this$popup2;
 		if (this.container) this.container.hidden = true;
-		(_this$popup2 = this.popup) === null || _this$popup2 === void 0 || _this$popup2.forceHide();
+		this.popup?.forceHide();
 	}
 	getElementsToTriggerPopup() {
 		return this.container;
@@ -16741,8 +16371,7 @@ var AnnotationElement = class AnnotationElement {
 		if (!this._isEditable) return;
 		const { annotationEditorType: mode, data: { id: editId } } = this;
 		this.container.addEventListener("dblclick", () => {
-			var _this$linkService$eve;
-			(_this$linkService$eve = this.linkService.eventBus) === null || _this$linkService$eve === void 0 || _this$linkService$eve.dispatch("switchannotationeditormode", {
+			this.linkService.eventBus?.dispatch("switchannotationeditormode", {
 				source: this,
 				mode,
 				editId,
@@ -16768,7 +16397,7 @@ var AnnotationElement = class AnnotationElement {
 };
 function _setRectEdited(rect) {
 	const { container: { style }, data: { rect: currentRect, rotation }, parent: { viewport: { rawDims: { pageWidth, pageHeight, pageX, pageY } } } } = this;
-	currentRect === null || currentRect === void 0 || currentRect.splice(0, 4, ...rect);
+	currentRect?.splice(0, 4, ...rect);
 	style.left = `${100 * (rect[0] - pageX) / pageWidth}%`;
 	style.top = `${100 * (pageHeight - rect[3] + pageY) / pageHeight}%`;
 	if (rotation === 0) {
@@ -16821,7 +16450,7 @@ var LinkAnnotationElement = class extends AnnotationElement {
 	constructor(parameters, options = null) {
 		super(parameters, {
 			isRenderable: true,
-			ignoreBorder: !!(options === null || options === void 0 ? void 0 : options.ignoreBorder),
+			ignoreBorder: !!options?.ignoreBorder,
 			createQuadrilaterals: true
 		});
 		_classPrivateMethodInitSpec(this, _LinkAnnotationElement_brand);
@@ -16896,8 +16525,7 @@ var LinkAnnotationElement = class extends AnnotationElement {
 			const jsName = map.get(name);
 			if (!jsName) continue;
 			link[jsName] = () => {
-				var _this$linkService$eve2;
-				(_this$linkService$eve2 = this.linkService.eventBus) === null || _this$linkService$eve2 === void 0 || _this$linkService$eve2.dispatch("dispatcheventinsandbox", {
+				this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 					source: this,
 					detail: {
 						id,
@@ -16921,7 +16549,7 @@ var LinkAnnotationElement = class extends AnnotationElement {
 			return;
 		}
 		link.onclick = () => {
-			otherClickAction === null || otherClickAction === void 0 || otherClickAction();
+			otherClickAction?.();
 			const { fields: resetFormFields, refs: resetFormRefs, include } = resetForm;
 			const allFields = [];
 			if (resetFormFields.length !== 0 || resetFormRefs.length !== 0) {
@@ -16968,17 +16596,14 @@ var LinkAnnotationElement = class extends AnnotationElement {
 				}
 				domElement.dispatchEvent(new Event("resetform"));
 			}
-			if (this.enableScripting) {
-				var _this$linkService$eve3;
-				(_this$linkService$eve3 = this.linkService.eventBus) === null || _this$linkService$eve3 === void 0 || _this$linkService$eve3.dispatch("dispatcheventinsandbox", {
-					source: this,
-					detail: {
-						id: "app",
-						ids: allIds,
-						name: "ResetForm"
-					}
-				});
-			}
+			if (this.enableScripting) this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
+				source: this,
+				detail: {
+					id: "app",
+					ids: allIds,
+					name: "ResetForm"
+				}
+			});
 			return false;
 		};
 	}
@@ -16992,10 +16617,7 @@ function _bindAttachment(link, attachmentId, attachment, overlaidText = "", dest
 	else if (overlaidText) link.title = overlaidText;
 	const openAttachment = async () => {
 		const content = await this.linkService.getAttachmentContent(attachmentId);
-		if (content) {
-			var _this$downloadManager;
-			(_this$downloadManager = this.downloadManager) === null || _this$downloadManager === void 0 || _this$downloadManager.openOrDownloadData(content, attachment.filename, dest);
-		}
+		if (content) this.downloadManager?.openOrDownloadData(content, attachment.filename, dest);
 	};
 	link.onclick = () => {
 		openAttachment();
@@ -17039,8 +16661,7 @@ var WidgetAnnotationElement = class extends AnnotationElement {
 	}
 	_setEventListener(element, elementData, baseName, eventName, valueGetter) {
 		if (baseName.includes("mouse")) element.addEventListener(baseName, (event) => {
-			var _this$linkService$eve4;
-			(_this$linkService$eve4 = this.linkService.eventBus) === null || _this$linkService$eve4 === void 0 || _this$linkService$eve4.dispatch("dispatcheventinsandbox", {
+			this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 				source: this,
 				detail: {
 					id: this.data.id,
@@ -17052,7 +16673,6 @@ var WidgetAnnotationElement = class extends AnnotationElement {
 			});
 		});
 		else element.addEventListener(baseName, (event) => {
-			var _this$linkService$eve5;
 			if (baseName === "blur") {
 				if (!elementData.focused || !event.relatedTarget) return;
 				elementData.focused = false;
@@ -17061,7 +16681,7 @@ var WidgetAnnotationElement = class extends AnnotationElement {
 				elementData.focused = true;
 			}
 			if (!valueGetter) return;
-			(_this$linkService$eve5 = this.linkService.eventBus) === null || _this$linkService$eve5 === void 0 || _this$linkService$eve5.dispatch("dispatcheventinsandbox", {
+			this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 				source: this,
 				detail: {
 					id: this.data.id,
@@ -17073,11 +16693,11 @@ var WidgetAnnotationElement = class extends AnnotationElement {
 	}
 	_setEventListeners(element, elementData, names, getter) {
 		const { actions } = this.data;
-		for (const [baseName, eventName] of names) if (eventName === "Action" || (actions === null || actions === void 0 ? void 0 : actions.has(eventName))) {
+		for (const [baseName, eventName] of names) if (eventName === "Action" || actions?.has(eventName)) {
 			if (eventName === "Focus" || eventName === "Blur") elementData || (elementData = { focused: false });
 			this._setEventListener(element, elementData, baseName, eventName, getter);
-			if (eventName === "Focus" && !(actions === null || actions === void 0 ? void 0 : actions.has("Blur"))) this._setEventListener(element, elementData, "blur", "Blur", null);
-			else if (eventName === "Blur" && !(actions === null || actions === void 0 ? void 0 : actions.has("Focus"))) this._setEventListener(element, elementData, "focus", "Focus", null);
+			if (eventName === "Focus" && !actions?.has("Blur")) this._setEventListener(element, elementData, "blur", "Blur", null);
+			else if (eventName === "Blur" && !actions?.has("Focus")) this._setEventListener(element, elementData, "focus", "Focus", null);
 		}
 	}
 	_setTextStyle(element) {
@@ -17128,12 +16748,11 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 		this.container.classList.add("textWidgetAnnotation");
 		let element = null;
 		if (this.renderForms) {
-			var _this$data$textConten;
 			const storedData = storage.getValue(id, { value: this.data.fieldValue });
 			let textContent = storedData.value || "";
 			const maxLen = storage.getValue(id, { charLimit: this.data.maxLen }).charLimit;
 			if (maxLen && textContent.length > maxLen) textContent = textContent.slice(0, maxLen);
-			let fieldFormattedValues = storedData.formattedValue || ((_this$data$textConten = this.data.textContent) === null || _this$data$textConten === void 0 ? void 0 : _this$data$textConten.join("\n")) || null;
+			let fieldFormattedValues = storedData.formattedValue || this.data.textContent?.join("\n") || null;
 			if (fieldFormattedValues && this.data.comb) fieldFormattedValues = fieldFormattedValues.replaceAll(/\s+/g, "");
 			const elementData = {
 				userValue: textContent,
@@ -17143,15 +16762,13 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 				focused: false
 			};
 			if (this.data.multiLine) {
-				var _fieldFormattedValues;
 				element = document.createElement("textarea");
-				element.textContent = (_fieldFormattedValues = fieldFormattedValues) !== null && _fieldFormattedValues !== void 0 ? _fieldFormattedValues : textContent;
+				element.textContent = fieldFormattedValues ?? textContent;
 				if (this.data.doNotScroll) element.style.overflowY = "hidden";
 			} else {
-				var _fieldFormattedValues2;
 				element = document.createElement("input");
 				element.type = this.data.password ? "password" : "text";
-				element.setAttribute("value", (_fieldFormattedValues2 = fieldFormattedValues) !== null && _fieldFormattedValues2 !== void 0 ? _fieldFormattedValues2 : textContent);
+				element.setAttribute("value", fieldFormattedValues ?? textContent);
 				if (this.data.doNotScroll) element.style.overflowX = "hidden";
 			}
 			if (this.data.hasOwnCanvas) {
@@ -17175,8 +16792,7 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 				elementData.formattedValue = null;
 			});
 			element.addEventListener("resetform", (event) => {
-				var _this$data$defaultFie;
-				const defaultValue = (_this$data$defaultFie = this.data.defaultFieldValue) !== null && _this$data$defaultFie !== void 0 ? _this$data$defaultFie : "";
+				const defaultValue = this.data.defaultFieldValue ?? "";
 				element.value = elementData.userValue = defaultValue;
 				elementData.formattedValue = null;
 			});
@@ -17186,9 +16802,7 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 				event.target.scrollLeft = 0;
 			};
 			if (this.enableScripting && this.hasJSActions) {
-				var _this$data$actions3;
 				element.addEventListener("focus", (event) => {
-					var _this$data$actions;
 					if (elementData.focused) return;
 					const { target } = event;
 					if (hasDateOrTime) {
@@ -17210,14 +16824,13 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 					}
 					elementData.lastCommittedValue = target.value;
 					elementData.commitKey = 1;
-					if (!((_this$data$actions = this.data.actions) === null || _this$data$actions === void 0 ? void 0 : _this$data$actions.has("Focus"))) elementData.focused = true;
+					if (!this.data.actions?.has("Focus")) elementData.focused = true;
 				});
 				element.addEventListener("updatefromsandbox", (jsEvent) => {
 					this.container.classList.add("sandboxModified");
 					this._dispatchEventFromSandbox({
 						value(event) {
-							var _event$detail$value;
-							elementData.userValue = (_event$detail$value = event.detail.value) !== null && _event$detail$value !== void 0 ? _event$detail$value : "";
+							elementData.userValue = event.detail.value ?? "";
 							if (!hasDateOrTime) storage.setValue(id, { value: elementData.userValue.toString() });
 							event.target.value = elementData.userValue;
 						},
@@ -17233,7 +16846,6 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 							event.target.setSelectionRange(...event.detail.selRange);
 						},
 						charLimit: (event) => {
-							var _this$linkService$eve6;
 							const { charLimit } = event.detail;
 							const { target } = event;
 							if (charLimit === 0) {
@@ -17246,7 +16858,7 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 							value = value.slice(0, charLimit);
 							target.value = elementData.userValue = value;
 							storage.setValue(id, { value });
-							(_this$linkService$eve6 = this.linkService.eventBus) === null || _this$linkService$eve6 === void 0 || _this$linkService$eve6.dispatch("dispatcheventinsandbox", {
+							this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 								source: this,
 								detail: {
 									id,
@@ -17262,7 +16874,6 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 					}, jsEvent);
 				});
 				element.addEventListener("keydown", (event) => {
-					var _this$linkService$eve7;
 					elementData.commitKey = 1;
 					let commitKey = -1;
 					if (event.key === "Escape") commitKey = 0;
@@ -17273,7 +16884,7 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 					if (elementData.lastCommittedValue === value) return;
 					elementData.lastCommittedValue = value;
 					elementData.userValue = value;
-					(_this$linkService$eve7 = this.linkService.eventBus) === null || _this$linkService$eve7 === void 0 || _this$linkService$eve7.dispatch("dispatcheventinsandbox", {
+					this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 						source: this,
 						detail: {
 							id,
@@ -17289,9 +16900,8 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 				const _blurListener = blurListener;
 				blurListener = null;
 				element.addEventListener("blur", (event) => {
-					var _this$data$actions2;
 					if (!elementData.focused || !event.relatedTarget) return;
-					if (!((_this$data$actions2 = this.data.actions) === null || _this$data$actions2 === void 0 ? void 0 : _this$data$actions2.has("Blur"))) elementData.focused = false;
+					if (!this.data.actions?.has("Blur")) elementData.focused = false;
 					const { target } = event;
 					let { value } = target;
 					if (hasDateOrTime) {
@@ -17306,25 +16916,21 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 						target.type = "text";
 					}
 					elementData.userValue = value;
-					if (elementData.lastCommittedValue !== value) {
-						var _this$linkService$eve8;
-						(_this$linkService$eve8 = this.linkService.eventBus) === null || _this$linkService$eve8 === void 0 || _this$linkService$eve8.dispatch("dispatcheventinsandbox", {
-							source: this,
-							detail: {
-								id,
-								name: "Keystroke",
-								value,
-								willCommit: true,
-								commitKey: elementData.commitKey,
-								selStart: event.target.selectionStart,
-								selEnd: event.target.selectionEnd
-							}
-						});
-					}
+					if (elementData.lastCommittedValue !== value) this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
+						source: this,
+						detail: {
+							id,
+							name: "Keystroke",
+							value,
+							willCommit: true,
+							commitKey: elementData.commitKey,
+							selStart: event.target.selectionStart,
+							selEnd: event.target.selectionEnd
+						}
+					});
 					_blurListener(event);
 				});
-				if ((_this$data$actions3 = this.data.actions) === null || _this$data$actions3 === void 0 ? void 0 : _this$data$actions3.has("Keystroke")) element.addEventListener("beforeinput", (event) => {
-					var _this$linkService$eve9;
+				if (this.data.actions?.has("Keystroke")) element.addEventListener("beforeinput", (event) => {
 					elementData.lastCommittedValue = null;
 					const { data, target } = event;
 					const { value, selectionStart, selectionEnd } = target;
@@ -17347,7 +16953,7 @@ var TextWidgetAnnotationElement = class extends WidgetAnnotationElement {
 						case "deleteContentForward": if (selectionStart === selectionEnd) selEnd += 1;
 					}
 					event.preventDefault();
-					(_this$linkService$eve9 = this.linkService.eventBus) === null || _this$linkService$eve9 === void 0 || _this$linkService$eve9.dispatch("dispatcheventinsandbox", {
+					this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 						source: this,
 						detail: {
 							id,
@@ -17618,7 +17224,7 @@ var ChoiceWidgetAnnotationElement = class extends WidgetAnnotationElement {
 			selectElement.addEventListener("updatefromsandbox", (jsEvent) => {
 				this._dispatchEventFromSandbox({
 					value(event) {
-						removeEmptyEntry === null || removeEmptyEntry === void 0 || removeEmptyEntry();
+						removeEmptyEntry?.();
 						const value = event.detail.value;
 						const values = new Set(Array.isArray(value) ? value : [value]);
 						for (const option of selectElement.options) option.selected = values.has(option.value);
@@ -17693,12 +17299,11 @@ var ChoiceWidgetAnnotationElement = class extends WidgetAnnotationElement {
 				}, jsEvent);
 			});
 			selectElement.addEventListener("input", (event) => {
-				var _this$linkService$eve10;
 				const exportValue = getValue(true);
 				const change = getValue(false);
 				storage.setValue(id, { value: exportValue });
 				event.preventDefault();
-				(_this$linkService$eve10 = this.linkService.eventBus) === null || _this$linkService$eve10 === void 0 || _this$linkService$eve10.dispatch("dispatcheventinsandbox", {
+				this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
 					source: this,
 					detail: {
 						id,
@@ -17905,8 +17510,7 @@ var PopupElement = class {
 	}
 	focusCommentButton() {
 		setTimeout(() => {
-			var _classPrivateFieldGet144;
-			(_classPrivateFieldGet144 = _classPrivateFieldGet2(_commentButton, this)) === null || _classPrivateFieldGet144 === void 0 || _classPrivateFieldGet144.focus();
+			_classPrivateFieldGet2(_commentButton, this)?.focus();
 		}, 0);
 	}
 	getData() {
@@ -17932,8 +17536,7 @@ var PopupElement = class {
 		_classPrivateFieldGet2(_firstElement, this).commentText = _classPrivateFieldSet2(_commentText, this, text);
 	}
 	focus() {
-		var _classPrivateFieldGet145;
-		(_classPrivateFieldGet145 = _classPrivateFieldGet2(_firstElement, this).container) === null || _classPrivateFieldGet145 === void 0 || _classPrivateFieldGet145.focus();
+		_classPrivateFieldGet2(_firstElement, this).container?.focus();
 	}
 	get parentBoundingClientRect() {
 		return _classPrivateFieldGet2(_firstElement, this).layer.getBoundingClientRect();
@@ -17974,7 +17577,6 @@ var PopupElement = class {
 		});
 	}
 	render() {
-		var _classPrivateFieldGet146, _classPrivateFieldGet147;
 		if (_classPrivateFieldGet2(_popup, this)) return;
 		const popup = _classPrivateFieldSet2(_popup, this, document.createElement("div"));
 		popup.className = "popup";
@@ -17984,7 +17586,7 @@ var PopupElement = class {
 		}
 		const header = document.createElement("span");
 		header.className = "header";
-		if ((_classPrivateFieldGet146 = _classPrivateFieldGet2(_titleObj, this)) === null || _classPrivateFieldGet146 === void 0 ? void 0 : _classPrivateFieldGet146.str) {
+		if (_classPrivateFieldGet2(_titleObj, this)?.str) {
 			const title = document.createElement("span");
 			title.className = "title";
 			header.append(title);
@@ -18001,13 +17603,12 @@ var PopupElement = class {
 		}
 		renderRichText({
 			html: _get_html.call(_assertClassBrand(_PopupElement_brand, this)) || _classPrivateFieldGet2(_contentsObj, this).str,
-			dir: (_classPrivateFieldGet147 = _classPrivateFieldGet2(_contentsObj, this)) === null || _classPrivateFieldGet147 === void 0 ? void 0 : _classPrivateFieldGet147.dir,
+			dir: _classPrivateFieldGet2(_contentsObj, this)?.dir,
 			className: "popupContent"
 		}, popup);
 		_classPrivateFieldGet2(_container4, this).append(popup);
 	}
 	updateEdited({ rect, popup, deleted }) {
-		var _classPrivateFieldGet148;
 		if (_classPrivateFieldGet2(_commentManager2, this)) {
 			if (deleted) {
 				this.remove();
@@ -18026,7 +17627,7 @@ var PopupElement = class {
 			}
 			return;
 		}
-		if (deleted || (popup === null || popup === void 0 ? void 0 : popup.deleted)) {
+		if (deleted || popup?.deleted) {
 			this.remove();
 			return;
 		}
@@ -18041,27 +17642,25 @@ var PopupElement = class {
 			_classPrivateFieldSet2(_dateObj, this, PDFDateString.toDateObject(popup.date));
 			_classPrivateFieldSet2(_contentsObj, this, null);
 		}
-		(_classPrivateFieldGet148 = _classPrivateFieldGet2(_popup, this)) === null || _classPrivateFieldGet148 === void 0 || _classPrivateFieldGet148.remove();
+		_classPrivateFieldGet2(_popup, this)?.remove();
 		_classPrivateFieldSet2(_popup, this, null);
 	}
 	resetEdited() {
-		var _classPrivateFieldGet149;
 		if (!_classPrivateFieldGet2(_updates2, this)) return;
 		({contentsObj: _toSetter(_classPrivateFieldSet2, [_contentsObj, this])._, richText: _toSetter(_classPrivateFieldSet2, [_richText2, this])._} = _classPrivateFieldGet2(_updates2, this));
 		_classPrivateFieldSet2(_updates2, this, null);
-		(_classPrivateFieldGet149 = _classPrivateFieldGet2(_popup, this)) === null || _classPrivateFieldGet149 === void 0 || _classPrivateFieldGet149.remove();
+		_classPrivateFieldGet2(_popup, this)?.remove();
 		_classPrivateFieldSet2(_popup, this, null);
 		_classPrivateFieldSet2(_position2, this, null);
 	}
 	remove() {
-		var _classPrivateFieldGet150, _classPrivateFieldGet151, _classPrivateFieldGet152;
-		(_classPrivateFieldGet150 = _classPrivateFieldGet2(_popupAbortController, this)) === null || _classPrivateFieldGet150 === void 0 || _classPrivateFieldGet150.abort();
+		_classPrivateFieldGet2(_popupAbortController, this)?.abort();
 		_classPrivateFieldSet2(_popupAbortController, this, null);
-		(_classPrivateFieldGet151 = _classPrivateFieldGet2(_popup, this)) === null || _classPrivateFieldGet151 === void 0 || _classPrivateFieldGet151.remove();
+		_classPrivateFieldGet2(_popup, this)?.remove();
 		_classPrivateFieldSet2(_popup, this, null);
 		_classPrivateFieldSet2(_wasVisible, this, false);
 		_classPrivateFieldSet2(_pinned, this, false);
-		(_classPrivateFieldGet152 = _classPrivateFieldGet2(_commentButton, this)) === null || _classPrivateFieldGet152 === void 0 || _classPrivateFieldGet152.remove();
+		_classPrivateFieldGet2(_commentButton, this)?.remove();
 		_classPrivateFieldSet2(_commentButton, this, null);
 		if (this.trigger) for (const element of this.trigger) element.classList.remove("popupTriggerArea");
 	}
@@ -18092,10 +17691,7 @@ function _addEventListeners() {
 		element.addEventListener("pointerleave", _classPrivateFieldGet2(_boundHide, this), { signal });
 		element.classList.add("popupTriggerArea");
 	}
-	for (const element of _classPrivateFieldGet2(_elements, this)) {
-		var _element$container;
-		(_element$container = element.container) === null || _element$container === void 0 || _element$container.addEventListener("keydown", _classPrivateFieldGet2(_boundKeyDown, this), { signal });
-	}
+	for (const element of _classPrivateFieldGet2(_elements, this)) element.container?.addEventListener("keydown", _classPrivateFieldGet2(_boundKeyDown, this), { signal });
 }
 function _setCommentButtonPosition() {
 	const element = _classPrivateFieldGet2(_elements, this).find((e) => e.hasCommentButton);
@@ -18118,16 +17714,14 @@ function _updateColor() {
 function _get_html() {
 	const richText = _classPrivateFieldGet2(_richText2, this);
 	const contentsObj = _classPrivateFieldGet2(_contentsObj, this);
-	if ((richText === null || richText === void 0 ? void 0 : richText.str) && (!(contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || contentsObj.str === richText.str)) return _classPrivateFieldGet2(_richText2, this).html || null;
+	if (richText?.str && (!contentsObj?.str || contentsObj.str === richText.str)) return _classPrivateFieldGet2(_richText2, this).html || null;
 	return null;
 }
 function _get_fontSize() {
-	var _get_html$call;
-	return ((_get_html$call = _get_html.call(_assertClassBrand(_PopupElement_brand, this))) === null || _get_html$call === void 0 || (_get_html$call = _get_html$call.attributes) === null || _get_html$call === void 0 || (_get_html$call = _get_html$call.style) === null || _get_html$call === void 0 ? void 0 : _get_html$call.fontSize) || 0;
+	return _get_html.call(_assertClassBrand(_PopupElement_brand, this))?.attributes?.style?.fontSize || 0;
 }
 function _get_fontColor() {
-	var _get_html$call2;
-	return ((_get_html$call2 = _get_html.call(_assertClassBrand(_PopupElement_brand, this))) === null || _get_html$call2 === void 0 || (_get_html$call2 = _get_html$call2.attributes) === null || _get_html$call2 === void 0 || (_get_html$call2 = _get_html$call2.style) === null || _get_html$call2 === void 0 ? void 0 : _get_html$call2.color) || null;
+	return _get_html.call(_assertClassBrand(_PopupElement_brand, this))?.attributes?.style?.color || null;
 }
 function _makePopupContent(text) {
 	const popupLines = [];
@@ -18631,7 +18225,6 @@ var _trigger = /* @__PURE__ */ new WeakMap();
 var _FileAttachmentAnnotationElement_brand = /* @__PURE__ */ new WeakSet();
 var FileAttachmentAnnotationElement = class extends AnnotationElement {
 	constructor(parameters) {
-		var _this$linkService$eve11;
 		super(parameters, { isRenderable: true });
 		_classPrivateMethodInitSpec(this, _FileAttachmentAnnotationElement_brand);
 		_classPrivateFieldInitSpec(this, _trigger, null);
@@ -18639,7 +18232,7 @@ var FileAttachmentAnnotationElement = class extends AnnotationElement {
 		this.filename = file.filename;
 		this.content = file.content;
 		this.fileId = fileId;
-		(_this$linkService$eve11 = this.linkService.eventBus) === null || _this$linkService$eve11 === void 0 || _this$linkService$eve11.dispatch("fileattachmentannotation", {
+		this.linkService.eventBus?.dispatch("fileattachmentannotation", {
 			source: this,
 			attachmentId: this.fileId,
 			...file
@@ -18678,10 +18271,7 @@ var FileAttachmentAnnotationElement = class extends AnnotationElement {
 async function _download() {
 	const { fileId, filename, content: fallbackContent } = this;
 	const content = await this.linkService.getAttachmentContent(fileId) || fallbackContent;
-	if (content) {
-		var _this$downloadManager2;
-		(_this$downloadManager2 = this.downloadManager) === null || _this$downloadManager2 === void 0 || _this$downloadManager2.openOrDownloadData(content, filename);
-	}
+	if (content) this.downloadManager?.openOrDownloadData(content, filename);
 }
 var _abortController2 = /* @__PURE__ */ new WeakMap();
 var _contentUrl = /* @__PURE__ */ new WeakMap();
@@ -18862,9 +18452,8 @@ var AnnotationLayer = class AnnotationLayer {
 			if (data.hidden) rendered.style.visibility = "hidden";
 			element.updateOC(optionalContentConfig);
 			if (element._isEditable) {
-				var _this$_annotationEdit;
 				_classPrivateFieldGet2(_editableAnnotations, this).set(element.data.id, element);
-				(_this$_annotationEdit = this._annotationEditorUIManager) === null || _this$_annotationEdit === void 0 || _this$_annotationEdit.renderAnnotationElement(element);
+				this._annotationEditorUIManager?.renderAnnotationElement(element);
 			}
 		}
 		await _assertClassBrand(_AnnotationLayer_brand, this, _addElementsToDOM).call(this);
@@ -18908,9 +18497,8 @@ var AnnotationLayer = class AnnotationLayer {
 	}
 	destroy() {
 		for (const element of _classPrivateFieldGet2(_elements2, this)) {
-			var _element$destroy, _classPrivateFieldGet155;
-			(_element$destroy = element.destroy) === null || _element$destroy === void 0 || _element$destroy.call(element);
-			(_classPrivateFieldGet155 = _classPrivateFieldGet2(_accessibilityManager, this)) === null || _classPrivateFieldGet155 === void 0 || _classPrivateFieldGet155.removePointerInTextLayer(element.contentElement);
+			element.destroy?.();
+			_classPrivateFieldGet2(_accessibilityManager, this)?.removePointerInTextLayer(element.contentElement);
 		}
 		_classPrivateFieldGet2(_elements2, this).length = 0;
 		_classPrivateFieldGet2(_editableAnnotations, this).clear();
@@ -18948,11 +18536,10 @@ var AnnotationLayer = class AnnotationLayer {
 		return element;
 	}
 	removeAnnotation(id) {
-		var _classPrivateFieldGet156;
 		const index = _classPrivateFieldGet2(_elements2, this).findIndex((el) => el.data.id === id);
 		if (index < 0) return;
 		const [element] = _classPrivateFieldGet2(_elements2, this).splice(index, 1);
-		(_classPrivateFieldGet156 = _classPrivateFieldGet2(_accessibilityManager, this)) === null || _classPrivateFieldGet156 === void 0 || _classPrivateFieldGet156.removePointerInTextLayer(element.contentElement);
+		_classPrivateFieldGet2(_accessibilityManager, this)?.removePointerInTextLayer(element.contentElement);
 	}
 	updateFakeAnnotations(editors) {
 		if (editors.length === 0) return;
@@ -18980,10 +18567,9 @@ async function _addElementsToDOM() {
 	if (!_classPrivateFieldGet2(_hasAriaAttributesFromStructTree, this)) {
 		_classPrivateFieldSet2(_hasAriaAttributesFromStructTree, this, true);
 		for (const { contentElement, data: { hidden, id, oc } } of _classPrivateFieldGet2(_elements2, this)) {
-			var _classPrivateFieldGet153;
 			const annotationId = contentElement.id = `${AnnotationPrefix}${id}`;
 			const enableLinkOwnership = contentElement.localName === "a" && !hidden && !oc;
-			promises.push((_classPrivateFieldGet153 = _classPrivateFieldGet2(_structTreeLayer, this)) === null || _classPrivateFieldGet153 === void 0 ? void 0 : _classPrivateFieldGet153.getAriaAttributes(annotationId, { enableLinkOwnership }).then((ariaAttributes) => {
+			promises.push(_classPrivateFieldGet2(_structTreeLayer, this)?.getAriaAttributes(annotationId, { enableLinkOwnership }).then((ariaAttributes) => {
 				if (ariaAttributes) for (const [key, value] of ariaAttributes) contentElement.setAttribute(key, value);
 			}));
 		}
@@ -19004,18 +18590,15 @@ async function _addElementsToDOM() {
 	const fragment = document.createDocumentFragment();
 	for (const element of _classPrivateFieldGet2(_elements2, this)) {
 		fragment.append(element.container);
-		if (this._commentManager) {
-			var _ref3, _element$extraPopupEl;
-			(_ref3 = ((_element$extraPopupEl = element.extraPopupElement) === null || _element$extraPopupEl === void 0 ? void 0 : _element$extraPopupEl.popup) || element.popup) === null || _ref3 === void 0 || _ref3.renderCommentButton();
-		} else if (element.extraPopupElement) fragment.append(element.extraPopupElement.render());
+		if (this._commentManager) (element.extraPopupElement?.popup || element.popup)?.renderCommentButton();
+		else if (element.extraPopupElement) fragment.append(element.extraPopupElement.render());
 	}
 	this.div.append(fragment);
 	await Promise.all(promises);
 	if (_classPrivateFieldGet2(_accessibilityManager, this)) {
-		var _classPrivateFieldGet154;
-		const annotationIds = await ((_classPrivateFieldGet154 = _classPrivateFieldGet2(_structTreeLayer, this)) === null || _classPrivateFieldGet154 === void 0 ? void 0 : _classPrivateFieldGet154.getAnnotationIds());
+		const annotationIds = await _classPrivateFieldGet2(_structTreeLayer, this)?.getAnnotationIds();
 		for (const { contentElement } of _classPrivateFieldGet2(_elements2, this)) {
-			if (annotationIds === null || annotationIds === void 0 ? void 0 : annotationIds.has(contentElement.id)) continue;
+			if (annotationIds?.has(contentElement.id)) continue;
 			_classPrivateFieldGet2(_accessibilityManager, this).addPointerInTextLayer(contentElement, false);
 		}
 	}
@@ -19053,8 +18636,7 @@ function _setAnnotationCanvasMap() {
 		const editableAnnotation = _classPrivateFieldGet2(_editableAnnotations, this).get(id);
 		if (!editableAnnotation) continue;
 		if (editableAnnotation._hasNoCanvas) {
-			var _this$_annotationEdit2;
-			(_this$_annotationEdit2 = this._annotationEditorUIManager) === null || _this$_annotationEdit2 === void 0 || _this$_annotationEdit2.setMissingCanvas(id, element.id, canvas);
+			this._annotationEditorUIManager?.setMissingCanvas(id, element.id, canvas);
 			editableAnnotation._hasNoCanvas = false;
 		} else editableAnnotation.canvas = canvas;
 	}
@@ -19201,9 +18783,8 @@ var FreeTextEditor = class FreeTextEditor extends AnnotationEditor {
 		return AnnotationEditorParamsType.FREETEXT_COLOR;
 	}
 	onUpdatedColor() {
-		var _this$_colorPicker;
 		this.editorDiv.style.color = this.color;
-		(_this$_colorPicker = this._colorPicker) === null || _this$_colorPicker === void 0 || _this$_colorPicker.update(this.color);
+		this._colorPicker?.update(this.color);
 		super.onUpdatedColor();
 	}
 	_translateEmpty(x, y) {
@@ -19235,13 +18816,12 @@ var FreeTextEditor = class FreeTextEditor extends AnnotationEditor {
 		return true;
 	}
 	disableEditMode() {
-		var _classPrivateFieldGet157;
 		if (!super.disableEditMode()) return false;
 		this.overlayDiv.classList.add("enabled");
 		this.editorDiv.contentEditable = false;
 		this.div.setAttribute("aria-activedescendant", _classPrivateFieldGet2(_editorDivId, this));
 		this._isDraggable = true;
-		(_classPrivateFieldGet157 = _classPrivateFieldGet2(_editModeAC, this)) === null || _classPrivateFieldGet157 === void 0 || _classPrivateFieldGet157.abort();
+		_classPrivateFieldGet2(_editModeAC, this)?.abort();
 		_classPrivateFieldSet2(_editModeAC, this, null);
 		this.div.focus({ preventScroll: true });
 		this.isEditing = false;
@@ -19254,11 +18834,10 @@ var FreeTextEditor = class FreeTextEditor extends AnnotationEditor {
 		if (event.target !== this.editorDiv) this.editorDiv.focus();
 	}
 	onceAdded(focus) {
-		var _this$_initialOptions;
 		if (this.width) return;
 		this.enableEditMode();
 		if (focus) this.editorDiv.focus();
-		if ((_this$_initialOptions = this._initialOptions) === null || _this$_initialOptions === void 0 ? void 0 : _this$_initialOptions.isCentered) this.center();
+		if (this._initialOptions?.isCentered) this.center();
 		this._initialOptions = null;
 	}
 	isEmpty() {
@@ -19468,7 +19047,7 @@ var FreeTextEditor = class FreeTextEditor extends AnnotationEditor {
 		let initialData = null;
 		if (data instanceof FreeTextAnnotationElement) {
 			const { data: { defaultAppearanceData: { fontSize, fontColor }, rect, rotation, id, popupRef, richText, contentsObj, creationDate, modificationDate }, textContent, textPosition, parent: { page: { pageNumber } } } = data;
-			if (!(textContent === null || textContent === void 0 ? void 0 : textContent.length)) return null;
+			if (!textContent?.length) return null;
 			initialData = data = {
 				annotationType: AnnotationEditorType.FREETEXT,
 				color: Array.from(fontColor),
@@ -19482,7 +19061,7 @@ var FreeTextEditor = class FreeTextEditor extends AnnotationEditor {
 				id,
 				deleted: false,
 				popupRef,
-				comment: (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || null,
+				comment: contentsObj?.str || null,
 				richText,
 				creationDate,
 				modificationDate
@@ -19577,7 +19156,7 @@ function _extractText() {
 	this.editorDiv.normalize();
 	let prevChild = null;
 	for (const child of this.editorDiv.childNodes) {
-		if ((prevChild === null || prevChild === void 0 ? void 0 : prevChild.nodeType) === Node.TEXT_NODE && child.nodeName === "BR") continue;
+		if (prevChild?.nodeType === Node.TEXT_NODE && child.nodeName === "BR") continue;
 		buffer.push(_getNodeContent.call(_FreeTextEditor, child));
 		prevChild = child;
 	}
@@ -19685,13 +19264,11 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		this._addOutlines(params);
 	}
 	onUpdatedColor() {
-		var _this$_colorPicker2;
-		(_this$_colorPicker2 = this._colorPicker) === null || _this$_colorPicker2 === void 0 || _this$_colorPicker2.update(this.color);
+		this._colorPicker?.update(this.color);
 		super.onUpdatedColor();
 	}
 	onUpdatedOpacity() {
-		var _this$_colorPicker3, _this$_colorPicker3$u;
-		(_this$_colorPicker3 = this._colorPicker) === null || _this$_colorPicker3 === void 0 || (_this$_colorPicker3$u = _this$_colorPicker3.updateOpacity) === null || _this$_colorPicker3$u === void 0 || _this$_colorPicker3$u.call(_this$_colorPicker3, this.opacity);
+		this._colorPicker?.updateOpacity?.(this.opacity);
 	}
 	_addOutlines(params) {
 		if (params.drawOutlines) {
@@ -19757,11 +19334,10 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		const options = this._drawingOptions;
 		const savedValue = options[name];
 		const setter = (val) => {
-			var _this$parent5;
 			options.updateProperty(name, val);
 			const bbox = this._drawOutlines.updateProperty(name, val);
 			if (bbox) _assertClassBrand(_DrawingEditor_brand, this, _updateBbox).call(this, bbox);
-			(_this$parent5 = this.parent) === null || _this$parent5 === void 0 || _this$parent5.drawLayer.updateProperties(this._drawId, options.toSVGProperties());
+			this.parent?.drawLayer.updateProperties(this._drawId, options.toSVGProperties());
 			if (type === this.colorType) this.onUpdatedColor();
 			else if (type === this.opacityType) this.onUpdatedOpacity();
 		};
@@ -19782,12 +19358,11 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		const savedColor = options[colorName];
 		const savedOpacity = options[opacityName];
 		const setter = (c, op) => {
-			var _this$parent6;
 			options.updateProperty(colorName, c);
 			options.updateProperty(opacityName, op);
 			this._drawOutlines.updateProperty(colorName, c);
 			this._drawOutlines.updateProperty(opacityName, op);
-			(_this$parent6 = this.parent) === null || _this$parent6 === void 0 || _this$parent6.drawLayer.updateProperties(this._drawId, options.toSVGProperties());
+			this.parent?.drawLayer.updateProperties(this._drawId, options.toSVGProperties());
 			this.onUpdatedColor();
 			this.onUpdatedOpacity();
 		};
@@ -19802,29 +19377,23 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		});
 	}
 	_onResizing() {
-		var _this$parent7;
-		(_this$parent7 = this.parent) === null || _this$parent7 === void 0 || _this$parent7.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathResizingSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this)), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
+		this.parent?.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathResizingSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this)), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
 	}
 	_onResized() {
-		var _this$parent8;
-		(_this$parent8 = this.parent) === null || _this$parent8 === void 0 || _this$parent8.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathResizedSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this)), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
+		this.parent?.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathResizedSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this)), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
 		_assertClassBrand(_DrawingEditor_brand, this, _updateFocusOutline).call(this);
 	}
 	_onTranslating(_x, _y) {
-		var _this$parent9;
-		(_this$parent9 = this.parent) === null || _this$parent9 === void 0 || _this$parent9.drawLayer.updateProperties(this._drawId, { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) });
+		this.parent?.drawLayer.updateProperties(this._drawId, { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) });
 	}
 	_onTranslated() {
-		var _this$parent10;
-		(_this$parent10 = this.parent) === null || _this$parent10 === void 0 || _this$parent10.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathTranslatedSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this), this.parentDimensions), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
+		this.parent?.drawLayer.updateProperties(this._drawId, DrawingEditor._mergeSVGProperties(this._drawOutlines.getPathTranslatedSVGProperties(_assertClassBrand(_DrawingEditor_brand, this, _convertToDrawSpace).call(this), this.parentDimensions), { bbox: _assertClassBrand(_DrawingEditor_brand, this, _rotateBox).call(this) }));
 	}
 	_onStartDragging() {
-		var _this$parent11;
-		(_this$parent11 = this.parent) === null || _this$parent11 === void 0 || _this$parent11.drawLayer.updateProperties(this._drawId, { rootClass: { moving: true } });
+		this.parent?.drawLayer.updateProperties(this._drawId, { rootClass: { moving: true } });
 	}
 	_onStopDragging() {
-		var _this$parent12;
-		(_this$parent12 = this.parent) === null || _this$parent12 === void 0 || _this$parent12.drawLayer.updateProperties(this._drawId, { rootClass: { moving: false } });
+		this.parent?.drawLayer.updateProperties(this._drawId, { rootClass: { moving: false } });
 	}
 	get _mustBeDisabledOnCommit() {
 		return true;
@@ -19879,10 +19448,9 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 			this._uiManager.removeShouldRescale(this);
 			_assertClassBrand(_DrawingEditor_brand, this, _cleanDrawLayer).call(this);
 		} else if (parent) {
-			var _this$div7;
 			this._uiManager.addShouldRescale(this);
 			_assertClassBrand(_DrawingEditor_brand, this, _addToDrawLayer).call(this, parent);
-			mustBeSelected = !this.parent && ((_this$div7 = this.div) === null || _this$div7 === void 0 ? void 0 : _this$div7.classList.contains("selectedEditor"));
+			mustBeSelected = !this.parent && this.div?.classList.contains("selectedEditor");
 		}
 		super.setParent(parent);
 		_assertClassBrand(_DrawingEditor_brand, this, _updateVisibility).call(this);
@@ -19968,7 +19536,6 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		return this._currentParent.endDrawingSession(isAborted);
 	}
 	static startDrawing(parent, uiManager, isLTR, event) {
-		var _uiManager$_editorUnd;
 		const { pointerId, pointerType } = event;
 		if (CurrentPointers.isInitializedAndDifferentPointerType(pointerType)) return;
 		const target = this._getDrawingTarget(parent, event);
@@ -20004,7 +19571,7 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		}, { signal });
 		this._addDrawingListeners(target, signal);
 		parent.toggleDrawing();
-		(_uiManager$_editorUnd = uiManager._editorUndoBar) === null || _uiManager$_editorUnd === void 0 || _uiManager$_editorUnd.hide();
+		uiManager._editorUndoBar?.hide();
 		if (_currentDraw._) {
 			parent.drawLayer.updateProperties(this._currentDrawId, _currentDraw._.startNew(x, y, parentWidth, parentHeight, rotation, event.timeStamp));
 			return;
@@ -20031,7 +19598,6 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		_currentClipPathId._ = this._hasClipPath ? clipPathId : null;
 	}
 	static _drawMove(event) {
-		var _event$getCoalescedEv;
 		CurrentPointers.isSameTimeStamp(event.timeStamp);
 		if (!_currentDraw._ || !CurrentPointers.isSamePointerId(event.pointerId)) return;
 		if (CurrentPointers.isUsingMultiplePointers()) {
@@ -20039,8 +19605,8 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 			return;
 		}
 		let properties;
-		const coalesced = (_event$getCoalescedEv = event.getCoalescedEvents) === null || _event$getCoalescedEv === void 0 ? void 0 : _event$getCoalescedEv.call(event);
-		if (coalesced === null || coalesced === void 0 ? void 0 : coalesced.length) {
+		const coalesced = event.getCoalescedEvents?.();
+		if (coalesced?.length) {
 			const points = [];
 			const timeStamps = [];
 			for (const sample of coalesced) {
@@ -20073,7 +19639,7 @@ var DrawingEditor = class DrawingEditor extends AnnotationEditor {
 		if (!parent) return;
 		parent.toggleDrawing(true);
 		this._cleanup(false);
-		parent.drawLayer.updateProperties(this._currentDrawId, (event === null || event === void 0 ? void 0 : event.target) === parent.div ? _currentDraw._.end(...this._getPointerCoords(event), event.timeStamp) : _currentDraw._.end());
+		parent.drawLayer.updateProperties(this._currentDrawId, event?.target === parent.div ? _currentDraw._.end(...this._getPointerCoords(event), event.timeStamp) : _currentDraw._.end());
 		if (this.supportMultipleDrawings) {
 			const draw = _currentDraw._;
 			const drawId = this._currentDrawId;
@@ -20156,7 +19722,7 @@ function _createDrawOutlines({ drawOutlines, drawId, drawingOptions, clipPathId 
 	if (!this.annotationElementId) this._uiManager.a11yAlert(AnnotationEditor._l10nAlert[this.editorType]);
 	if (drawId >= 0) {
 		this._drawId = drawId;
-		this._clipPathId = clipPathId !== null && clipPathId !== void 0 ? clipPathId : null;
+		this._clipPathId = clipPathId ?? null;
 		this.parent.drawLayer.finalizeDraw(drawId, drawOutlines.defaultProperties);
 		_assertClassBrand(_DrawingEditor_brand, this, _createFocusOutline).call(this, this.parent);
 	} else this._drawId = _assertClassBrand(_DrawingEditor_brand, this, _createDrawing).call(this, drawOutlines, this.parent);
@@ -20173,15 +19739,11 @@ function _createFocusOutline(parent) {
 	if (properties) this._focusDrawId = parent.drawLayer.drawOutline(properties, this._drawOutlines.focusMustRemoveSelfIntersections);
 }
 function _updateFocusOutline(angle = _get_rotationAngle.call(_assertClassBrand(_DrawingEditor_brand, this))) {
-	var _this$parent3;
 	if (this._focusDrawId === null) return;
-	(_this$parent3 = this.parent) === null || _this$parent3 === void 0 || _this$parent3.drawLayer.updateProperties(this._focusDrawId, this._drawOutlines.getFocusSVGProperties(angle));
+	this.parent?.drawLayer.updateProperties(this._focusDrawId, this._drawOutlines.getFocusSVGProperties(angle));
 }
 function _toggleFocusOutlineClass(rootClass) {
-	if (this._focusDrawId !== null) {
-		var _this$parent4;
-		(_this$parent4 = this.parent) === null || _this$parent4 === void 0 || _this$parent4.drawLayer.updateProperties(this._focusDrawId, { rootClass });
-	}
+	if (this._focusDrawId !== null) this.parent?.drawLayer.updateProperties(this._focusDrawId, { rootClass });
 }
 function _updateVisibility() {
 	const { parent, _drawId, _focusDrawId, _isVisible } = this;
@@ -20576,7 +20138,6 @@ var FreeDrawOutliner = class {
 		return { path: { d: "" } };
 	}
 	add(x, y) {
-		var _classPrivateFieldGet158;
 		_classPrivateFieldSet2(_lastX, this, x);
 		_classPrivateFieldSet2(_lastY, this, y);
 		const [layerX, layerY, layerWidth, layerHeight] = _classPrivateFieldGet2(_box, this);
@@ -20595,7 +20156,7 @@ var FreeDrawOutliner = class {
 		y1 = y2;
 		x2 += shiftX;
 		y2 += shiftY;
-		(_classPrivateFieldGet158 = _classPrivateFieldGet2(_points, this)) === null || _classPrivateFieldGet158 === void 0 || _classPrivateFieldGet158.push(x, y);
+		_classPrivateFieldGet2(_points, this)?.push(x, y);
 		const nX = -shiftY / diffD;
 		const nY = shiftX / diffD;
 		const thX = nX * _classPrivateFieldGet2(_thickness, this);
@@ -20661,12 +20222,11 @@ var FreeDrawOutliner = class {
 		return new FreeDrawOutline(outline, points, box, scaleFactor, innerMargin, isLTR);
 	}
 	getOutlines() {
-		var _this$points$length, _classPrivateFieldGet159;
 		const top = _classPrivateFieldGet2(_top, this);
 		const bottom = _classPrivateFieldGet2(_bottom, this);
 		const last = _classPrivateFieldGet2(_last, this);
 		const [layerX, layerY, layerWidth, layerHeight] = _classPrivateFieldGet2(_box, this);
-		const points = new Float32Array(((_this$points$length = (_classPrivateFieldGet159 = _classPrivateFieldGet2(_points, this)) === null || _classPrivateFieldGet159 === void 0 ? void 0 : _classPrivateFieldGet159.length) !== null && _this$points$length !== void 0 ? _this$points$length : 0) + 2);
+		const points = new Float32Array((_classPrivateFieldGet2(_points, this)?.length ?? 0) + 2);
 		for (let i = 0, ii = points.length - 2; i < ii; i += 2) {
 			points[i] = (_classPrivateFieldGet2(_points, this)[i] - layerX) / layerWidth;
 			points[i + 1] = (_classPrivateFieldGet2(_points, this)[i + 1] - layerY) / layerHeight;
@@ -20918,7 +20478,7 @@ var FreeDrawOutline = class extends Outline {
 		const tx = x * layerWidth + layerX;
 		const ty = y * layerHeight + layerY;
 		const points = _classPrivateFieldGet2(_points2, this);
-		const outliner = this.newOutliner(points[0] * sx + tx, points[1] * sy + ty, _classPrivateFieldGet2(_box2, this), _classPrivateFieldGet2(_scaleFactor2, this), thickness, _classPrivateFieldGet2(_isLTR2, this), innerMargin !== null && innerMargin !== void 0 ? innerMargin : _classPrivateFieldGet2(_innerMargin3, this));
+		const outliner = this.newOutliner(points[0] * sx + tx, points[1] * sy + ty, _classPrivateFieldGet2(_box2, this), _classPrivateFieldGet2(_scaleFactor2, this), thickness, _classPrivateFieldGet2(_isLTR2, this), innerMargin ?? _classPrivateFieldGet2(_innerMargin3, this));
 		for (let i = 2, ii = points.length; i < ii; i += 2) outliner.add(points[i] * sx + tx, points[i + 1] * sy + ty);
 		return outliner.getOutlines();
 	}
@@ -21425,7 +20985,6 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 		]));
 	}
 	constructor(params) {
-		var _this$_drawOutlines;
 		super({
 			...params,
 			name: "highlightEditor"
@@ -21441,17 +21000,16 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 		_classPrivateFieldSet2(_anchorOffset, this, params.anchorOffset || 0);
 		_classPrivateFieldSet2(_focusNode, this, params.focusNode || null);
 		_classPrivateFieldSet2(_focusOffset, this, params.focusOffset || 0);
-		_classPrivateFieldSet2(_methodOfCreation, this, params.methodOfCreation || (((_this$_drawOutlines = this._drawOutlines) === null || _this$_drawOutlines === void 0 ? void 0 : _this$_drawOutlines.isFree) ? "main_toolbar" : ""));
+		_classPrivateFieldSet2(_methodOfCreation, this, params.methodOfCreation || (this._drawOutlines?.isFree ? "main_toolbar" : ""));
 		_classPrivateFieldSet2(_text2, this, params.text || "");
 		this._isDraggable = false;
 		this.defaultL10nId = "pdfjs-editor-highlight-editor";
 		this.rotate();
 	}
 	static initialize(l10n, uiManager) {
-		var _uiManager$highlightC;
 		AnnotationEditor.initialize(l10n, uiManager);
 		this._defaultDrawingOptions || (this._defaultDrawingOptions = new HighlightDrawingOptions({
-			fill: ((_uiManager$highlightC = uiManager.highlightColors) === null || _uiManager$highlightC === void 0 ? void 0 : _uiManager$highlightC.values().next().value) || "#fff066",
+			fill: uiManager.highlightColors?.values().next().value || "#fff066",
 			"fill-opacity": HighlightEditor._DEFAULT_OPACITY,
 			thickness: HighlightEditor._DEFAULT_THICKNESS
 		}));
@@ -21496,8 +21054,7 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 		return "fill-opacity";
 	}
 	get _drawRotation() {
-		var _this$_drawOutlines2;
-		return ((_this$_drawOutlines2 = this._drawOutlines) === null || _this$_drawOutlines2 === void 0 ? void 0 : _this$_drawOutlines2.isFree) ? this.rotation : 0;
+		return this._drawOutlines?.isFree ? this.rotation : 0;
 	}
 	get isResizable() {
 		return false;
@@ -21506,8 +21063,7 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 		return false;
 	}
 	get _mustFixPosition() {
-		var _this$_drawOutlines3;
-		return !((_this$_drawOutlines3 = this._drawOutlines) === null || _this$_drawOutlines3 === void 0 ? void 0 : _this$_drawOutlines3.isFree);
+		return !this._drawOutlines?.isFree;
 	}
 	get telemetryInitialData() {
 		return {
@@ -21676,7 +21232,7 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 				deleted: false,
 				popupRef,
 				richText,
-				comment: (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || null,
+				comment: contentsObj?.str || null,
 				creationDate,
 				modificationDate
 			};
@@ -21695,7 +21251,7 @@ var HighlightEditor = class HighlightEditor extends DrawingEditor {
 				deleted: false,
 				popupRef,
 				richText,
-				comment: (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || null,
+				comment: contentsObj?.str || null,
 				creationDate,
 				modificationDate
 			};
@@ -21906,8 +21462,7 @@ var InkDrawOutliner = class {
 		if (name === "stroke-width") _classPrivateFieldSet2(_thickness3, this, value);
 	}
 	isEmpty() {
-		var _classPrivateFieldGet160;
-		return !((_classPrivateFieldGet160 = _classPrivateFieldGet2(_lines, this)) === null || _classPrivateFieldGet160 === void 0 ? void 0 : _classPrivateFieldGet160.length);
+		return !_classPrivateFieldGet2(_lines, this)?.length;
 	}
 	isCancellable() {
 		return _classPrivateFieldGet2(_inputCount, this) <= 5;
@@ -21917,7 +21472,7 @@ var InkDrawOutliner = class {
 		return { path: { d: _assertClassBrand(_InkDrawOutliner_brand, this, _toSVGPathWithTip).call(this) } };
 	}
 	addPoints(points, timeStamps) {
-		for (let i = 0, ii = points.length; i < ii; i += 2) _assertClassBrand(_InkDrawOutliner_brand, this, _addSample).call(this, points[i], points[i + 1], timeStamps === null || timeStamps === void 0 ? void 0 : timeStamps[i / 2]);
+		for (let i = 0, ii = points.length; i < ii; i += 2) _assertClassBrand(_InkDrawOutliner_brand, this, _addSample).call(this, points[i], points[i + 1], timeStamps?.[i / 2]);
 		return { path: { d: _assertClassBrand(_InkDrawOutliner_brand, this, _toSVGPathWithTip).call(this) } };
 	}
 	end(x, y, timeStamp) {
@@ -22059,15 +21614,14 @@ function _endLine() {
 	_classPrivateFieldSet2(_line2, this, _classPrivateFieldSet2(_points3, this, null));
 }
 function _toSVGPathWithTip() {
-	var _classPrivateFieldGet161;
 	_assertClassBrand(_InkDrawOutliner_brand, this, _updatePath).call(this);
 	const buffer = [_classPrivateFieldGet2(_lastSVGPath, this)];
 	if (_classPrivateFieldGet2(_lastIndex, this) === 0) {
 		buffer.push(`M${svgPoint(_classPrivateFieldGet2(_line2, this), 4)}`);
 		if (_classPrivateFieldGet2(_points3, this).length === 4) buffer.push(`L${svgPoint(_classPrivateFieldGet2(_line2, this), 10)}`);
 	}
-	let points = (_classPrivateFieldGet161 = _classPrivateFieldGet2(_smoother, this)) === null || _classPrivateFieldGet161 === void 0 ? void 0 : _classPrivateFieldGet161.pendingPoints;
-	if (!(points === null || points === void 0 ? void 0 : points.length)) points = _classPrivateFieldGet2(_tip, this);
+	let points = _classPrivateFieldGet2(_smoother, this)?.pendingPoints;
+	if (!points?.length) points = _classPrivateFieldGet2(_tip, this);
 	for (let i = 0, ii = points.length; i < ii; i += 2) buffer.push(`L${svgPoint(points, i)}`);
 	return buffer.join("");
 }
@@ -22101,7 +21655,7 @@ var InkDrawOutline = class extends Outline {
 		_classPrivateFieldSet2(_parentScale, this, parentScale);
 		_classPrivateFieldSet2(_rotation4, this, rotation);
 		_classPrivateFieldSet2(_thickness4, this, thickness);
-		_classPrivateFieldSet2(_innerMargin4, this, innerMargin !== null && innerMargin !== void 0 ? innerMargin : 0);
+		_classPrivateFieldSet2(_innerMargin4, this, innerMargin ?? 0);
 		_classPrivateFieldSet2(_lines2, this, lines);
 		_assertClassBrand(_InkDrawOutline_brand, this, _computeBbox).call(this);
 	}
@@ -22274,8 +21828,8 @@ var InkDrawOutline = class extends Outline {
 			}
 		}
 		for (let i = 0, ii = lines.length; i < ii; i++) newLines.push({
-			line: rescaleFn(lines[i].map((x) => x !== null && x !== void 0 ? x : NaN), tx, ty, sx, sy),
-			points: rescaleFn(points[i].map((x) => x !== null && x !== void 0 ? x : NaN), tx, ty, sx, sy)
+			line: rescaleFn(lines[i].map((x) => x ?? NaN), tx, ty, sx, sy),
+			points: rescaleFn(points[i].map((x) => x ?? NaN), tx, ty, sx, sy)
 		});
 		const outlines = new this.prototype.constructor();
 		outlines.build(newLines, pageWidth, pageHeight, 1, rotation, thickness, innerMargin);
@@ -22511,8 +22065,7 @@ var InkDrawingOptions = class InkDrawingOptions extends DrawingOptions {
 	}
 	updateSVGProperty(name, value) {
 		if (name === "stroke-width") {
-			var _value2;
-			(_value2 = value) !== null && _value2 !== void 0 || (value = this["stroke-width"]);
+			value ?? (value = this["stroke-width"]);
 			value *= this._viewParameters.realScale;
 		}
 		super.updateSVGProperty(name, value);
@@ -22578,7 +22131,7 @@ var InkEditor = class InkEditor extends DrawingEditor {
 				deleted: false,
 				popupRef,
 				richText,
-				comment: (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || null,
+				comment: contentsObj?.str || null,
 				creationDate,
 				modificationDate
 			};
@@ -22756,10 +22309,9 @@ var SignatureExtractor = class SignatureExtractor {
 		});
 	}
 	static processDrawnLines({ lines, pageWidth, pageHeight, rotation, innerMargin, mustSmooth, areContours }) {
-		var _lines$thickness;
 		if (rotation % 180 !== 0) [pageWidth, pageHeight] = [pageHeight, pageWidth];
 		const { curves, width, height } = lines;
-		const thickness = (_lines$thickness = lines.thickness) !== null && _lines$thickness !== void 0 ? _lines$thickness : 0;
+		const thickness = lines.thickness ?? 0;
 		const linesAndPoints = [];
 		const ratio = Math.min(pageWidth / width, pageHeight / height);
 		const xScale = ratio / pageWidth;
@@ -22857,7 +22409,7 @@ var SignatureExtractor = class SignatureExtractor {
 		header[offset++] = width;
 		header[offset++] = height;
 		header[offset++] = areContours ? 0 : 1;
-		header[offset++] = Math.max(0, Math.floor(thickness !== null && thickness !== void 0 ? thickness : 0));
+		header[offset++] = Math.max(0, Math.floor(thickness ?? 0));
 		header[offset++] = len;
 		header[offset++] = bufferType.BYTES_PER_ELEMENT;
 		for (const points of outlines) {
@@ -23303,11 +22855,10 @@ var SignatureEditor = class SignatureEditor extends DrawingEditor {
 		};
 	}
 	static computeTelemetryFinalData(data) {
-		var _hasDescriptionStats$, _hasDescriptionStats$2;
 		const hasDescriptionStats = data.get("hasDescription");
 		return {
-			hasAltText: (_hasDescriptionStats$ = hasDescriptionStats.get(true)) !== null && _hasDescriptionStats$ !== void 0 ? _hasDescriptionStats$ : 0,
-			hasNoAltText: (_hasDescriptionStats$2 = hasDescriptionStats.get(false)) !== null && _hasDescriptionStats$2 !== void 0 ? _hasDescriptionStats$2 : 0
+			hasAltText: hasDescriptionStats.get(true) ?? 0,
+			hasNoAltText: hasDescriptionStats.get(false) ?? 0
 		};
 	}
 	get isResizable() {
@@ -23372,7 +22923,7 @@ var SignatureEditor = class SignatureEditor extends DrawingEditor {
 		if (!this.div) return;
 		this.div.setAttribute("data-l10n-args", JSON.stringify({ description }));
 		super.addEditToolbar().then((toolbar) => {
-			toolbar === null || toolbar === void 0 || toolbar.updateEditSignatureButton(description);
+			toolbar?.updateEditSignatureButton(description);
 		});
 	}
 	getSignaturePreview() {
@@ -23506,10 +23057,9 @@ var SignatureEditor = class SignatureEditor extends DrawingEditor {
 		return InkDrawOutline.deserialize(pageX, pageY, pageWidth, pageHeight, innerMargin, data);
 	}
 	static async deserialize(data, parent, uiManager) {
-		var _data$accessibilityDa;
 		const editor = await super.deserialize(data, parent, uiManager);
 		_classPrivateFieldSet2(_isExtracted, editor, data.areContours);
-		editor.description = ((_data$accessibilityDa = data.accessibilityData) === null || _data$accessibilityDa === void 0 ? void 0 : _data$accessibilityDa.alt) || "";
+		editor.description = data.accessibilityData?.alt || "";
 		_classPrivateFieldSet2(_signatureUUID, editor, data.uuid);
 		return editor;
 	}
@@ -23565,18 +23115,16 @@ var StampEditor = class extends AnnotationEditor {
 		super.altTextFinish();
 	}
 	get telemetryFinalData() {
-		var _this$altTextData;
 		return {
 			type: "stamp",
-			hasAltText: !!((_this$altTextData = this.altTextData) === null || _this$altTextData === void 0 ? void 0 : _this$altTextData.altText)
+			hasAltText: !!this.altTextData?.altText
 		};
 	}
 	static computeTelemetryFinalData(data) {
-		var _hasAltTextStats$get, _hasAltTextStats$get2;
 		const hasAltTextStats = data.get("hasAltText");
 		return {
-			hasAltText: (_hasAltTextStats$get = hasAltTextStats.get(true)) !== null && _hasAltTextStats$get !== void 0 ? _hasAltTextStats$get : 0,
-			hasNoAltText: (_hasAltTextStats$get2 = hasAltTextStats.get(false)) !== null && _hasAltTextStats$get2 !== void 0 ? _hasAltTextStats$get2 : 0
+			hasAltText: hasAltTextStats.get(true) ?? 0,
+			hasNoAltText: hasAltTextStats.get(false) ?? 0
 		};
 	}
 	async mlGuessAltText(imageData = null, updateAltTextData = true) {
@@ -23608,10 +23156,9 @@ var StampEditor = class extends AnnotationEditor {
 	}
 	remove() {
 		if (_classPrivateFieldGet2(_bitmapId, this)) {
-			var _classPrivateFieldGet162;
 			_classPrivateFieldSet2(_bitmap, this, null);
 			this._uiManager.imageManager.deleteId(_classPrivateFieldGet2(_bitmapId, this));
-			(_classPrivateFieldGet162 = _classPrivateFieldGet2(_canvas2, this)) === null || _classPrivateFieldGet162 === void 0 || _classPrivateFieldGet162.remove();
+			_classPrivateFieldGet2(_canvas2, this)?.remove();
 			_classPrivateFieldSet2(_canvas2, this, null);
 			if (_classPrivateFieldGet2(_resizeTimeoutId, this)) {
 				clearTimeout(_classPrivateFieldGet2(_resizeTimeoutId, this));
@@ -23755,7 +23302,6 @@ var StampEditor = class extends AnnotationEditor {
 		let initialData = null;
 		let missingCanvas = false;
 		if (data instanceof StampAnnotationElement) {
-			var _await$parent$_struct;
 			const { data: { rect, rotation, id, structParent, popupRef, richText, contentsObj, creationDate, modificationDate }, container, parent: { page: { pageNumber } }, canvas } = data;
 			let bitmapId, bitmap;
 			if (canvas) {
@@ -23766,7 +23312,7 @@ var StampEditor = class extends AnnotationEditor {
 				missingCanvas = true;
 				data._hasNoCanvas = true;
 			}
-			const altText = ((_await$parent$_struct = await parent._structTree.getAriaAttributes(`${AnnotationPrefix}${id}`)) === null || _await$parent$_struct === void 0 ? void 0 : _await$parent$_struct.get("aria-label")) || "";
+			const altText = (await parent._structTree.getAriaAttributes(`${AnnotationPrefix}${id}`))?.get("aria-label") || "";
 			initialData = data = {
 				annotationType: AnnotationEditorType.STAMP,
 				bitmapId,
@@ -23785,7 +23331,7 @@ var StampEditor = class extends AnnotationEditor {
 				structParent,
 				popupRef,
 				richText,
-				comment: (contentsObj === null || contentsObj === void 0 ? void 0 : contentsObj.str) || null,
+				comment: contentsObj?.str || null,
 				creationDate,
 				modificationDate
 			};
@@ -23833,8 +23379,7 @@ var StampEditor = class extends AnnotationEditor {
 			if (changes.isSame) return null;
 			if (changes.isSameAltText) delete serialized.accessibilityData;
 			else {
-				var _this$_initialData$st;
-				const structParent = (_this$_initialData$st = this._initialData.structParent) !== null && _this$_initialData$st !== void 0 ? _this$_initialData$st : -1;
+				const structParent = this._initialData.structParent ?? -1;
 				if (serialized.accessibilityData) serialized.accessibilityData.structParent = structParent;
 				else if (structParent >= 0) serialized.accessibilityData = {
 					type: "Figure",
@@ -23961,7 +23506,6 @@ function _getBitmap() {
 	input.click();
 }
 function _createCanvas() {
-	var _this$_initialOptions2;
 	const { div } = this;
 	let { width, height } = _classPrivateFieldGet2(_bitmap, this);
 	const [pageWidth, pageHeight] = this.pageDimensions;
@@ -23981,7 +23525,7 @@ function _createCanvas() {
 	this.width = width / pageWidth;
 	this.height = height / pageHeight;
 	this.setDims();
-	if ((_this$_initialOptions2 = this._initialOptions) === null || _this$_initialOptions2 === void 0 ? void 0 : _this$_initialOptions2.isCentered) this.center();
+	if (this._initialOptions?.isCentered) this.center();
 	else this.fixAndSetPosition();
 	this._initialOptions = null;
 	if (!this._uiManager.useNewAltTextWhenAddingImage || !this._uiManager.useNewAltTextFlow || this.annotationElementId) div.hidden = false;
@@ -24047,10 +23591,9 @@ function _serializeBitmap(toUrl) {
 	return structuredClone(_classPrivateFieldGet2(_bitmap, this));
 }
 function _hasElementChanged4(serialized) {
-	var _serialized$accessibi;
 	const { pageIndex, accessibilityData: { altText } } = this._initialData;
 	const isSamePageIndex = serialized.pageIndex === pageIndex;
-	const isSameAltText = (((_serialized$accessibi = serialized.accessibilityData) === null || _serialized$accessibi === void 0 ? void 0 : _serialized$accessibi.alt) || "") === altText;
+	const isSameAltText = (serialized.accessibilityData?.alt || "") === altText;
 	return {
 		isSame: !this.hasEditedComment && !this._hasBeenMoved && !this._hasBeenResized && isSamePageIndex && isSameAltText,
 		isSameAltText
@@ -24156,8 +23699,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		this.div.hidden = false;
 	}
 	hasTextLayer(textLayer) {
-		var _classPrivateFieldGet163;
-		return textLayer === ((_classPrivateFieldGet163 = _classPrivateFieldGet2(_textLayer, this)) === null || _classPrivateFieldGet163 === void 0 ? void 0 : _classPrivateFieldGet163.div);
+		return textLayer === _classPrivateFieldGet2(_textLayer, this)?.div;
 	}
 	setEditingState(isEditing) {
 		_classPrivateFieldGet2(_uiManager5, this).setEditingState(isEditing);
@@ -24175,16 +23717,14 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		this.div.classList.toggle("disabled", !enabled);
 	}
 	toggleAnnotationLayerPointerEvents(enabled = false) {
-		var _classPrivateFieldGet164;
-		(_classPrivateFieldGet164 = _classPrivateFieldGet2(_annotationLayer, this)) === null || _classPrivateFieldGet164 === void 0 || _classPrivateFieldGet164.togglePointerEvents(enabled);
+		_classPrivateFieldGet2(_annotationLayer, this)?.togglePointerEvents(enabled);
 	}
 	async enable() {
-		var _classPrivateFieldGet165;
 		_classPrivateFieldSet2(_isEnabling, this, true);
 		this.div.tabIndex = 0;
 		this.togglePointerEvents(true);
 		this.div.classList.toggle("nonEditing", false);
-		(_classPrivateFieldGet165 = _classPrivateFieldGet2(_textLayerDblClickAC, this)) === null || _classPrivateFieldGet165 === void 0 || _classPrivateFieldGet165.abort();
+		_classPrivateFieldGet2(_textLayerDblClickAC, this)?.abort();
 		_classPrivateFieldSet2(_textLayerDblClickAC, this, null);
 		const annotationElementIds = /* @__PURE__ */ new Set();
 		for (const editor of _get_allEditorsIterator.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))) {
@@ -24239,7 +23779,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 				}
 				if (!id) return;
 				const editor = _classPrivateFieldGet2(_editors, this).get(id);
-				if ((editor === null || editor === void 0 ? void 0 : editor.annotationElementId) === null) {
+				if (editor?.annotationElementId === null) {
 					stopEvent(e);
 					editor.dblclick(e);
 				}
@@ -24254,7 +23794,6 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 			const changedAnnotations = /* @__PURE__ */ new Map();
 			const resetAnnotations = /* @__PURE__ */ new Map();
 			for (const editor of _get_allEditorsIterator.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))) {
-				var _this$getEditableAnno;
 				editor.disableEditing();
 				if (!editor.annotationElementId) {
 					needFakeAnnotation.push(editor);
@@ -24264,7 +23803,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 					changedAnnotations.set(editor.annotationElementId, editor);
 					continue;
 				} else resetAnnotations.set(editor.annotationElementId, editor);
-				(_this$getEditableAnno = this.getEditableAnnotation(editor.annotationElementId)) === null || _this$getEditableAnno === void 0 || _this$getEditableAnno.show();
+				this.getEditableAnnotation(editor.annotationElementId)?.show();
 				editor.remove();
 			}
 			for (const editable of annotationLayer.getEditableAnnotations()) {
@@ -24294,21 +23833,19 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		for (const editorType of _editorTypes2._.values()) classList.remove(`${editorType._type}Editing`);
 		this.disableTextSelection();
 		this.toggleAnnotationLayerPointerEvents(true);
-		annotationLayer === null || annotationLayer === void 0 || annotationLayer.updateFakeAnnotations(needFakeAnnotation);
+		annotationLayer?.updateFakeAnnotations(needFakeAnnotation);
 		_classPrivateFieldSet2(_isDisabling, this, false);
 	}
 	getEditableAnnotation(id) {
-		var _classPrivateFieldGet166;
-		return ((_classPrivateFieldGet166 = _classPrivateFieldGet2(_annotationLayer, this)) === null || _classPrivateFieldGet166 === void 0 ? void 0 : _classPrivateFieldGet166.getEditableAnnotation(id)) || null;
+		return _classPrivateFieldGet2(_annotationLayer, this)?.getEditableAnnotation(id) || null;
 	}
 	setActiveEditor(editor) {
 		if (_classPrivateFieldGet2(_uiManager5, this).getActive() === editor) return;
 		_classPrivateFieldGet2(_uiManager5, this).setActiveEditor(editor);
 	}
 	enableTextSelection() {
-		var _classPrivateFieldGet167;
 		this.div.tabIndex = -1;
-		if (((_classPrivateFieldGet167 = _classPrivateFieldGet2(_textLayer, this)) === null || _classPrivateFieldGet167 === void 0 ? void 0 : _classPrivateFieldGet167.div) && !_classPrivateFieldGet2(_textSelectionAC, this)) {
+		if (_classPrivateFieldGet2(_textLayer, this)?.div && !_classPrivateFieldGet2(_textSelectionAC, this)) {
 			_classPrivateFieldSet2(_textSelectionAC, this, new AbortController());
 			const signal = _classPrivateFieldGet2(_uiManager5, this).combinedSignal(_classPrivateFieldGet2(_textSelectionAC, this));
 			_classPrivateFieldGet2(_textLayer, this).div.addEventListener("pointerdown", _assertClassBrand(_AnnotationEditorLayer_brand, this, _textLayerPointerDown).bind(this), { signal });
@@ -24316,9 +23853,8 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		}
 	}
 	disableTextSelection() {
-		var _classPrivateFieldGet168;
 		this.div.tabIndex = 0;
-		if (((_classPrivateFieldGet168 = _classPrivateFieldGet2(_textLayer, this)) === null || _classPrivateFieldGet168 === void 0 ? void 0 : _classPrivateFieldGet168.div) && _classPrivateFieldGet2(_textSelectionAC, this)) {
+		if (_classPrivateFieldGet2(_textLayer, this)?.div && _classPrivateFieldGet2(_textSelectionAC, this)) {
 			_classPrivateFieldGet2(_textSelectionAC, this).abort();
 			_classPrivateFieldSet2(_textSelectionAC, this, null);
 			_classPrivateFieldGet2(_textLayer, this).div.classList.remove("highlighting");
@@ -24334,8 +23870,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		this.div.addEventListener("pointercancel", pointerup, { signal });
 	}
 	disableClick() {
-		var _classPrivateFieldGet169;
-		(_classPrivateFieldGet169 = _classPrivateFieldGet2(_clickAC, this)) === null || _classPrivateFieldGet169 === void 0 || _classPrivateFieldGet169.abort();
+		_classPrivateFieldGet2(_clickAC, this)?.abort();
 		_classPrivateFieldSet2(_clickAC, this, null);
 	}
 	attach(editor) {
@@ -24344,9 +23879,8 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		if (annotationElementId && _classPrivateFieldGet2(_uiManager5, this).isDeletedAnnotationElement(annotationElementId)) _classPrivateFieldGet2(_uiManager5, this).removeDeletedAnnotationElement(editor);
 	}
 	detach(editor) {
-		var _classPrivateFieldGet170;
 		_classPrivateFieldGet2(_editors, this).delete(editor.id);
-		(_classPrivateFieldGet170 = _classPrivateFieldGet2(_accessibilityManager2, this)) === null || _classPrivateFieldGet170 === void 0 || _classPrivateFieldGet170.removePointerInTextLayer(editor.contentDiv);
+		_classPrivateFieldGet2(_accessibilityManager2, this)?.removePointerInTextLayer(editor.contentDiv);
 		if (!_classPrivateFieldGet2(_isDisabling, this) && editor.annotationElementId) _classPrivateFieldGet2(_uiManager5, this).addDeletedAnnotationElement(editor);
 	}
 	remove(editor) {
@@ -24356,7 +23890,6 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		editor.isAttachedToDOM = false;
 	}
 	changeParent(editor) {
-		var _editor$parent;
 		if (editor.parent === this) return;
 		if (editor.parent && editor.annotationElementId) {
 			_classPrivateFieldGet2(_uiManager5, this).addDeletedAnnotationElement(editor);
@@ -24364,7 +23897,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 			editor.annotationElementId = null;
 		}
 		this.attach(editor);
-		(_editor$parent = editor.parent) === null || _editor$parent === void 0 || _editor$parent.detach(editor);
+		editor.parent?.detach(editor);
 		editor.setParent(this);
 		if (editor.div && editor.isAttachedToDOM) {
 			editor.div.remove();
@@ -24387,7 +23920,6 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		editor._reportTelemetry(editor.telemetryInitialData);
 	}
 	moveEditorInDOM(editor) {
-		var _classPrivateFieldGet171;
 		if (!editor.isAttachedToDOM) return;
 		const { activeElement } = document;
 		if (editor.div.contains(activeElement) && !_classPrivateFieldGet2(_editorFocusTimeoutId, this)) {
@@ -24405,7 +23937,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 				} else editor._focusEventsAllowed = true;
 			}, 0));
 		}
-		editor._structTreeParentId = (_classPrivateFieldGet171 = _classPrivateFieldGet2(_accessibilityManager2, this)) === null || _classPrivateFieldGet171 === void 0 ? void 0 : _classPrivateFieldGet171.moveElementInDOM(this.div, editor.div, editor.contentDiv, true);
+		editor._structTreeParentId = _classPrivateFieldGet2(_accessibilityManager2, this)?.moveElementInDOM(this.div, editor.div, editor.contentDiv, true);
 	}
 	addOrRebuild(editor) {
 		if (editor.needsToBeRebuilt()) {
@@ -24433,8 +23965,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		return _classPrivateFieldGet2(_uiManager5, this).combinedSignal(ac);
 	}
 	canCreateNewEmptyEditor() {
-		var _get_currentEditorTyp;
-		return (_get_currentEditorTyp = _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))) === null || _get_currentEditorTyp === void 0 ? void 0 : _get_currentEditorTyp.canCreateNewEmptyEditor();
+		return _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))?.canCreateNewEmptyEditor();
 	}
 	async pasteEditor(options, params) {
 		this.updateToolbar(options);
@@ -24453,8 +23984,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		if (editor) this.add(editor);
 	}
 	async deserialize(data) {
-		var _editorTypes2$_$get, _data$annotationType;
-		return await ((_editorTypes2$_$get = _editorTypes2._.get((_data$annotationType = data.annotationType) !== null && _data$annotationType !== void 0 ? _data$annotationType : data.annotationEditorType)) === null || _editorTypes2$_$get === void 0 ? void 0 : _editorTypes2$_$get.deserialize(data, this, _classPrivateFieldGet2(_uiManager5, this))) || null;
+		return await _editorTypes2._.get(data.annotationType ?? data.annotationEditorType)?.deserialize(data, this, _classPrivateFieldGet2(_uiManager5, this)) || null;
 	}
 	createAndAddNewEditor(event, isCentered, data = {}) {
 		const id = _classPrivateFieldGet2(_uiManager5, this).getId();
@@ -24486,13 +24016,12 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		_classPrivateFieldGet2(_uiManager5, this).unselect(editor);
 	}
 	pointerup(event) {
-		var _get_currentEditorTyp2;
 		const { isMac } = FeatureTest.platform;
 		if (event.button !== 0 || event.ctrlKey && isMac) return;
 		if (event.target !== this.div) return;
 		if (!_classPrivateFieldGet2(_hadPointerDown, this)) return;
 		_classPrivateFieldSet2(_hadPointerDown, this, false);
-		if (((_get_currentEditorTyp2 = _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))) === null || _get_currentEditorTyp2 === void 0 ? void 0 : _get_currentEditorTyp2.isDrawer) && _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this)).supportMultipleDrawings) return;
+		if (_get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))?.isDrawer && _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this)).supportMultipleDrawings) return;
 		if (!_classPrivateFieldGet2(_allowClick, this)) {
 			_classPrivateFieldSet2(_allowClick, this, true);
 			return;
@@ -24505,7 +24034,6 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		this.createAndAddNewEditor(event, false);
 	}
 	pointerdown(event) {
-		var _get_currentEditorTyp3;
 		if (_classPrivateFieldGet2(_uiManager5, this).getMode() === AnnotationEditorType.HIGHLIGHT) this.enableTextSelection();
 		if (_classPrivateFieldGet2(_hadPointerDown, this)) {
 			_classPrivateFieldSet2(_hadPointerDown, this, false);
@@ -24515,7 +24043,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		if (event.button !== 0 || event.ctrlKey && isMac) return;
 		if (event.target !== this.div) return;
 		_classPrivateFieldSet2(_hadPointerDown, this, true);
-		if ((_get_currentEditorTyp3 = _get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))) === null || _get_currentEditorTyp3 === void 0 ? void 0 : _get_currentEditorTyp3.isDrawer) {
+		if (_get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this))?.isDrawer) {
 			this.startDrawingSession(event);
 			return;
 		}
@@ -24546,8 +24074,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 			return;
 		}
 		if (_classPrivateFieldGet2(_focusedElement, this)) setTimeout(() => {
-			var _classPrivateFieldGet172;
-			(_classPrivateFieldGet172 = _classPrivateFieldGet2(_focusedElement, this)) === null || _classPrivateFieldGet172 === void 0 || _classPrivateFieldGet172.focus();
+			_classPrivateFieldGet2(_focusedElement, this)?.focus();
 			_classPrivateFieldSet2(_focusedElement, this, null);
 		}, 0);
 	}
@@ -24577,9 +24104,8 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 		_get_currentEditorType.call(_assertClassBrand(_AnnotationEditorLayer_brand, this)).onScaleChangingWhenDrawing(this);
 	}
 	destroy() {
-		var _classPrivateFieldGet173;
 		this.commitOrRemove();
-		if (((_classPrivateFieldGet173 = _classPrivateFieldGet2(_uiManager5, this).getActive()) === null || _classPrivateFieldGet173 === void 0 ? void 0 : _classPrivateFieldGet173.parent) === this) {
+		if (_classPrivateFieldGet2(_uiManager5, this).getActive()?.parent === this) {
 			_classPrivateFieldGet2(_uiManager5, this).commitOrRemove();
 			_classPrivateFieldGet2(_uiManager5, this).setActiveEditor(null);
 		}
@@ -24588,8 +24114,7 @@ var AnnotationEditorLayer = class AnnotationEditorLayer {
 			_classPrivateFieldSet2(_editorFocusTimeoutId, this, null);
 		}
 		for (const editor of _classPrivateFieldGet2(_editors, this).values()) {
-			var _classPrivateFieldGet174;
-			(_classPrivateFieldGet174 = _classPrivateFieldGet2(_accessibilityManager2, this)) === null || _classPrivateFieldGet174 === void 0 || _classPrivateFieldGet174.removePointerInTextLayer(editor.contentDiv);
+			_classPrivateFieldGet2(_accessibilityManager2, this)?.removePointerInTextLayer(editor.contentDiv);
 			editor.setParent(null);
 			editor.isAttachedToDOM = false;
 			editor.div.remove();
@@ -24677,9 +24202,8 @@ function compareTextLayers(a, b) {
 	return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 function getTextLayer(node) {
-	var _node$parentElement;
 	if (!node) return null;
-	return node.nodeType === Node.ELEMENT_NODE ? node.closest(".textLayer") : ((_node$parentElement = node.parentElement) === null || _node$parentElement === void 0 ? void 0 : _node$parentElement.closest(".textLayer")) || null;
+	return node.nodeType === Node.ELEMENT_NODE ? node.closest(".textLayer") : node.parentElement?.closest(".textLayer") || null;
 }
 function isPointBefore(nodeA, offsetA, nodeB, offsetB) {
 	if (nodeA === nodeB) return offsetA <= offsetB;
@@ -24694,7 +24218,7 @@ function normalizeEdgeBoundary(container, offset, textLayer) {
 		offset
 	};
 	let lastNode = container.lastChild;
-	if ((lastNode === null || lastNode === void 0 ? void 0 : lastNode.nodeType) === Node.ELEMENT_NODE && lastNode.classList.contains("endOfContent")) lastNode = lastNode.previousSibling;
+	if (lastNode?.nodeType === Node.ELEMENT_NODE && lastNode.classList.contains("endOfContent")) lastNode = lastNode.previousSibling;
 	if (!lastNode || !textLayer.contains(lastNode)) return null;
 	return lastNode.nodeType === Node.TEXT_NODE ? {
 		container: lastNode,
@@ -24727,7 +24251,7 @@ var DrawLayer = class DrawLayer {
 		_classPrivateFieldSet2(_pageColors2, this, pageColors);
 		if (textLayer) {
 			const previousData = _textLayers._.get(textLayer);
-			if (previousData === null || previousData === void 0 ? void 0 : previousData.selectionDiv) {
+			if (previousData?.selectionDiv) {
 				previousData.selectionDiv.remove();
 				_selections._.delete(previousData.selectionDiv);
 			}
@@ -24735,8 +24259,7 @@ var DrawLayer = class DrawLayer {
 			_textLayerSet._.add(textLayer);
 			_classPrivateFieldSet2(_textLayer2, this, textLayer);
 			_classPrivateFieldSet2(_textLayerObserver, this, new MutationObserver((records) => {
-				var _classPrivateFieldGet175;
-				if (!_classPrivateFieldGet2(_parent3, this) || !((_classPrivateFieldGet175 = _classPrivateFieldGet2(_textLayer2, this)) === null || _classPrivateFieldGet175 === void 0 ? void 0 : _classPrivateFieldGet175.isConnected) || !_hasSelection.call(DrawLayer)) return;
+				if (!_classPrivateFieldGet2(_parent3, this) || !_classPrivateFieldGet2(_textLayer2, this)?.isConnected || !_hasSelection.call(DrawLayer)) return;
 				for (const { addedNodes } of records) for (const node of addedNodes) if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains("endOfContent")) {
 					_selectionChange2.call(DrawLayer);
 					return;
@@ -24761,9 +24284,8 @@ var DrawLayer = class DrawLayer {
 	}
 	setParent(parent) {
 		if (!_classPrivateFieldGet2(_parent3, this)) {
-			var _classPrivateFieldGet176;
 			_classPrivateFieldSet2(_parent3, this, parent);
-			if (((_classPrivateFieldGet176 = _classPrivateFieldGet2(_textLayer2, this)) === null || _classPrivateFieldGet176 === void 0 ? void 0 : _classPrivateFieldGet176.isConnected) && _hasSelection.call(DrawLayer)) _selectionChange2.call(DrawLayer);
+			if (_classPrivateFieldGet2(_textLayer2, this)?.isConnected && _hasSelection.call(DrawLayer)) _selectionChange2.call(DrawLayer);
 			return;
 		}
 		if (_classPrivateFieldGet2(_parent3, this) !== parent) {
@@ -24878,22 +24400,19 @@ var DrawLayer = class DrawLayer {
 		_classPrivateFieldGet2(_mapping, this).delete(id);
 	}
 	destroy() {
-		var _classPrivateFieldGet178;
 		_classPrivateFieldSet2(_parent3, this, null);
 		for (const root of _classPrivateFieldGet2(_mapping, this).values()) root.remove();
 		_classPrivateFieldGet2(_mapping, this).clear();
 		_classPrivateFieldGet2(_toUpdate, this).clear();
-		(_classPrivateFieldGet178 = _classPrivateFieldGet2(_textLayerObserver, this)) === null || _classPrivateFieldGet178 === void 0 || _classPrivateFieldGet178.disconnect();
+		_classPrivateFieldGet2(_textLayerObserver, this)?.disconnect();
 		_classPrivateFieldSet2(_textLayerObserver, this, null);
 		if (_classPrivateFieldGet2(_textLayer2, this)) {
-			const data = _textLayers._.get(_classPrivateFieldGet2(_textLayer2, this));
-			if ((data === null || data === void 0 ? void 0 : data.drawLayer) === this) {
+			if (_textLayers._.get(_classPrivateFieldGet2(_textLayer2, this))?.drawLayer === this) {
 				_cleanupTextLayerSelection.call(DrawLayer, _classPrivateFieldGet2(_textLayer2, this));
 				_textLayers._.delete(_classPrivateFieldGet2(_textLayer2, this));
 				_textLayerSet._.delete(_classPrivateFieldGet2(_textLayer2, this));
 				if (_textLayerSet._.size === 0) {
-					var _selectionChangeAC$_;
-					(_selectionChangeAC$_ = _selectionChangeAC._) === null || _selectionChangeAC$_ === void 0 || _selectionChangeAC$_.abort();
+					_selectionChangeAC._?.abort();
 					_selectionChangeAC._ = null;
 					_isSelecting._ = false;
 				}
@@ -24905,7 +24424,7 @@ var DrawLayer = class DrawLayer {
 _DrawLayer = DrawLayer;
 function _cleanupTextLayerSelection(textLayer) {
 	const textLayerData = _assertClassBrand(_DrawLayer, this, _textLayers)._.get(textLayer);
-	if (!(textLayerData === null || textLayerData === void 0 ? void 0 : textLayerData.selectionDiv)) return;
+	if (!textLayerData?.selectionDiv) return;
 	textLayerData.selectionDiv.remove();
 	_assertClassBrand(_DrawLayer, this, _selections)._.delete(textLayerData.selectionDiv);
 	textLayerData.selectionDiv = null;
@@ -25045,12 +24564,12 @@ function _selectionChange2() {
 		let div = textLayerData.selectionDiv;
 		let path = textLayerData.path;
 		if (!div) {
-			var _DrawLayer$selectionI, _DrawLayer$selectionI2, _classPrivateFieldGet177;
+			var _DrawLayer$selectionI, _DrawLayer$selectionI2;
 			const clipPathId = `clip_selection_${_selectionId._ = (_DrawLayer$selectionI = _selectionId._, _DrawLayer$selectionI2 = _DrawLayer$selectionI++, _DrawLayer$selectionI), _DrawLayer$selectionI2}`;
 			div = document.createElement("div");
 			div.className = "selection";
 			div.style.clipPath = `url(#${clipPathId})`;
-			const selectionStyle = (_classPrivateFieldGet177 = _classPrivateFieldGet2(_filterFactory2, drawLayer)) === null || _classPrivateFieldGet177 === void 0 ? void 0 : _classPrivateFieldGet177.createSelectionStyle(_classPrivateFieldGet2(_pageColors2, drawLayer));
+			const selectionStyle = _classPrivateFieldGet2(_filterFactory2, drawLayer)?.createSelectionStyle(_classPrivateFieldGet2(_pageColors2, drawLayer));
 			if (selectionStyle) for (const [name, value] of Object.entries(selectionStyle)) div.style.setProperty(name, value);
 			const svg = _DrawLayer._svgFactory.create(1, 1, true);
 			svg.setAttribute("aria-hidden", "true");
@@ -25142,12 +24661,11 @@ var TextLayerImages = class {
 			if (el) container.append(el);
 		}
 		container.addEventListener("contextmenu", (event) => {
-			var _activeImage$_;
 			if (!(event.target instanceof HTMLCanvasElement)) return;
 			const imgElement = event.target;
 			const coords = _classPrivateFieldGet2(_coordinatesByElement, this).get(imgElement);
 			if (!coords) return;
-			const activeImage = (_activeImage$_ = _activeImage._) === null || _activeImage$_ === void 0 ? void 0 : _activeImage$_.deref();
+			const activeImage = _activeImage._?.deref();
 			if (activeImage === imgElement) return;
 			if (activeImage) {
 				activeImage.width = 0;
@@ -25324,7 +24842,7 @@ var PdfImportModal = ({ existingPdfs, onInsertPages, onSaveMediaAsset, onClose }
 			}
 			setThumbs(rendered);
 			if (rendered.length > 0) setSelectedPages([1]);
-		} catch {
+		} catch (_unused) {
 			setError("تعذر قراءة ملف PDF. تأكد من سلامة الملف وأنه غير محمي بكلمة مرور.");
 		} finally {
 			setLoading(false);

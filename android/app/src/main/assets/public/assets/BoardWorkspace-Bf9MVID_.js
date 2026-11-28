@@ -1,7 +1,7 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PdfImportModal-DzNYfGvh.js","assets/index-BHF6cmNY.js","assets/index-CgSOW5sb.css","assets/defineProperty-V_h3eZNW.js","assets/MediaLibraryModal-DhCX2s6r.js","assets/upload-BujVUBBz.js","assets/loader-circle-D9GwTVdY.js","assets/PptxImportModal-D-FqWeRj.js","assets/type-CBsNjjUH.js","assets/pptxEngine-Bt9Yybpq.js"])))=>i.map(i=>d[i]);
-import { A as require_react, C as drawStrokeOnContext, D as __vitePreload, E as renderPageToDataUrl, N as __toESM, S as drawGridOnCanvas, T as exportProjectPdf, _ as makeId, a as Presentation, b as drawEquationElementOnContext, c as Pencil, d as Film, f as Download, g as createPageFromTemplate, h as createLucideIcon, i as Sun, l as Moon, m as Check, n as X, o as Plus, p as Copy, r as Trash2, s as Play, t as require_jsx_runtime, u as Image$1, w as drawTextElementOnContext, x as drawGeometryElementOnContext, y as downloadPagePng } from "./index-BHF6cmNY.js";
-import { MediaLibraryModal, t as FileText } from "./MediaLibraryModal-DhCX2s6r.js";
-import { n as Shapes, r as ListOrdered, t as Type } from "./type-CBsNjjUH.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PdfImportModal-BWAQ7c9E.js","assets/index-Dw51wWI1.js","assets/index-D6iW_egG.css","assets/MediaLibraryModal-BDp3RIuV.js","assets/upload-DbK_VjRc.js","assets/loader-circle-zcKLGvMg.js","assets/PptxImportModal-DomHV90a.js","assets/type-Cu0lf7XD.js","assets/pptxEngine-Cf4W-Lv2.js"])))=>i.map(i=>d[i]);
+import { C as drawGeometryElementOnContext, D as exportProjectPdf, E as drawTextElementOnContext, F as __toESM, M as require_react, O as renderPageToDataUrl, S as drawEquationElementOnContext, T as drawStrokeOnContext, _ as makeId, a as Presentation, c as Pencil, d as Film, f as Download, g as createPageFromTemplate, h as createLucideIcon, i as Sun, k as __vitePreload, l as Moon, m as Check, n as X, o as Plus, p as Copy, r as Trash2, s as Play, t as require_jsx_runtime, u as Image$1, v as _objectSpread2, w as drawGridOnCanvas, x as downloadPagePng } from "./index-Dw51wWI1.js";
+import { MediaLibraryModal, t as FileText } from "./MediaLibraryModal-BDp3RIuV.js";
+import { n as Shapes, r as ListOrdered, t as Type } from "./type-Cu0lf7XD.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -28234,7 +28234,7 @@ var EquationEditorModal = ({ initialLatex = "\\frac{a}{b} = \\frac{c}{d}", initi
 				throwOnError: false,
 				displayMode: true
 			});
-		} catch {
+		} catch (_unused) {
 			return "";
 		}
 	}, [latex]);
@@ -28330,7 +28330,7 @@ var EquationEditorModal = ({ initialLatex = "\\frac{a}{b} = \\frac{c}{d}", initi
 								let chipHtml = "";
 								try {
 									chipHtml = katex.renderToString(item.previewLatex, { throwOnError: false });
-								} catch {
+								} catch (_unused2) {
 									chipHtml = item.label;
 								}
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -28683,7 +28683,7 @@ var TeacherGadgets = ({ showTimer, onCloseTimer, showCalc, onCloseCalc }) => {
 					if (typeof res === "number" && Number.isFinite(res)) setExpr(String(Number(res.toFixed(6))));
 					else setExpr("خطأ");
 				}
-			} catch {
+			} catch (_unused) {
 				setExpr("خطأ");
 			}
 			return;
@@ -28829,8 +28829,8 @@ var TeacherGadgets = ({ showTimer, onCloseTimer, showCalc, onCloseCalc }) => {
 	})] });
 };
 // src/components/board/BoardWorkspace.tsx
-var PdfImportModal = import_react.lazy(() => __vitePreload(() => import("./PdfImportModal-DzNYfGvh.js").then((m) => ({ default: m.PdfImportModal })), __vite__mapDeps([0,1,2,3,4,5,6])));
-var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-D-FqWeRj.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([7,1,2,6,5,8,9])));
+var PdfImportModal = import_react.lazy(() => __vitePreload(() => import("./PdfImportModal-BWAQ7c9E.js").then((m) => ({ default: m.PdfImportModal })), __vite__mapDeps([0,1,2,3,4,5])));
+var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-DomHV90a.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([6,1,2,5,4,7,8])));
 var PEN_COLORS = [
 	"#0f172a",
 	"#0284c7",
@@ -29004,6 +29004,8 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		vx: 0,
 		vy: 0
 	});
+	const activePointersRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const pinchStartRef = (0, import_react.useRef)(null);
 	const spaceDownRef = (0, import_react.useRef)(false);
 	const laserPointsRef = (0, import_react.useRef)([]);
 	const isLaserDownRef = (0, import_react.useRef)(false);
@@ -29037,19 +29039,13 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 	const currentRevealStep = (_revealStepByPage$pag = revealStepByPage[page.id]) !== null && _revealStepByPage$pag !== void 0 ? _revealStepByPage$pag : 0;
 	const setCurrentPageRevealStep = (0, import_react.useCallback)((nextStep) => {
 		const clamped = Math.max(0, Math.min(pageMaxStep, nextStep));
-		setRevealStepByPage((prev) => ({
-			...prev,
-			[page.id]: clamped
-		}));
+		setRevealStepByPage((prev) => _objectSpread2(_objectSpread2({}, prev), {}, { [page.id]: clamped }));
 	}, [page.id, pageMaxStep]);
 	(0, import_react.useEffect)(() => {
 		const t = setTimeout(async () => {
 			if (!page) return;
 			const thumb = await renderPageToDataUrl(page, 480, 270);
-			if (thumb && thumb !== projectRef.current.thumbnailDataUrl) onUpdateProject({
-				...projectRef.current,
-				thumbnailDataUrl: thumb
-			});
+			if (thumb && thumb !== projectRef.current.thumbnailDataUrl) onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, { thumbnailDataUrl: thumb }));
 		}, 1200);
 		return () => clearTimeout(t);
 	}, [
@@ -29067,12 +29063,11 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			setRedoStack([]);
 		}
 		const res = updater(projectRef.current.pages, projectRef.current.activePageIndex);
-		onUpdateProject({
-			...projectRef.current,
+		onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, {
 			pages: res.pages,
 			activePageIndex: (_res$activePageIndex = res.activePageIndex) !== null && _res$activePageIndex !== void 0 ? _res$activePageIndex : projectRef.current.activePageIndex,
 			updatedAt: Date.now()
-		});
+		}));
 	}, [onUpdateProject]);
 	const handleUndo = (0, import_react.useCallback)(() => {
 		if (undoStack.length === 0) return;
@@ -29082,12 +29077,11 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			pages: structuredClone(projectRef.current.pages),
 			activePageIndex: projectRef.current.activePageIndex
 		}]);
-		onUpdateProject({
-			...projectRef.current,
+		onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, {
 			pages: prevSnap.pages,
 			activePageIndex: prevSnap.activePageIndex,
 			updatedAt: Date.now()
-		});
+		}));
 		setSelectedIds([]);
 		setSelectedStrokeId(null);
 	}, [onUpdateProject, undoStack]);
@@ -29099,18 +29093,14 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			pages: structuredClone(projectRef.current.pages),
 			activePageIndex: projectRef.current.activePageIndex
 		}]);
-		onUpdateProject({
-			...projectRef.current,
+		onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, {
 			pages: nextSnap.pages,
 			activePageIndex: nextSnap.activePageIndex,
 			updatedAt: Date.now()
-		});
+		}));
 	}, [onUpdateProject, redoStack]);
 	const updateCurrentPage = (0, import_react.useCallback)((patch, recordHistory = true) => {
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			...patch
-		} : pg) }), recordHistory);
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), patch) : pg) }), recordHistory);
 	}, [commitPages]);
 	const redrawInkCanvas = (0, import_react.useCallback)(() => {
 		const cv = inkCanvasRef.current;
@@ -29236,36 +29226,62 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			for (const p of s.points) if (Math.hypot(p.x - bx, p.y - by) <= r) {
 				anyHit = true;
 				changed = true;
-				if (segment.length >= 2) nextStrokes.push({
-					...s,
+				if (segment.length >= 2) nextStrokes.push(_objectSpread2(_objectSpread2({}, s), {}, {
 					id: makeId("st"),
 					points: segment
-				});
+				}));
 				segment = [];
 			} else segment.push(p);
 			if (!anyHit) nextStrokes.push(s);
-			else if (segment.length >= 2) nextStrokes.push({
-				...s,
+			else if (segment.length >= 2) nextStrokes.push(_objectSpread2(_objectSpread2({}, s), {}, {
 				id: makeId("st"),
 				points: segment
-			});
+			}));
 		}
 		if (changed) updateCurrentPage({ strokes: nextStrokes }, false);
 	};
 	const isInkMode = tool === "pen" || tool === "finePen" || tool === "thickPen" || tool === "highlighter" || tool === "eraser" || tool === "eraserObject" || tool === "laser";
+	const safeSetPointerCapture = (el, pointerId) => {
+		try {
+			el.setPointerCapture(pointerId);
+		} catch (_unused) {}
+	};
 	const handleBoardPointerDown = (e) => {
 		if (shapesMenuOpen) setShapesMenuOpen(false);
 		if (bgMenuOpen) setBgMenuOpen(false);
 		if (exportMenuOpen) setExportMenuOpen(false);
+		activePointersRef.current.set(e.pointerId, {
+			clientX: e.clientX,
+			clientY: e.clientY
+		});
+		if (activePointersRef.current.size === 2) {
+			const pts = Array.from(activePointersRef.current.values());
+			const midX = (pts[0].clientX + pts[1].clientX) / 2;
+			const midY = (pts[0].clientY + pts[1].clientY) / 2;
+			const dist = Math.max(10, Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY));
+			activeStrokeRef.current = null;
+			isLaserDownRef.current = false;
+			isPanningRef.current = false;
+			redrawInkCanvas();
+			pinchStartRef.current = {
+				midX,
+				midY,
+				dist,
+				vx: projectRef.current.viewport.x,
+				vy: projectRef.current.viewport.y,
+				zoom: projectRef.current.viewport.zoom
+			};
+			return;
+		}
 		if (tool === "pan" || spaceDownRef.current || e.button === 1) {
 			isPanningRef.current = true;
 			panStartRef.current = {
 				clientX: e.clientX,
 				clientY: e.clientY,
-				vx: project.viewport.x,
-				vy: project.viewport.y
+				vx: projectRef.current.viewport.x,
+				vy: projectRef.current.viewport.y
 			};
-			e.currentTarget.setPointerCapture(e.pointerId);
+			safeSetPointerCapture(e.currentTarget, e.pointerId);
 			return;
 		}
 		if (settings.palmRejection && e.pointerType === "touch" && isInkMode) {
@@ -29273,10 +29289,10 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			panStartRef.current = {
 				clientX: e.clientX,
 				clientY: e.clientY,
-				vx: project.viewport.x,
-				vy: project.viewport.y
+				vx: projectRef.current.viewport.x,
+				vy: projectRef.current.viewport.y
 			};
-			e.currentTarget.setPointerCapture(e.pointerId);
+			safeSetPointerCapture(e.currentTarget, e.pointerId);
 			return;
 		}
 		if (tool === "laser") {
@@ -29287,7 +29303,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				y: e.clientY - rect.top,
 				t: performance.now()
 			});
-			e.currentTarget.setPointerCapture(e.pointerId);
+			safeSetPointerCapture(e.currentTarget, e.pointerId);
 			return;
 		}
 		const pt = clientToBoard(e.clientX, e.clientY);
@@ -29300,15 +29316,20 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				setSelectedStrokeId(null);
 				setSelectedIds([]);
 				setEditingTextId(null);
+				isPanningRef.current = true;
+				panStartRef.current = {
+					clientX: e.clientX,
+					clientY: e.clientY,
+					vx: projectRef.current.viewport.x,
+					vy: projectRef.current.viewport.y
+				};
+				safeSetPointerCapture(e.currentTarget, e.pointerId);
 			}
 			return;
 		}
 		if (tool === "eraserObject") {
 			const hitS = hitTestStroke(pt.x, pt.y, 18);
-			if (hitS) commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-				...pg,
-				strokes: pg.strokes.filter((s) => s.id !== hitS.id)
-			} : pg) }));
+			if (hitS) commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { strokes: pg.strokes.filter((s) => s.id !== hitS.id) }) : pg) }));
 			return;
 		}
 		if (tool === "eraser") {
@@ -29326,7 +29347,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				opacity: 0,
 				points: []
 			};
-			e.currentTarget.setPointerCapture(e.pointerId);
+			safeSetPointerCapture(e.currentTarget, e.pointerId);
 			return;
 		}
 		if (tool === "pen" || tool === "finePen" || tool === "thickPen" || tool === "highlighter") {
@@ -29345,21 +29366,42 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				}]
 			};
 			redrawInkCanvas();
-			e.currentTarget.setPointerCapture(e.pointerId);
+			safeSetPointerCapture(e.currentTarget, e.pointerId);
 		}
 	};
 	const handleBoardPointerMove = (e) => {
+		if (activePointersRef.current.has(e.pointerId)) activePointersRef.current.set(e.pointerId, {
+			clientX: e.clientX,
+			clientY: e.clientY
+		});
+		if (activePointersRef.current.size >= 2 && pinchStartRef.current) {
+			const pts = Array.from(activePointersRef.current.values());
+			const midX = (pts[0].clientX + pts[1].clientX) / 2;
+			const midY = (pts[0].clientY + pts[1].clientY) / 2;
+			const dist = Math.max(10, Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY));
+			const ps = pinchStartRef.current;
+			const wrap = viewportRef.current;
+			const rect = wrap === null || wrap === void 0 ? void 0 : wrap.getBoundingClientRect();
+			const originX = rect ? ps.midX - rect.left : ps.midX;
+			const originY = rect ? ps.midY - rect.top : ps.midY;
+			const nextZoom = Math.max(.25, Math.min(4, ps.zoom * (dist / ps.dist)));
+			const zoomRatio = nextZoom / ps.zoom;
+			const nx = originX - (originX - ps.vx) * zoomRatio + (midX - ps.midX);
+			const ny = originY - (originY - ps.vy) * zoomRatio + (midY - ps.midY);
+			onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, { viewport: {
+				x: nx,
+				y: ny,
+				zoom: nextZoom
+			} }));
+			return;
+		}
 		if (isPanningRef.current) {
 			const dx = e.clientX - panStartRef.current.clientX;
 			const dy = e.clientY - panStartRef.current.clientY;
-			onUpdateProject({
-				...projectRef.current,
-				viewport: {
-					...projectRef.current.viewport,
-					x: panStartRef.current.vx + dx,
-					y: panStartRef.current.vy + dy
-				}
-			});
+			onUpdateProject(_objectSpread2(_objectSpread2({}, projectRef.current), {}, { viewport: _objectSpread2(_objectSpread2({}, projectRef.current.viewport), {}, {
+				x: panStartRef.current.vx + dx,
+				y: panStartRef.current.vy + dy
+			}) }));
 			return;
 		}
 		if (tool === "laser" && isLaserDownRef.current) {
@@ -29388,7 +29430,13 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		});
 		redrawInkCanvas();
 	};
-	const handleBoardPointerUp = () => {
+	const handleBoardPointerUp = (e) => {
+		activePointersRef.current.delete(e.pointerId);
+		if (activePointersRef.current.size < 2) pinchStartRef.current = null;
+		try {
+			var _e$currentTarget$hasP, _e$currentTarget;
+			if ((_e$currentTarget$hasP = (_e$currentTarget = e.currentTarget).hasPointerCapture) === null || _e$currentTarget$hasP === void 0 ? void 0 : _e$currentTarget$hasP.call(_e$currentTarget, e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+		} catch (_unused2) {}
 		if (isPanningRef.current) {
 			isPanningRef.current = false;
 			return;
@@ -29401,41 +29449,31 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		activeStrokeRef.current = null;
 		if (!finished || finished.id === "erasing") return;
 		if (finished.points.length === 0) return;
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			strokes: [...pg.strokes, finished]
-		} : pg) }));
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { strokes: [...pg.strokes, finished] }) : pg) }));
 	};
 	const handleWheel = (e) => {
-		if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
+		if (e.ctrlKey || Math.abs(e.deltaY) > 0 || Math.abs(e.deltaX) > 0) {
 			const wrap = viewportRef.current;
 			if (!wrap) return;
 			const rect = wrap.getBoundingClientRect();
 			const px = e.clientX - rect.left;
 			const py = e.clientY - rect.top;
-			if (e.ctrlKey || tool === "pan") {
+			if (e.ctrlKey) {
 				e.preventDefault();
 				const factor = e.deltaY < 0 ? 1.1 : .9;
 				const oldZoom = project.viewport.zoom;
 				const nextZoom = Math.max(.25, Math.min(4, oldZoom * factor));
 				const nx = px - (px - project.viewport.x) / oldZoom * nextZoom;
 				const ny = py - (py - project.viewport.y) / oldZoom * nextZoom;
-				onUpdateProject({
-					...project,
-					viewport: {
-						x: nx,
-						y: ny,
-						zoom: nextZoom
-					}
-				});
-			} else if (project.mode === "infinite") onUpdateProject({
-				...project,
-				viewport: {
-					...project.viewport,
-					x: project.viewport.x - e.deltaX,
-					y: project.viewport.y - e.deltaY
-				}
-			});
+				onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: {
+					x: nx,
+					y: ny,
+					zoom: nextZoom
+				} }));
+			} else onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: _objectSpread2(_objectSpread2({}, project.viewport), {}, {
+				x: project.viewport.x - e.deltaX,
+				y: project.viewport.y - e.deltaY
+			}) }));
 		}
 	};
 	const setZoomLevel = (nextZoom) => {
@@ -29445,24 +29483,18 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		const cx = wrap.clientWidth / 2;
 		const cy = wrap.clientHeight / 2;
 		const oldZ = project.viewport.zoom;
-		onUpdateProject({
-			...project,
-			viewport: {
-				x: cx - (cx - project.viewport.x) / oldZ * clamped,
-				y: cy - (cy - project.viewport.y) / oldZ * clamped,
-				zoom: clamped
-			}
-		});
+		onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: {
+			x: cx - (cx - project.viewport.x) / oldZ * clamped,
+			y: cy - (cy - project.viewport.y) / oldZ * clamped,
+			zoom: clamped
+		} }));
 	};
 	const resetViewport = () => {
-		onUpdateProject({
-			...project,
-			viewport: {
-				x: 0,
-				y: 0,
-				zoom: 1
-			}
-		});
+		onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: {
+			x: 0,
+			y: 0,
+			zoom: 1
+		} }));
 	};
 	const fitAllContent = () => {
 		const wrap = viewportRef.current;
@@ -29489,14 +29521,11 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		const nextZ = Math.max(.3, Math.min(1.5, Math.min(wrap.clientWidth / contentW, wrap.clientHeight / contentH)));
 		const cx = (minX + maxX) / 2;
 		const cy = (minY + maxY) / 2;
-		onUpdateProject({
-			...project,
-			viewport: {
-				x: wrap.clientWidth / 2 - cx * nextZ,
-				y: wrap.clientHeight / 2 - cy * nextZ,
-				zoom: nextZ
-			}
-		});
+		onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: {
+			x: wrap.clientWidth / 2 - cx * nextZ,
+			y: wrap.clientHeight / 2 - cy * nextZ,
+			zoom: nextZ
+		} }));
 	};
 	const addTextElement = () => {
 		var _viewportRef$current, _viewportRef$current2;
@@ -29520,10 +29549,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			dir: "rtl",
 			step: 0
 		};
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: [...pg.elements, el]
-		} : pg) }));
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: [...pg.elements, el] }) : pg) }));
 		setSelectedIds([el.id]);
 		setTool("select");
 	};
@@ -29531,7 +29557,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		var _viewportRef$current3, _viewportRef$current4;
 		const center = clientToBoard((((_viewportRef$current3 = viewportRef.current) === null || _viewportRef$current3 === void 0 ? void 0 : _viewportRef$current3.clientWidth) || 1e3) / 2, (((_viewportRef$current4 = viewportRef.current) === null || _viewportRef$current4 === void 0 ? void 0 : _viewportRef$current4.clientHeight) || 600) / 2);
 		const isLinear = kind === "line" || kind === "segment" || kind === "ray" || kind === "arrow" || kind === "doubleArrow";
-		const el = {
+		const el = _objectSpread2(_objectSpread2(_objectSpread2({
 			id: makeId("geo"),
 			type: "geometry",
 			kind,
@@ -29543,56 +29569,50 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			strokeColor: color === "#ffffff" && page.background !== "dark" ? "#0284c7" : color,
 			fillColor: isLinear ? "transparent" : "#0ea5e9",
 			fillOpacity: .1,
-			strokeWidth: 3.5,
-			...kind === "triangle" || kind === "rightTriangle" ? {
-				vertices: kind === "rightTriangle" ? [
-					{
-						x: .12,
-						y: .12
-					},
-					{
-						x: .12,
-						y: .88
-					},
-					{
-						x: .88,
-						y: .88
-					}
-				] : [
-					{
-						x: .5,
-						y: .1
-					},
-					{
-						x: .9,
-						y: .88
-					},
-					{
-						x: .1,
-						y: .88
-					}
-				],
-				vertexLabels: [
-					"أ",
-					"ب",
-					"جـ"
-				],
-				showAngles: true,
-				showSides: false
-			} : {},
-			...kind === "circle" ? { circleFeatures: {
-				center: true,
-				radius: true,
-				diameter: false,
-				chord: false,
-				tangent: false
-			} } : {},
-			step: 0
-		};
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: [...pg.elements, el]
-		} : pg) }));
+			strokeWidth: 3.5
+		}, kind === "triangle" || kind === "rightTriangle" ? {
+			vertices: kind === "rightTriangle" ? [
+				{
+					x: .12,
+					y: .12
+				},
+				{
+					x: .12,
+					y: .88
+				},
+				{
+					x: .88,
+					y: .88
+				}
+			] : [
+				{
+					x: .5,
+					y: .1
+				},
+				{
+					x: .9,
+					y: .88
+				},
+				{
+					x: .1,
+					y: .88
+				}
+			],
+			vertexLabels: [
+				"أ",
+				"ب",
+				"جـ"
+			],
+			showAngles: true,
+			showSides: false
+		} : {}), kind === "circle" ? { circleFeatures: {
+			center: true,
+			radius: true,
+			diameter: false,
+			chord: false,
+			tangent: false
+		} } : {}), {}, { step: 0 });
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: [...pg.elements, el] }) : pg) }));
 		setSelectedIds([el.id]);
 		setTool("select");
 		setShapesMenuOpen(false);
@@ -29614,10 +29634,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			sourceName: name,
 			step: 0
 		};
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: [...pg.elements, el]
-		} : pg) }));
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: [...pg.elements, el] }) : pg) }));
 		setSelectedIds([el.id]);
 		setTool("select");
 	};
@@ -29639,28 +29656,16 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		reader.readAsDataURL(file);
 	};
 	const updateElement = (id, patch, recordHistory = true) => {
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: pg.elements.map((el) => el.id === id ? {
-				...el,
-				...patch
-			} : el)
-		} : pg) }), recordHistory);
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: pg.elements.map((el) => el.id === id ? _objectSpread2(_objectSpread2({}, el), patch) : el) }) : pg) }), recordHistory);
 	};
 	const deleteSelected = (0, import_react.useCallback)(() => {
 		if (selectedStrokeId) {
-			commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-				...pg,
-				strokes: pg.strokes.filter((s) => s.id !== selectedStrokeId)
-			} : pg) }));
+			commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { strokes: pg.strokes.filter((s) => s.id !== selectedStrokeId) }) : pg) }));
 			setSelectedStrokeId(null);
 			return;
 		}
 		if (selectedIds.length === 0) return;
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: pg.elements.filter((el) => !selectedIds.includes(el.id))
-		} : pg) }));
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: pg.elements.filter((el) => !selectedIds.includes(el.id)) }) : pg) }));
 		setSelectedIds([]);
 	}, [
 		commitPages,
@@ -29681,16 +29686,12 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 	]);
 	const pasteClipboard = (0, import_react.useCallback)(() => {
 		if (clipboardElements.length === 0) return;
-		const clones = clipboardElements.map((el) => ({
-			...structuredClone(el),
+		const clones = clipboardElements.map((el) => _objectSpread2(_objectSpread2({}, structuredClone(el)), {}, {
 			id: makeId(el.type),
 			x: el.x + 32,
 			y: el.y + 32
 		}));
-		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-			...pg,
-			elements: [...pg.elements, ...clones]
-		} : pg) }));
+		commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: [...pg.elements, ...clones] }) : pg) }));
 		setSelectedIds(clones.map((c) => c.id));
 	}, [clipboardElements, commitPages]);
 	const startTransformElement = (e, el, action) => {
@@ -29720,27 +29721,19 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		const onMove = (ev) => {
 			const dx = (ev.clientX - sx) / zoom;
 			const dy = (ev.clientY - sy) / zoom;
-			commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-				...pg,
-				elements: pg.elements.map((item) => {
-					const orig = origPositions.find((o) => o.id === item.id);
-					if (!orig) return item;
-					if (action === "move") return {
-						...item,
-						x: Math.round(orig.x + dx),
-						y: Math.round(orig.y + dy)
-					};
-					if (action === "resize") return {
-						...item,
-						width: Math.max(60, Math.round(orig.w + dx)),
-						height: Math.max(40, Math.round(orig.h + dy))
-					};
-					return {
-						...item,
-						rotation: Math.round(orig.rot + dx * .5)
-					};
-				})
-			} : pg) }), false);
+			commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: pg.elements.map((item) => {
+				const orig = origPositions.find((o) => o.id === item.id);
+				if (!orig) return item;
+				if (action === "move") return _objectSpread2(_objectSpread2({}, item), {}, {
+					x: Math.round(orig.x + dx),
+					y: Math.round(orig.y + dy)
+				});
+				if (action === "resize") return _objectSpread2(_objectSpread2({}, item), {}, {
+					width: Math.max(60, Math.round(orig.w + dx)),
+					height: Math.max(40, Math.round(orig.h + dy))
+				});
+				return _objectSpread2(_objectSpread2({}, item), {}, { rotation: Math.round(orig.rot + dx * .5) });
+			}) }) : pg) }), false);
 		};
 		const onUp = () => {
 			window.removeEventListener("pointermove", onMove);
@@ -29836,23 +29829,19 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 		if (cameraStream && !facingOverride) {
 			cameraStream.getTracks().forEach((t) => t.stop());
 			setCameraStream(null);
-			setCameraConfig((c) => ({
-				...c,
-				active: false
-			}));
+			setCameraConfig((c) => _objectSpread2(_objectSpread2({}, c), {}, { active: false }));
 			return;
 		}
 		try {
 			if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
 			const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing } });
 			setCameraStream(stream);
-			setCameraConfig((c) => ({
-				...c,
+			setCameraConfig((c) => _objectSpread2(_objectSpread2({}, c), {}, {
 				active: true,
 				facing: targetFacing
 			}));
 			onToast("تم تشغيل كاميرا المعلم", "success");
-		} catch {
+		} catch (_unused3) {
 			onToast("تعذر الوصول للكاميرا. تأكد من منح الإذن في المتصفح.", "error");
 		}
 	};
@@ -29986,7 +29975,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 					micTrackRef.current = audioTrack;
 					tracks.push(audioTrack);
 				}
-			} catch {
+			} catch (_unused4) {
 				onToast("تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.", "info");
 			}
 			const mimeType = [
@@ -30044,7 +30033,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				setRecSeconds(recElapsedRef.current);
 			}, 1e3);
 			onToast("بدأ تسجيل الدرس الآن", "success");
-		} catch {
+		} catch (_unused5) {
 			onToast("تعذر بدء التسجيل. تحقق من صلاحيات الكاميرا أو الشاشة.", "error");
 		}
 	};
@@ -30430,13 +30419,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 							type: "button",
 							onClick: () => {
 								setColor(c);
-								if (selectedStrokeId) commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-									...pg,
-									strokes: pg.strokes.map((s) => s.id === selectedStrokeId ? {
-										...s,
-										color: c
-									} : s)
-								} : pg) }));
+								if (selectedStrokeId) commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { strokes: pg.strokes.map((s) => s.id === selectedStrokeId ? _objectSpread2(_objectSpread2({}, s), {}, { color: c }) : s) }) : pg) }));
 								if (singleSelectedEl) {
 									if (singleSelectedEl.type === "text") updateElement(singleSelectedEl.id, { color: c });
 									if (singleSelectedEl.type === "equation") updateElement(singleSelectedEl.id, { color: c });
@@ -30565,10 +30548,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 								const on = Boolean(cf[feat.k]);
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									onClick: () => updateElement(singleSelectedEl.id, { circleFeatures: {
-										...cf,
-										[feat.k]: !on
-									} }),
+									onClick: () => updateElement(singleSelectedEl.id, { circleFeatures: _objectSpread2(_objectSpread2({}, cf), {}, { [feat.k]: !on }) }),
 									className: `px-2 py-1 rounded-lg border cursor-pointer ${on ? "bg-sky-600 text-white border-sky-500" : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"}`,
 									children: feat.label
 								}, feat.k);
@@ -30659,19 +30639,13 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => setRuler((r) => ({
-								...r,
-								visible: !r.visible
-							})),
+							onClick: () => setRuler((r) => _objectSpread2(_objectSpread2({}, r), {}, { visible: !r.visible })),
 							className: `flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer ${ruler.visible ? "bg-amber-500 text-slate-950 border-amber-400 font-bold" : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ruler, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "مسطرة" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => setProtractor((p) => ({
-								...p,
-								visible: !p.visible
-							})),
+							onClick: () => setProtractor((p) => _objectSpread2(_objectSpread2({}, p), {}, { visible: !p.visible })),
 							className: `flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer ${protractor.visible ? "bg-amber-500 text-slate-950 border-amber-400 font-bold" : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "منقلة" })]
 						}),
@@ -30742,10 +30716,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 								className: "flex items-center gap-1",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									onClick: () => onUpdateProject({
-										...project,
-										mode: project.mode === "infinite" ? "pages" : "infinite"
-									}),
+									onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { mode: project.mode === "infinite" ? "pages" : "infinite" })),
 									className: "text-[10px] px-2 py-0.5 rounded bg-sky-600/15 text-sky-500 font-bold cursor-pointer whitespace-nowrap",
 									children: project.mode === "infinite" ? "سبورة ممتدة" : "وضع الصفحات"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -30773,10 +30744,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "space-y-2 flex-1",
 							children: project.pages.map((pg, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								onClick: () => onUpdateProject({
-									...project,
-									activePageIndex: idx
-								}),
+								onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: idx })),
 								className: `p-2.5 rounded-xl border cursor-pointer transition-colors ${idx === activePageIdx ? "border-amber-500 bg-amber-500/10" : "border-slate-200 dark:border-slate-800 hover:border-slate-400"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between text-xs font-bold",
@@ -30795,11 +30763,10 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => {
-												const clone = {
-													...structuredClone(pg),
+												const clone = _objectSpread2(_objectSpread2({}, structuredClone(pg)), {}, {
 													id: makeId("pg"),
 													title: `${pg.title} (نسخة)`
-												};
+												});
 												commitPages((pages) => {
 													const next = [...pages];
 													next.splice(idx + 1, 0, clone);
@@ -30831,13 +30798,13 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					ref: viewportRef,
-					style: bgStyle,
+					style: _objectSpread2(_objectSpread2({}, bgStyle), {}, { touchAction: "none" }),
 					onPointerDown: handleBoardPointerDown,
 					onPointerMove: handleBoardPointerMove,
 					onPointerUp: handleBoardPointerUp,
 					onPointerCancel: handleBoardPointerUp,
 					onWheel: handleWheel,
-					className: `flex-1 relative overflow-hidden ${tool === "pan" ? "cursor-grab active:cursor-grabbing" : tool === "pen" || tool === "finePen" || tool === "thickPen" || tool === "highlighter" ? "cursor-crosshair" : tool === "eraser" || tool === "eraserObject" ? "cursor-cell" : "cursor-default"}`,
+					className: `flex-1 relative overflow-hidden touch-none select-none ${tool === "pan" ? "cursor-grab active:cursor-grabbing" : tool === "pen" || tool === "finePen" || tool === "thickPen" || tool === "highlighter" ? "cursor-crosshair" : tool === "eraser" || tool === "eraserObject" ? "cursor-cell" : "cursor-default"}`,
 					children: [
 						page.background === "geometry" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 							className: "absolute inset-0 w-full h-full pointer-events-none",
@@ -30999,8 +30966,23 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 							})
 						}),
 						(!presentationMode || !hideControlsInPresent) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "absolute bottom-3 right-3 z-35 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#111a2e]/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs",
+							className: "absolute bottom-3 right-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/90 dark:bg-[#111a2e]/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs",
 							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: _objectSpread2(_objectSpread2({}, project.viewport), {}, { x: project.viewport.x + 240 }) })),
+									className: "p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer",
+									title: "تحريك السبورة لليمين",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { viewport: _objectSpread2(_objectSpread2({}, project.viewport), {}, { x: project.viewport.x - 240 }) })),
+									className: "p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer",
+									title: "تحريك السبورة لليسار",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setZoomLevel(project.viewport.zoom - .15),
@@ -31058,7 +31040,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 									curtainDragRef.current = false;
 									try {
 										e.currentTarget.releasePointerCapture(e.pointerId);
-									} catch {}
+									} catch (_unused6) {}
 								}
 							},
 							onPointerDown: (e) => e.stopPropagation(),
@@ -31079,7 +31061,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 									curtainDragRef.current = false;
 									try {
 										e.currentTarget.releasePointerCapture(e.pointerId);
-									} catch {}
+									} catch (_unused7) {}
 								},
 								className: "mt-2 px-5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold cursor-ns-resize shadow-lg flex items-center gap-2 touch-none",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelTopClose, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اسحب الستارة للأسفل للكشف تدريجياً" })]
@@ -31117,10 +31099,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										disabled: activePageIdx === 0,
-										onClick: () => onUpdateProject({
-											...project,
-											activePageIndex: activePageIdx - 1
-										}),
+										onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: activePageIdx - 1 })),
 										className: "p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
 									}),
@@ -31135,10 +31114,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										disabled: activePageIdx === project.pages.length - 1,
-										onClick: () => onUpdateProject({
-											...project,
-											activePageIndex: activePageIdx + 1
-										}),
+										onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: activePageIdx + 1 })),
 										className: "p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 cursor-pointer",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-4 h-4" })
 									}),
@@ -31255,20 +31231,14 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							disabled: activePageIdx === 0,
-							onClick: () => onUpdateProject({
-								...project,
-								activePageIndex: activePageIdx - 1
-							}),
+							onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: activePageIdx - 1 })),
 							className: "p-1.5 rounded-lg bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456] disabled:opacity-35 cursor-pointer disabled:cursor-default",
 							title: "الشريحة السابقة",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							disabled: activePageIdx >= project.pages.length - 1,
-							onClick: () => onUpdateProject({
-								...project,
-								activePageIndex: activePageIdx + 1
-							}),
+							onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: activePageIdx + 1 })),
 							className: "p-1.5 rounded-lg bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456] disabled:opacity-35 cursor-pointer disabled:cursor-default",
 							title: "الشريحة التالية",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-4 h-4" })
@@ -31279,10 +31249,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 						children: project.pages.map((pg, idx) => {
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => onUpdateProject({
-									...project,
-									activePageIndex: idx
-								}),
+								onClick: () => onUpdateProject(_objectSpread2(_objectSpread2({}, project), {}, { activePageIndex: idx })),
 								className: `flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer transition-colors shrink-0 ${idx === activePageIdx ? "bg-amber-500 text-slate-950 border-amber-400 shadow-xs" : "bg-slate-100 dark:bg-[#1b2742] border-slate-200 dark:border-slate-700 hover:border-sky-400"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "font-mono tabular-nums text-[11px] opacity-80",
@@ -31354,45 +31321,42 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => {
-									const titleSlide = {
-										...createPageFromTemplate("white", "شريحة عنوان"),
-										elements: [{
-											id: makeId("txt"),
-											type: "text",
-											x: 240,
-											y: 220,
-											width: 1120,
-											height: 120,
-											rotation: 0,
-											html: "عنوان الشريحة أو الدرس",
-											fontSize: 44,
-											fontFamily: "display",
-											color: "#0f172a",
-											bgColor: "transparent",
-											borderColor: "transparent",
-											align: "center",
-											dir: "rtl",
-											bold: true,
-											step: 0
-										}, {
-											id: makeId("txt"),
-											type: "text",
-											x: 340,
-											y: 365,
-											width: 920,
-											height: 90,
-											rotation: 0,
-											html: "الأفكار الرئيسية / التمهيد والأهداف",
-											fontSize: 26,
-											fontFamily: "sans",
-											color: "#475569",
-											bgColor: "#f1f5f9",
-											borderColor: "#cbd5e1",
-											align: "center",
-											dir: "rtl",
-											step: 0
-										}]
-									};
+									const titleSlide = _objectSpread2(_objectSpread2({}, createPageFromTemplate("white", "شريحة عنوان")), {}, { elements: [{
+										id: makeId("txt"),
+										type: "text",
+										x: 240,
+										y: 220,
+										width: 1120,
+										height: 120,
+										rotation: 0,
+										html: "عنوان الشريحة أو الدرس",
+										fontSize: 44,
+										fontFamily: "display",
+										color: "#0f172a",
+										bgColor: "transparent",
+										borderColor: "transparent",
+										align: "center",
+										dir: "rtl",
+										bold: true,
+										step: 0
+									}, {
+										id: makeId("txt"),
+										type: "text",
+										x: 340,
+										y: 365,
+										width: 920,
+										height: 90,
+										rotation: 0,
+										html: "الأفكار الرئيسية / التمهيد والأهداف",
+										fontSize: 26,
+										fontFamily: "sans",
+										color: "#475569",
+										bgColor: "#f1f5f9",
+										borderColor: "#cbd5e1",
+										align: "center",
+										dir: "rtl",
+										step: 0
+									}] });
 									commitPages((pages) => ({
 										pages: [...pages, titleSlide],
 										activePageIndex: pages.length
@@ -31423,25 +31387,13 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RulerWidget, {
 				state: ruler,
-				onChange: (p) => setRuler((prev) => ({
-					...prev,
-					...p
-				})),
-				onClose: () => setRuler((prev) => ({
-					...prev,
-					visible: false
-				}))
+				onChange: (p) => setRuler((prev) => _objectSpread2(_objectSpread2({}, prev), p)),
+				onClose: () => setRuler((prev) => _objectSpread2(_objectSpread2({}, prev), {}, { visible: false }))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtractorWidget, {
 				state: protractor,
-				onChange: (p) => setProtractor((prev) => ({
-					...prev,
-					...p
-				})),
-				onClose: () => setProtractor((prev) => ({
-					...prev,
-					visible: false
-				}))
+				onChange: (p) => setProtractor((prev) => _objectSpread2(_objectSpread2({}, prev), p)),
+				onClose: () => setProtractor((prev) => _objectSpread2(_objectSpread2({}, prev), {}, { visible: false }))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TeacherGadgets, {
 				showTimer,
@@ -31466,10 +31418,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 				onStopRecord: stopRecording,
 				cameraConfig,
 				onToggleCamera: () => toggleCamera(),
-				onUpdateCameraConfig: (p) => setCameraConfig((c) => ({
-					...c,
-					...p
-				})),
+				onUpdateCameraConfig: (p) => setCameraConfig((c) => _objectSpread2(_objectSpread2({}, c), p)),
 				onSwitchCameraFacing: () => toggleCamera(cameraConfig.facing === "user" ? "environment" : "user"),
 				onOpenVideosLibrary,
 				videosCount,
@@ -31507,10 +31456,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 							bgColor: "transparent",
 							step: 0
 						};
-						commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? {
-							...pg,
-							elements: [...pg.elements, el]
-						} : pg) }));
+						commitPages((pages, idx) => ({ pages: pages.map((pg, i) => i === idx ? _objectSpread2(_objectSpread2({}, pg), {}, { elements: [...pg.elements, el] }) : pg) }));
 						setSelectedIds([el.id]);
 						setTool("select");
 					}
@@ -31735,9 +31681,9 @@ var BoardWorkspace = ({ project, settings, media, videosCount, onUpdateProject, 
 								onClick: async () => {
 									setPptxExportOpen(false);
 									const { exportProjectPptx } = await __vitePreload(async () => {
-										const { exportProjectPptx } = await import("./pptxEngine-Bt9Yybpq.js");
+										const { exportProjectPptx } = await import("./pptxEngine-Cf4W-Lv2.js");
 										return { exportProjectPptx };
-									}, __vite__mapDeps([9,1,2]));
+									}, __vite__mapDeps([8,1,2]));
 									await exportProjectPptx(project, { scope: pptxScope });
 									onToast("تم تصدير ملف PowerPoint (.pptx) بنجاح", "success");
 								},
