@@ -1,0 +1,6 @@
+{
+  "name": "Math Board Studio",
+  "description": "استوديو سبورة رياضيات احترافي للتابلت لإعداد وشرح وتسجيل دروس الرياضيات مع محرر معادلات وأدوات هندسية واستيراد PDF.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

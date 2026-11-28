@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سبورة التناسب</title>
+<style>
+:root{--bg:#0b1220;--bar:#111a2e;--card:#1e293b;--or:#d97706;--or2:#f59e0b;--bl:#0284c7;--paper:#f8fafc;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#tb{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--bar);overflow-x:auto;white-space:nowrap;border-bottom:2px solid var(--or)}
+#tb button,#tb label.b{background:#24324d;color:#fff;border:1px solid #34456a;border-radius:8px;padding:8px 11px;font-size:15px;cursor:pointer;flex:none}
+#tb button.on{background:var(--or);border-color:var(--or2)}
+#tb input[type=color]{width:34px;height:34px;border:0;background:none;padding:0;flex:none}
+#tb input[type=range]{width:80px;flex:none}
+.sep{width:1px;height:26px;background:#34456a;flex:none}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;border-radius:6px;box-shadow:0 8px 30px #0008}
+.sl{position:absolute;inset:0;display:none}
+.sl.show{display:block}
+.title{background:var(--bg)}
+.title .card{position:absolute;left:150px;right:150px;top:150px;height:310px;background:var(--card);border:3px solid var(--or);border-radius:34px;text-align:center;padding-top:62px}
+.title h1{font-size:44px;margin:0 0 14px}
+.title h2{font-size:28px;margin:0 0 14px;color:var(--bl);font-weight:400}
+.title h3{font-size:50px;margin:0;color:var(--or)}
+.title .by{position:absolute;right:300px;top:560px;background:var(--bl);padding:20px 36px;border-radius:18px;font-size:30px;font-weight:700}
+.body{background:var(--paper);color:#0f172a}
+.hd{position:absolute;left:0;right:0;top:0;height:112px;background:var(--bar);border-bottom:6px solid var(--or2);color:#fff}
+.hd small{position:absolute;right:48px;top:12px;color:var(--or2);font-size:20px}
+.hd small.l{right:auto;left:48px}
+.hd b{position:absolute;right:48px;top:46px;font-size:40px}
+.cam{position:absolute;left:36px;bottom:30px;width:290px;height:164px;border-radius:6px;background:#d9a07c;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 3px 10px #0004;z-index:5;pointer-events:none}
+.bx{position:absolute;min-width:120px;min-height:44px;padding:6px 10px;font-size:40px;line-height:1.5;outline:1px dashed #94a3b8;cursor:move;color:#111;border-radius:4px}
+.title .bx{color:#fff}
+.bx:focus{outline:2px solid var(--bl);cursor:text}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;font-size:.85em;line-height:1.25}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 8px;min-width:30px;text-align:center}
+.fr>span:last-child{padding:0 8px;min-width:30px;text-align:center}
+.bx img{max-width:100%;display:block}
+#cv{position:absolute;inset:0;z-index:10;touch-action:none}
+#pal{display:none;gap:5px;padding:5px 8px;background:#18233b;overflow-x:auto;white-space:nowrap}
+#pal.open{display:flex}
+#pal button{background:#2b3b5e;color:#fff;border:0;border-radius:7px;font-size:22px;padding:5px 12px;flex:none}
+#st{font-size:13px;color:#9fb0d0;flex:none}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="tb">
+  <button id="bPen" class="on">✏️ قلم</button>
+  <button id="bEr">🧽 ممحاة</button>
+  <button id="bTx">🔤 كتابة</button>
+  <button id="bSel">👆 تحريك</button>
+  <input type="color" id="col" value="#dc2626">
+  <input type="range" id="sz" min="2" max="24" value="5">
+  <span class="sep"></span>
+  <button id="bMath">∑ رموز</button>
+  <label class="b">🖼️ صورة<input type="file" id="img" accept="image/*" hidden></label>
+  <button id="bUndo">↩️</button>
+  <button id="bClr">🗑️ مسح</button>
+  <span class="sep"></span>
+  <button id="bPrev">▶</button><span id="st">1/2</span><button id="bNext">◀</button>
+  <button id="bAdd">➕ شريحة</button>
+  <button id="bCam">📷 كاميرا</button>
+  <button id="bRec">⏺ تسجيل</button>
+  <button id="bFs">⛶</button>
+ </div>
+ <div id="pal"></div>
+ <div id="wrap"><div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),cv=$('#cv'),cx=cv.getContext('2d');
+let mode='pen',cur=0,slides=[],hist=[];
+function scale(){const w=$('#wrap');const k=Math.min(w.clientWidth/1280,w.clientHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',scale);
+
+/* slides */
+function mk(type){
+ const d=document.createElement('div');d.className='sl '+(type=='t'?'title':'body');
+ d.innerHTML=type=='t'?
+ '<div class="card"><h1>رياضيات الصف التاسع الأساسي - كتاب الهندسة</h1><h2>الوحدة الأولى: النسب المثلثية لزاوية حادة</h2><h3>الدرس الأول: التناسب</h3></div><div class="by">إعداد وتقديم: الأستاذ محمد جمال نعمه</div><div class="cam">كاميرا</div>':
+ '<div class="hd"><small>رياضيات الصف التاسع الأساسي - كتاب الهندسة</small><small class="l">التناسب</small><b contenteditable="true">تعريف</b></div><div class="cam">كاميرا</div>';
+ stage.insertBefore(d,cv);
+ const s={el:d,ink:null};slides.push(s);return s}
+function go(i){
+ if(slides[cur])slides[cur].ink=cv.toDataURL();
+ cur=Math.max(0,Math.min(slides.length-1,i));
+ slides.forEach((s,k)=>s.el.classList.toggle('show',k==cur));
+ cx.clearRect(0,0,1280,720);hist=[];
+ const ink=slides[cur].ink;if(ink){const im=new Image();im.onload=()=>cx.drawImage(im,0,0);im.src=ink}
+ $('#st').textContent=(cur+1)+'/'+slides.length}
+mk('t');mk('b');go(0);scale();
+$('#bNext').onclick=()=>go(cur+1);$('#bPrev').onclick=()=>go(cur-1);
+$('#bAdd').onclick=()=>{mk('b');go(slides.length-1)};
+
+/* modes */
+function setMode(m){mode=m;['Pen','Er','Tx','Sel'].forEach(n=>$('#b'+n).classList.toggle('on',('b'+n)==={pen:'bPen',er:'bEr',tx:'bTx',sel:'bSel'}[m]));
+ cv.style.pointerEvents=(m=='pen'||m=='er')?'auto':'none';
+ stage.querySelectorAll('.bx').forEach(b=>b.style.zIndex=11)}
+$('#bPen').onclick=()=>setMode('pen');$('#bEr').onclick=()=>setMode('er');
+$('#bTx').onclick=()=>{setMode('tx');addBox('اكتب هنا')};$('#bSel').onclick=()=>setMode('sel');
+setMode('pen');
+
+/* drawing */
+let dr=false,lx,ly;
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();dr=true;cv.setPointerCapture(e.pointerId);hist.push(cx.getImageData(0,0,1280,720));if(hist.length>25)hist.shift();[lx,ly]=pt(e);seg(lx,ly,lx,ly,e)});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const[x,y]=pt(e);seg(lx,ly,x,y,e);lx=x;ly=y});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>dr=false));
+function seg(a,b,c,d,e){
+ const w=+$('#sz').value*(e.pointerType=='pen'&&e.pressure?0.4+e.pressure*1.2:1);
+ cx.lineCap=cx.lineJoin='round';
+ if(mode=='er'){cx.globalCompositeOperation='destination-out';cx.lineWidth=w*5}else{cx.globalCompositeOperation='source-over';cx.strokeStyle=$('#col').value;cx.lineWidth=w}
+ cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();cx.globalCompositeOperation='source-over'}
+$('#bUndo').onclick=()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)};
+$('#bClr').onclick=()=>{hist.push(cx.getImageData(0,0,1280,720));cx.clearRect(0,0,1280,720)};
+
+/* text boxes */
+let focusBox=null;
+function addBox(html,x=500,y=260){
+ const b=document.createElement('div');b.className='bx';b.contentEditable=true;b.innerHTML=html;
+ b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=11;b.style.color=$('#col').value;
+ slides[cur].el.appendChild(b);b.focus();focusBox=b;
+ b.addEventListener('focus',()=>focusBox=b);
+ let drg=false,ox,oy;
+ b.addEventListener('pointerdown',e=>{if(mode!='sel')return;drg=true;ox=e.clientX;oy=e.clientY;b.contentEditable=false;b.setPointerCapture(e.pointerId)});
+ b.addEventListener('pointermove',e=>{if(!drg)return;const k=stage.getBoundingClientRect().width/1280;b.style.left=(b.offsetLeft+(e.clientX-ox)/k)+'px';b.style.top=(b.offsetTop+(e.clientY-oy)/k)+'px';ox=e.clientX;oy=e.clientY});
+ b.addEventListener('pointerup',()=>{drg=false;b.contentEditable=true});
+ b.addEventListener('dblclick',()=>{if(!b.textContent.trim()&&!b.querySelector('img'))b.remove()});
+ return b}
+/* math palette */
+const syms=['÷','×','=','≠','≈','±','²','³','√','π','°','∠','△','⊥','∥','≅','∼','½','sin','cos','tan','α','θ','(',')',':','→'];
+const pal=$('#pal');
+const fb=document.createElement('button');fb.textContent='a/b كسر';fb.style.fontSize='16px';
+fb.onclick=()=>{const h='<span class="fr" contenteditable="true"><span>أ</span><span>ب</span></span>&nbsp;';
+ if(focusBox&&document.contains(focusBox)){focusBox.focus();document.execCommand('insertHTML',false,h)}else addBox(h)};
+pal.appendChild(fb);
+syms.forEach(s=>{const b=document.createElement('button');b.textContent=s;
+ b.onmousedown=e=>e.preventDefault();
+ b.onclick=()=>{if(focusBox&&document.contains(focusBox)){focusBox.focus();document.execCommand('insertText',false,s)}else addBox(s)};pal.appendChild(b)});
+$('#bMath').onclick=()=>pal.classList.toggle('open');
+
+/* images */
+$('#img').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const b=addBox('<img src="'+r.result+'" style="width:360px">',420,150);b.contentEditable=false;setMode('sel')};r.readAsDataURL(f);e.target.value=''};
+
+/* camera preview in the corner */
+let camStream=null;
+$('#bCam').onclick=async()=>{
+ try{
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;stage.querySelectorAll('.cam').forEach(c=>c.innerHTML='كاميرا');return}
+  camStream=await navigator.mediaDevices.getUserMedia({video:true});
+  stage.querySelectorAll('.cam').forEach(c=>{c.innerHTML='';const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=camStream;v.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:6px';c.appendChild(v)})
+ }catch(err){alert('الكاميرا غير متاحة هون. استخدم كاميرا التاب أو مسجل الشاشة الجاهز.')}};
+
+/* screen recording */
+let rec=null,chunks=[];
+$('#bRec').onclick=async()=>{
+ if(rec){rec.stop();return}
+ try{
+  const scr=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+  let tracks=[...scr.getTracks()];
+  try{const mic=await navigator.mediaDevices.getUserMedia({audio:true});tracks.push(...mic.getAudioTracks())}catch(e){}
+  rec=new MediaRecorder(new MediaStream(tracks));chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='lesson.webm';a.click();tracks.forEach(t=>t.stop());rec=null;$('#bRec').textContent='⏺ تسجيل';$('#bRec').classList.remove('on')};
+  rec.start();$('#bRec').textContent='⏹ إيقاف';$('#bRec').classList.add('on');
+ }catch(err){alert('التسجيل من المتصفح غير متاح هون. استخدم مسجل الشاشة الجاهز بالتاب، وهالصفحة بتكون على الشاشة.')}};
+
+$('#bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(e.key=='ArrowLeft')go(cur+1);if(e.key=='ArrowRight')go(cur-1)});
+</script>
+</body>
+</html>
