@@ -17,10 +17,75 @@
     <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <script>
+      (function () {
+        if (typeof globalThis === 'undefined') {
+          window.globalThis = window;
+        }
+        if (typeof Object.hasOwn !== 'function') {
+          Object.hasOwn = function (obj, prop) {
+            return Object.prototype.hasOwnProperty.call(obj, prop);
+          };
+        }
+        if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function') {
+          Promise.withResolvers = function () {
+            var res, rej;
+            var p = new Promise(function (resolve, reject) {
+              res = resolve;
+              rej = reject;
+            });
+            return { promise: p, resolve: res, reject: rej };
+          };
+        }
+        if (typeof window.structuredClone !== 'function') {
+          window.structuredClone = function (val) {
+            if (val === null || typeof val !== 'object') return val;
+            try { return JSON.parse(JSON.stringify(val)); } catch (e) { return val; }
+          };
+        }
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              for (var i = 0; i < regs.length; i++) regs[i].unregister();
+            }).catch(function () {});
+          }
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (keys) {
+              for (var i = 0; i < keys.length; i++) caches.delete(keys[i]);
+            }).catch(function () {});
+          }
+        }
+        window.__MBS_BOOTED__ = false;
+        function showBootError(msg) {
+          if (window.__MBS_BOOTED__) return;
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML =
+            '<div dir="rtl" style="min-height:100vh;background:#090e1a;color:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center;">' +
+            '<div style="max-width:460px;background:#111a2e;border:1px solid #334155;border-radius:16px;padding:24px;">' +
+            '<div style="font-size:18px;font-weight:700;color:#fbbf24;margin-bottom:8px;">تعذر تشغيل الاستوديو على هذا المتصفح</div>' +
+            '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;word-break:break-word;">' + String(msg || 'خطأ غير معروف') + '</div>' +
+            '<button onclick="location.reload()" style="background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;">إعادة المحاولة</button>' +
+            '</div></div>';
+        }
+        window.addEventListener('error', function (ev) {
+          if (!window.__MBS_BOOTED__) showBootError(ev && (ev.message || (ev.error && ev.error.message)));
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (!window.__MBS_BOOTED__) showBootError(ev && ev.reason && (ev.reason.message || ev.reason));
+        });
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 dark:bg-[#090e1a] text-slate-900 dark:text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-hidden">
-    <div id="root"></div>
+  <body class="bg-slate-50 dark:bg-[#090e1a] text-slate-900 dark:text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-hidden" style="background-color:#090e1a;color:#f1f5f9;">
+    <div id="root">
+      <div dir="rtl" style="height:100vh;width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#090e1a;color:#e2e8f0;font-family:system-ui,sans-serif;gap:12px;">
+        <div style="width:40px;height:40px;border:3px solid #1e293b;border-top-color:#f59e0b;border-radius:50%;"></div>
+        <div style="font-size:15px;font-weight:700;">جاري تشغيل Math Board Studio...</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

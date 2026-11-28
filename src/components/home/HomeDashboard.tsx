@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import {
   Plus,
   Play,
@@ -34,8 +34,12 @@ import {
 } from '../../types/studio';
 import { LESSON_TEMPLATES } from '../../data/templates';
 import { PWAInstallButton } from '../../pwa/PWAInstallButton';
-import { PptxImportModal } from '../pptx/PptxImportModal';
-import { exportProjectPptx } from '../../pptx/pptxEngine';
+
+const PptxImportModal = React.lazy(() =>
+  import('../pptx/PptxImportModal').then((m) => ({
+    default: m.PptxImportModal,
+  }))
+);
 
 interface HomeDashboardProps {
   projects: LessonProject[];
@@ -658,6 +662,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         <button
                           type="button"
                           onClick={async () => {
+                            const { exportProjectPptx } = await import('../../pptx/pptxEngine');
                             await exportProjectPptx(p, { scope: 'all' });
                             onToast('تم تصدير الدرس كملف PowerPoint (.pptx)', 'success');
                           }}
@@ -733,6 +738,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     <button
                       type="button"
                       onClick={async () => {
+                        const { exportProjectPptx } = await import('../../pptx/pptxEngine');
                         await exportProjectPptx(p, { scope: 'all' });
                         onToast('تم تصدير الدرس كملف PowerPoint (.pptx)', 'success');
                       }}
@@ -1054,11 +1060,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       )}
       {/* PowerPoint Import Modal */}
       {pptxImportOpen && (
-        <PptxImportModal
-          mode="home"
-          onCreateProjectFromSlides={onCreateProjectFromPptx}
-          onClose={() => setPptxImportOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <PptxImportModal
+            mode="home"
+            onCreateProjectFromSlides={onCreateProjectFromPptx}
+            onClose={() => setPptxImportOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

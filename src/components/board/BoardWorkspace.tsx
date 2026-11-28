@@ -90,8 +90,6 @@ import {
   RulerWidget,
 } from '../geometry/GeometryTools';
 import { EquationEditorModal } from '../math/EquationEditorModal';
-import { PdfImportModal } from '../pdf/PdfImportModal';
-import { PptxImportModal } from '../pptx/PptxImportModal';
 import { MediaLibraryModal } from '../media/MediaLibraryModal';
 import { RecordingStudioPanel } from '../recording/RecordingStudioPanel';
 import { TeacherGadgets } from '../tools/TeacherGadgets';
@@ -105,7 +103,15 @@ import {
   exportProjectPdf,
   renderPageToDataUrl,
 } from '../../export/exportBoard';
-import { exportProjectPptx } from '../../pptx/pptxEngine';
+
+const PdfImportModal = React.lazy(() =>
+  import('../pdf/PdfImportModal').then((m) => ({ default: m.PdfImportModal }))
+);
+const PptxImportModal = React.lazy(() =>
+  import('../pptx/PptxImportModal').then((m) => ({
+    default: m.PptxImportModal,
+  }))
+);
 
 interface BoardWorkspaceProps {
   project: LessonProject;
@@ -3429,17 +3435,19 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
       {/* PDF Import Modal */}
       {pdfModalOpen && (
-        <PdfImportModal
-          existingPdfs={media.filter((m) => m.kind === 'pdf')}
-          onInsertPages={(pages) => {
-            pages.forEach((p, idx) => {
-              insertImageData(p.dataUrl, p.width, p.height, p.name, idx);
-            });
-            onToast(`تم إدراج ${pages.length} صفحة على السبورة`, 'success');
-          }}
-          onSaveMediaAsset={onAddMedia}
-          onClose={() => setPdfModalOpen(false)}
-        />
+        <React.Suspense fallback={null}>
+          <PdfImportModal
+            existingPdfs={media.filter((m) => m.kind === 'pdf')}
+            onInsertPages={(pages) => {
+              pages.forEach((p, idx) => {
+                insertImageData(p.dataUrl, p.width, p.height, p.name, idx);
+              });
+              onToast(`تم إدراج ${pages.length} صفحة على السبورة`, 'success');
+            }}
+            onSaveMediaAsset={onAddMedia}
+            onClose={() => setPdfModalOpen(false)}
+          />
+        </React.Suspense>
       )}
 
       {/* Media Library Modal */}
@@ -3588,20 +3596,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
       {/* PowerPoint Import Modal */}
       {pptxModalOpen && (
-        <PptxImportModal
-          mode="board"
-          onAppendSlidesToLesson={(slides) => {
-            commitPages((pages) => ({
-              pages: [...pages, ...slides],
-              activePageIndex: pages.length,
-            }));
-            onToast(`تمت إضافة ${slides.length} شريحة PowerPoint إلى الدرس`, 'success');
-          }}
-          onCreateProjectFromSlides={(title, slides) => {
-            onCreateProjectFromPptx(title, slides);
-          }}
-          onClose={() => setPptxModalOpen(false)}
-        />
+        <React.Suspense fallback={null}>
+          <PptxImportModal
+            mode="board"
+            onAppendSlidesToLesson={(slides) => {
+              commitPages((pages) => ({
+                pages: [...pages, ...slides],
+                activePageIndex: pages.length,
+              }));
+              onToast(`تمت إضافة ${slides.length} شريحة PowerPoint إلى الدرس`, 'success');
+            }}
+            onCreateProjectFromSlides={(title, slides) => {
+              onCreateProjectFromPptx(title, slides);
+            }}
+            onClose={() => setPptxModalOpen(false)}
+          />
+        </React.Suspense>
       )}
 
       {/* Export PowerPoint (.pptx) Dialog */}
@@ -3650,6 +3660,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 type="button"
                 onClick={async () => {
                   setPptxExportOpen(false);
+                  const { exportProjectPptx } = await import('../../pptx/pptxEngine');
                   await exportProjectPptx(project, { scope: pptxScope });
                   onToast('تم تصدير ملف PowerPoint (.pptx) بنجاح', 'success');
                 }}

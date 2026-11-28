@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import {
   BoardElement,
   BoardPage,
@@ -437,6 +436,7 @@ export async function exportProjectPdf(
       ? [project.pages[project.activePageIndex] ?? project.pages[0]]
       : project.pages;
 
+  const { jsPDF } = await import('jspdf');
   const is16x9 = options.format === '16x9';
   const pdf = new jsPDF({
     orientation: is16x9 ? 'landscape' : options.orientation,

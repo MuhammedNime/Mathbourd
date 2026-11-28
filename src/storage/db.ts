@@ -31,27 +31,66 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORES.projects)) {
-        db.createObjectStore(STORES.projects, { keyPath: 'id' });
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error('IndexedDB open timeout'));
       }
-      if (!db.objectStoreNames.contains(STORES.folders)) {
-        db.createObjectStore(STORES.folders, { keyPath: 'id' });
+    }, 2500);
+
+    try {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORES.projects)) {
+          db.createObjectStore(STORES.projects, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORES.folders)) {
+          db.createObjectStore(STORES.folders, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORES.media)) {
+          db.createObjectStore(STORES.media, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORES.videos)) {
+          db.createObjectStore(STORES.videos, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORES.settings)) {
+          db.createObjectStore(STORES.settings, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(req.result);
+        }
+      };
+      req.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          reject(req.error);
+        }
+      };
+      req.onblocked = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error('IndexedDB blocked'));
+        }
+      };
+    } catch (err) {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
       }
-      if (!db.objectStoreNames.contains(STORES.media)) {
-        db.createObjectStore(STORES.media, { keyPath: 'id' });
-      }
-      if (!db.objectStoreNames.contains(STORES.videos)) {
-        db.createObjectStore(STORES.videos, { keyPath: 'id' });
-      }
-      if (!db.objectStoreNames.contains(STORES.settings)) {
-        db.createObjectStore(STORES.settings, { keyPath: 'id' });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    }
   });
 }
 
@@ -71,23 +110,31 @@ async function getAllFromStore<T>(storeName: string): Promise<T[]> {
 }
 
 async function putInStore<T>(storeName: string, item: T): Promise<void> {
-  const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).put(item);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put(item);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore storage write failures in restricted environments
+  }
 }
 
 async function deleteFromStore(storeName: string, id: string): Promise<void> {
-  const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore storage delete failures in restricted environments
+  }
 }
 
 export const StudioDB = {

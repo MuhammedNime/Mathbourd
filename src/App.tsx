@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppSettings,
   BoardMode,
@@ -18,10 +18,27 @@ import {
   makeId,
 } from './data/templates';
 import { HomeDashboard } from './components/home/HomeDashboard';
-import { BoardWorkspace } from './components/board/BoardWorkspace';
-import { SettingsModal } from './components/settings/SettingsModal';
-import { MediaLibraryModal } from './components/media/MediaLibraryModal';
-import { VideosLibraryModal } from './components/recording/VideosLibraryModal';
+
+const BoardWorkspace = React.lazy(() =>
+  import('./components/board/BoardWorkspace').then((m) => ({
+    default: m.BoardWorkspace,
+  }))
+);
+const SettingsModal = React.lazy(() =>
+  import('./components/settings/SettingsModal').then((m) => ({
+    default: m.SettingsModal,
+  }))
+);
+const MediaLibraryModal = React.lazy(() =>
+  import('./components/media/MediaLibraryModal').then((m) => ({
+    default: m.MediaLibraryModal,
+  }))
+);
+const VideosLibraryModal = React.lazy(() =>
+  import('./components/recording/VideosLibraryModal').then((m) => ({
+    default: m.VideosLibraryModal,
+  }))
+);
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -70,36 +87,45 @@ export default function App() {
     };
   }, []);
 
-  // Load all data from IndexedDB on boot
+  // Load all data from IndexedDB on boot (with fault-tolerant fallback)
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [loadedSettings, loadedFolders, loadedProjects, loadedMedia, loadedVideos] =
-        await Promise.all([
-          StudioDB.loadSettings(),
-          StudioDB.listFolders(),
-          StudioDB.listProjects(),
-          StudioDB.listMedia(),
-          StudioDB.listVideos(),
-        ]);
+      try {
+        const [loadedSettings, loadedFolders, loadedProjects, loadedMedia, loadedVideos] =
+          await Promise.all([
+            StudioDB.loadSettings(),
+            StudioDB.listFolders(),
+            StudioDB.listProjects(),
+            StudioDB.listMedia(),
+            StudioDB.listVideos(),
+          ]);
 
-      if (!alive) return;
+        if (!alive) return;
 
-      if (loadedProjects.length === 0 && loadedFolders.length === 0) {
-        const starter = createStarterData(loadedSettings);
-        for (const f of starter.folders) await StudioDB.saveFolder(f);
-        for (const p of starter.projects) await StudioDB.saveProject(p);
+        if (loadedProjects.length === 0 && loadedFolders.length === 0) {
+          const starter = createStarterData(loadedSettings);
+          for (const f of starter.folders) await StudioDB.saveFolder(f);
+          for (const p of starter.projects) await StudioDB.saveProject(p);
+          setFolders(starter.folders);
+          setProjects(starter.projects);
+        } else {
+          setFolders(loadedFolders);
+          setProjects(loadedProjects);
+        }
+
+        setSettings(loadedSettings);
+        setMedia(loadedMedia);
+        setVideos(loadedVideos);
+      } catch {
+        if (!alive) return;
+        const starter = createStarterData(DEFAULT_SETTINGS);
         setFolders(starter.folders);
         setProjects(starter.projects);
-      } else {
-        setFolders(loadedFolders);
-        setProjects(loadedProjects);
+        setSettings(DEFAULT_SETTINGS);
+      } finally {
+        if (alive) setReady(true);
       }
-
-      setSettings(loadedSettings);
-      setMedia(loadedMedia);
-      setVideos(loadedVideos);
-      setReady(true);
     })();
     return () => {
       alive = false;
@@ -313,74 +339,85 @@ export default function App() {
 
   return (
     <>
-      {activeProject ? (
-        <BoardWorkspace
-          project={activeProject}
-          settings={settings}
-          media={media}
-          videosCount={videos.length}
-          onUpdateProject={handleUpdateProject}
-          onBackHome={() => {
-            StudioDB.saveProject(activeProject).catch(() => {});
-            setActiveProjectId(null);
-          }}
-          onAddMedia={handleAddMedia}
-          onDeleteMedia={handleDeleteMedia}
-          onSaveVideo={handleSaveVideo}
-          onOpenVideosLibrary={() => setVideosOpen(true)}
-          onToggleTheme={handleToggleTheme}
-          onCreateProjectFromPptx={handleCreateProjectFromPptx}
-          onToast={pushToast}
-        />
-      ) : (
-        <HomeDashboard
-          projects={projects}
-          folders={folders}
-          settings={settings}
-          mediaCount={media.length}
-          videosCount={videos.length}
-          onOpenProject={(id) => setActiveProjectId(id)}
-          onCreateProject={handleCreateProject}
-          onCreateProjectFromPptx={handleCreateProjectFromPptx}
-          onDuplicateProject={handleDuplicateProject}
-          onRenameProject={handleRenameProject}
-          onDeleteProject={handleDeleteProject}
-          onMoveProjectFolder={handleMoveProjectFolder}
-          onCreateFolder={handleCreateFolder}
-          onDeleteFolder={handleDeleteFolder}
-          onToggleTheme={handleToggleTheme}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenMediaLibrary={() => setMediaOpen(true)}
-          onOpenVideosLibrary={() => setVideosOpen(true)}
-          onToast={pushToast}
-        />
-      )}
+      <Suspense
+        fallback={
+          <div
+            dir="rtl"
+            className="h-screen w-screen flex items-center justify-center bg-[#090e1a] text-slate-200 text-sm font-bold"
+          >
+            جاري فتح السبورة...
+          </div>
+        }
+      >
+        {activeProject ? (
+          <BoardWorkspace
+            project={activeProject}
+            settings={settings}
+            media={media}
+            videosCount={videos.length}
+            onUpdateProject={handleUpdateProject}
+            onBackHome={() => {
+              StudioDB.saveProject(activeProject).catch(() => {});
+              setActiveProjectId(null);
+            }}
+            onAddMedia={handleAddMedia}
+            onDeleteMedia={handleDeleteMedia}
+            onSaveVideo={handleSaveVideo}
+            onOpenVideosLibrary={() => setVideosOpen(true)}
+            onToggleTheme={handleToggleTheme}
+            onCreateProjectFromPptx={handleCreateProjectFromPptx}
+            onToast={pushToast}
+          />
+        ) : (
+          <HomeDashboard
+            projects={projects}
+            folders={folders}
+            settings={settings}
+            mediaCount={media.length}
+            videosCount={videos.length}
+            onOpenProject={(id) => setActiveProjectId(id)}
+            onCreateProject={handleCreateProject}
+            onCreateProjectFromPptx={handleCreateProjectFromPptx}
+            onDuplicateProject={handleDuplicateProject}
+            onRenameProject={handleRenameProject}
+            onDeleteProject={handleDeleteProject}
+            onMoveProjectFolder={handleMoveProjectFolder}
+            onCreateFolder={handleCreateFolder}
+            onDeleteFolder={handleDeleteFolder}
+            onToggleTheme={handleToggleTheme}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenMediaLibrary={() => setMediaOpen(true)}
+            onOpenVideosLibrary={() => setVideosOpen(true)}
+            onToast={pushToast}
+          />
+        )}
 
-      {settingsOpen && (
-        <SettingsModal
-          settings={settings}
-          onSave={handleSaveSettings}
-          onClose={() => setSettingsOpen(false)}
-        />
-      )}
+        {settingsOpen && (
+          <SettingsModal
+            settings={settings}
+            onSave={handleSaveSettings}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
 
-      {mediaOpen && (
-        <MediaLibraryModal
-          media={media}
-          onAddAsset={handleAddMedia}
-          onDeleteAsset={handleDeleteMedia}
-          onClose={() => setMediaOpen(false)}
-        />
-      )}
+        {mediaOpen && (
+          <MediaLibraryModal
+            media={media}
+            onAddAsset={handleAddMedia}
+            onDeleteAsset={handleDeleteMedia}
+            onClose={() => setMediaOpen(false)}
+          />
+        )}
 
-      {videosOpen && (
-        <VideosLibraryModal
-          videos={videos}
-          onRenameVideo={handleRenameVideo}
-          onDeleteVideo={handleDeleteVideo}
-          onClose={() => setVideosOpen(false)}
-        />
-      )}
+        {videosOpen && (
+          <VideosLibraryModal
+            videos={videos}
+            onRenameVideo={handleRenameVideo}
+            onDeleteVideo={handleDeleteVideo}
+            onClose={() => setVideosOpen(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Offline Indicator */}
       {!isOnline && (

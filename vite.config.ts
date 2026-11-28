@@ -1,17 +1,81 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
+import postcss from 'postcss';
+import postcssCascadeLayers from '@csstools/postcss-cascade-layers';
+import {transform as lightningTransform} from 'lightningcss';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, Plugin} from 'vite';
+
+const CHROME_70_TARGET = 70 << 16;
+
+function lightningDownlevelPostcssPlugin(): postcss.AcceptedPlugin {
+  return {
+    postcssPlugin: 'lightningcss-chrome70-downlevel',
+    Once(root) {
+      const css = root.toString();
+      if (!css.includes('oklch(') && !css.includes('color-mix(') && !css.includes('oklab(')) {
+        return;
+      }
+      try {
+        const transformed = lightningTransform({
+          filename: root.source?.input.from || 'style.css',
+          code: Buffer.from(css),
+          minify: false,
+          targets: {chrome: CHROME_70_TARGET},
+        });
+        const parsed = postcss.parse(transformed.code.toString());
+        root.removeAll();
+        root.append(parsed.nodes);
+      } catch {
+        // keep original CSS if lightningcss cannot transform a custom rule
+      }
+    },
+  };
+}
+
+function legacyCompatCssPlugin(): Plugin {
+  const cascadeProcessor = postcss([postcssCascadeLayers()]);
+  return {
+    name: 'legacy-compat-css',
+    apply: 'build',
+    async generateBundle(_opts, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'asset' && item.fileName.endsWith('.css')) {
+          let cssText = typeof item.source === 'string'
+            ? item.source
+            : Buffer.from(item.source).toString('utf8');
+          if (cssText.includes('@layer')) {
+            const res = await cascadeProcessor.process(cssText, {from: item.fileName});
+            cssText = res.css;
+          }
+          try {
+            const transformed = lightningTransform({
+              filename: item.fileName,
+              code: Buffer.from(cssText),
+              minify: true,
+              targets: {chrome: CHROME_70_TARGET},
+            });
+            item.source = transformed.code.toString();
+          } catch {
+            item.source = cssText;
+          }
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      legacyCompatCssPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
+        injectRegister: null,
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
@@ -50,8 +114,7 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -73,6 +136,21 @@ export default defineConfig(() => {
         },
       },
     ],
+    css: {
+      postcss: {
+        plugins: [
+          postcssCascadeLayers(),
+          lightningDownlevelPostcssPlugin(),
+        ],
+      },
+    },
+    oxc: {
+      target: 'chrome70',
+    },
+    build: {
+      target: 'chrome70',
+      cssTarget: 'chrome70',
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
