@@ -7,9 +7,12 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
-    name: Build Android Release APK
+    name: Build Android Release & Debug APK
     runs-on: ubuntu-latest
 
     steps:
@@ -82,14 +85,41 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
 
-      - name: Build Signed Release APK with Gradle
+      - name: Build Debug & Signed Release APKs with Gradle
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleDebug assembleRelease --no-daemon
+
+      - name: Prepare APK files
+        run: |
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/release/app-release.apk apk-out/MathBoardStudio-release.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/MathBoardStudio-debug.apk
+          ls -lh apk-out/
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MathBoardStudio-Release-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: apk-out/MathBoardStudio-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathBoardStudio-Debug-APK
+          path: apk-out/MathBoardStudio-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (Direct APK Download in GitHub App)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.${{ github.run_number }}
+          name: Math Board Studio v1.1.${{ github.run_number }}
+          make_latest: true
+          files: |
+            apk-out/MathBoardStudio-release.apk
+            apk-out/MathBoardStudio-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
