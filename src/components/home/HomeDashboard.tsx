@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   Play,
@@ -23,6 +23,18 @@ import {
   PanelRightClose,
   Presentation,
   FileDown,
+  Grid,
+  Compass,
+  Sigma,
+  Triangle,
+  FileCheck2,
+  PenTool,
+  Square,
+  Layers,
+  AlignJustify,
+  Download,
+  Upload,
+  Share2,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -32,7 +44,7 @@ import {
   LessonProject,
   LessonTemplateId,
 } from '../../types/studio';
-import { LESSON_TEMPLATES } from '../../data/templates';
+import { LESSON_TEMPLATES, TemplateIconName } from '../../data/templates';
 import { PWAInstallButton } from '../../pwa/PWAInstallButton';
 import appIconUrl from '../../assets/app-icon.png';
 
@@ -62,6 +74,16 @@ interface HomeDashboardProps {
   onCreateProjectFromPptx: (title: string, slides: BoardPage[]) => void;
   onDuplicateProject: (id: string) => void;
   onRenameProject: (id: string, nextTitle: string) => void;
+  onEditProjectMeta: (
+    id: string,
+    patch: {
+      title: string;
+      grade: string;
+      subject: string;
+      unit: string;
+      teacher: string;
+    }
+  ) => void;
   onDeleteProject: (id: string) => void;
   onMoveProjectFolder: (projectId: string, folderId: string | null) => void;
   onCreateFolder: (name: string, color: string) => void;
@@ -70,10 +92,40 @@ interface HomeDashboardProps {
   onOpenSettings: () => void;
   onOpenMediaLibrary: () => void;
   onOpenVideosLibrary: () => void;
+  onExportBackup: () => void;
+  onImportBackup: (file: File) => void;
+  onExportProjectJson: (id: string) => void;
   onToast: (text: string, tone?: 'info' | 'success' | 'error') => void;
 }
 
 const FOLDER_COLORS = ['#0284c7', '#d97706', '#059669', '#7c3aed', '#dc2626'];
+
+function renderTemplateIcon(icon: TemplateIconName, className = 'w-5 h-5') {
+  switch (icon) {
+    case 'presentation':
+      return <Presentation className={className} />;
+    case 'grid':
+      return <Grid className={className} />;
+    case 'sigma':
+      return <Sigma className={className} />;
+    case 'compass':
+      return <Compass className={className} />;
+    case 'triangle':
+      return <Triangle className={className} />;
+    case 'penTool':
+      return <PenTool className={className} />;
+    case 'fileCheck':
+      return <FileCheck2 className={className} />;
+    case 'lines':
+      return <AlignJustify className={className} />;
+    case 'bookOpen':
+      return <BookOpen className={className} />;
+    case 'layers':
+      return <Layers className={className} />;
+    default:
+      return <Square className={className} />;
+  }
+}
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   projects,
@@ -85,7 +137,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onCreateProject,
   onCreateProjectFromPptx,
   onDuplicateProject,
-  onRenameProject,
+  onRenameProject: _onRenameProject,
+  onEditProjectMeta,
   onDeleteProject,
   onMoveProjectFolder,
   onCreateFolder,
@@ -94,8 +147,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onOpenSettings,
   onOpenMediaLibrary,
   onOpenVideosLibrary,
+  onExportBackup,
+  onImportBackup,
+  onExportProjectJson,
   onToast,
 }) => {
+  const backupInputRef = useRef<HTMLInputElement>(null);
   const [selectedFolder, setSelectedFolder] = useState<string | 'all' | 'none'>('all');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'updated' | 'created' | 'title'>('updated');
@@ -110,8 +167,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [newGrade, setNewGrade] = useState(settings.defaultGrade);
   const [newSubject, setNewSubject] = useState(settings.defaultSubject);
   const [newUnit, setNewUnit] = useState('الوحدة الأولى');
+  const [newTeacher, setNewTeacher] = useState(settings.defaultTeacher);
   const [newFolderId, setNewFolderId] = useState<string | null>(null);
-  const [newTemplate, setNewTemplate] = useState<LessonTemplateId>('grid');
+  const [newTemplate, setNewTemplate] = useState<LessonTemplateId>('proportion');
   const [newBoardMode, setNewBoardMode] = useState<BoardMode>('pages');
 
   const [newFolderOpen, setNewFolderOpen] = useState(false);
@@ -119,9 +177,31 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [folderColor, setFolderColor] = useState(FOLDER_COLORS[0]);
 
   const [renameTarget, setRenameTarget] = useState<LessonProject | null>(null);
-  const [renameDraft, setRenameDraft] = useState('');
+  const [editTitle, setEditTitle] = useState('');
+  const [editGrade, setEditGrade] = useState('');
+  const [editSubject, setEditSubject] = useState('');
+  const [editUnit, setEditUnit] = useState('');
+  const [editTeacher, setEditTeacher] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<LessonProject | null>(null);
   const [moveTarget, setMoveTarget] = useState<LessonProject | null>(null);
+
+  const openCreateWithTemplate = (tplId: LessonTemplateId) => {
+    setNewTemplate(tplId);
+    setNewBoardMode(tplId === 'proportion' ? 'pages' : 'pages');
+    setNewGrade(settings.defaultGrade);
+    setNewSubject(settings.defaultSubject);
+    setNewTeacher(settings.defaultTeacher);
+    setCreateOpen(true);
+  };
+
+  const openEditModal = (p: LessonProject) => {
+    setRenameTarget(p);
+    setEditTitle(p.title);
+    setEditGrade(p.grade);
+    setEditSubject(p.subject);
+    setEditUnit(p.unit);
+    setEditTeacher(p.teacher);
+  };
 
   const lastProject = projects[0] ?? null;
 
@@ -170,7 +250,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       grade: newGrade,
       subject: newSubject,
       unit: newUnit,
-      teacher: settings.defaultTeacher,
+      teacher: newTeacher || settings.defaultTeacher,
       folderId: newFolderId,
       template: newTemplate,
       mode: newBoardMode,
@@ -219,7 +299,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </span>
         </div>
 
-        <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <button
             type="button"
             onClick={onOpenMediaLibrary}
@@ -236,7 +316,37 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <Film className="w-4 h-4 text-amber-500" />
             <span>استوديو الفيديو ({videosCount})</span>
           </button>
+          <button
+            type="button"
+            onClick={onExportBackup}
+            className="flex items-center gap-1.5 hover:text-emerald-500 transition-colors whitespace-nowrap cursor-pointer"
+            title="حفظ نسخة احتياطية كاملة للدروس والمجلدات والوسائط (.json)"
+          >
+            <Download className="w-4 h-4 text-emerald-500" />
+            <span>نسخ احتياطي</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => backupInputRef.current?.click()}
+            className="flex items-center gap-1.5 hover:text-sky-500 transition-colors whitespace-nowrap cursor-pointer"
+            title="استعادة نسخة احتياطية أو استيراد درس (.json)"
+          >
+            <Upload className="w-4 h-4 text-sky-500" />
+            <span>استعادة نسخة</span>
+          </button>
         </nav>
+
+        <input
+          ref={backupInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onImportBackup(f);
+            e.target.value = '';
+          }}
+        />
 
         <div className="flex items-center gap-2 shrink-0">
           <PWAInstallButton />
@@ -438,7 +548,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </div>
 
-          {/* Mobile/Tablet Quick links to Media & Videos */}
+          {/* Mobile/Tablet Quick links to Media, Videos & Backup */}
           <div className="md:hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
             <button
               type="button"
@@ -456,6 +566,24 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <span>الفيديوهات المسجلة</span>
               <span className="font-mono">{videosCount}</span>
             </button>
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              <button
+                type="button"
+                onClick={onExportBackup}
+                className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>نسخ احتياطي</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => backupInputRef.current?.click()}
+                className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-sky-600/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>استعادة</span>
+              </button>
+            </div>
           </div>
         </aside>
         )}
@@ -488,32 +616,21 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    onCreateProject({
-                      title: 'الدرس الأول: التناسب',
-                      grade: settings.defaultGrade || 'الصف التاسع الأساسي',
-                      subject: 'كتاب الهندسة',
-                      unit: 'الوحدة الأولى: النسب المثلثية لزاوية حادة',
-                      teacher: settings.defaultTeacher || 'الأستاذ محمد جمال نعمه',
-                      folderId: null,
-                      template: 'proportion',
-                      mode: 'pages',
-                    })
-                  }
-                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#0b1220] hover:bg-[#1e293b] text-amber-400 border border-amber-500/60 text-xs font-extrabold cursor-pointer transition-colors"
-                  title="إنشاء سبورة التناسب الجاهزة (غلاف + شريحة شرح + شريط الكسور)"
+                  onClick={() => openCreateWithTemplate('proportion')}
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#0b1220] hover:bg-[#1e293b] text-amber-400 border border-amber-500/60 text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  title="إنشاء درس عرض احترافي جديد مع إمكانية تعديل الاسم والمادة والوحدة"
                 >
                   <Presentation className="w-4 h-4" />
-                  <span>سبورة التناسب الاحترافية</span>
+                  <span>درس عرض احترافي</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenProject(lastProject.id, true)}
                   className="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                  title="فتح الدرس فوراً بوضع عرض بوربوينت جاهز للشرح والتسجيل"
+                  title="فتح الدرس فوراً بوضع الشرح والتسجيل"
                 >
                   <Presentation className="w-4 h-4" />
-                  <span>عرض بوربوينت وتسجيل</span>
+                  <span>عرض وتسجيل</span>
                 </button>
                 <button
                   type="button"
@@ -526,6 +643,39 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
             </section>
           )}
+
+          {/* Quick Icon-Based Editable Lesson Templates */}
+          <section className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+                قوالب الدروس السريعة (اختر قالباً وعدّل اسم الدرس والبيانات)
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5 overflow-x-auto studio-scroll pb-1">
+              {LESSON_TEMPLATES.slice(0, 8).map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => openCreateWithTemplate(tpl.id)}
+                  className="group flex flex-col items-center justify-center gap-1.5 min-w-[92px] px-3 py-2.5 rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 hover:border-amber-500/70 transition-colors cursor-pointer shrink-0 shadow-xs"
+                  title={tpl.description}
+                >
+                  <span
+                    className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
+                    style={{
+                      backgroundColor: `${tpl.accent}1f`,
+                      color: tpl.accent,
+                    }}
+                  >
+                    {renderTemplateIcon(tpl.icon, 'w-5 h-5')}
+                  </span>
+                  <span className="text-[11px] font-bold whitespace-nowrap">
+                    {tpl.shortName}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
 
           {/* Filter, Search & View Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -680,12 +830,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => {
-                            setRenameTarget(p);
-                            setRenameDraft(p.title);
-                          }}
+                          onClick={() => openEditModal(p)}
                           className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                          title="إعادة تسمية"
+                          title="تعديل اسم وبيانات الدرس"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -716,6 +863,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                           title="تصدير كملف PowerPoint (.pptx)"
                         >
                           <FileDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onExportProjectJson(p.id)}
+                          className="p-1.5 rounded-lg hover:bg-sky-500/15 text-slate-500 hover:text-sky-500 cursor-pointer"
+                          title="تصدير ملف الدرس (.json) للمشاركة"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                       <button
@@ -764,12 +919,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setRenameTarget(p);
-                        setRenameDraft(p.title);
-                      }}
+                      onClick={() => openEditModal(p)}
                       className="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                      title="إعادة تسمية"
+                      title="تعديل اسم وبيانات الدرس"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -792,6 +944,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       title="تصدير PowerPoint (.pptx)"
                     >
                       <FileDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onExportProjectJson(p.id)}
+                      className="p-2 rounded-lg hover:bg-sky-500/15 text-sky-500 cursor-pointer"
+                      title="تصدير ملف الدرس (.json)"
+                    >
+                      <Share2 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
@@ -850,7 +1010,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                     الصف
@@ -881,6 +1041,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     type="text"
                     value={newUnit}
                     onChange={(e) => setNewUnit(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    اسم الأستاذ
+                  </label>
+                  <input
+                    type="text"
+                    value={newTeacher}
+                    onChange={(e) => setNewTeacher(e.target.value)}
                     className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
                   />
                 </div>
@@ -921,7 +1092,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                           : 'text-slate-500'
                       }`}
                     >
-                      شرائح منظمة (سبورة + بوربوينت)
+                      شرائح منظمة
                     </button>
                     <button
                       type="button"
@@ -938,26 +1109,37 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Lesson Templates */}
+              {/* Lesson Templates with Icons */}
               <div>
                 <label className="block text-xs font-bold mb-2">
                   اختر قالب البداية
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {LESSON_TEMPLATES.map((tpl) => (
                     <button
                       key={tpl.id}
                       type="button"
                       onClick={() => setNewTemplate(tpl.id)}
-                      className={`p-2.5 rounded-xl border text-right transition-colors cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-right transition-colors cursor-pointer flex items-start gap-2 ${
                         newTemplate === tpl.id
                           ? 'border-amber-500 bg-amber-500/15'
                           : 'border-slate-200 dark:border-slate-700 hover:border-sky-400'
                       }`}
                     >
-                      <div className="text-xs font-bold">{tpl.name}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                        {tpl.description}
+                      <span
+                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                        style={{
+                          backgroundColor: `${tpl.accent}22`,
+                          color: tpl.accent,
+                        }}
+                      >
+                        {renderTemplateIcon(tpl.icon, 'w-4 h-4')}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{tpl.shortName}</div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+                          {tpl.description}
+                        </div>
                       </div>
                     </button>
                   ))}
@@ -985,24 +1167,81 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       )}
 
-      {/* Rename Modal */}
+      {/* Full Edit Lesson Info Modal */}
       {renameTarget && (
         <div
           className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
           onClick={() => setRenameTarget(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700 p-5 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700 p-5 space-y-3.5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-bold">إعادة تسمية الدرس</h3>
-            <input
-              type="text"
-              value={renameDraft}
-              onChange={(e) => setRenameDraft(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm"
-            />
-            <div className="flex justify-end gap-2">
+            <h3 className="text-sm font-bold font-display">
+              تعديل اسم وبيانات الدرس
+            </h3>
+            <div className="space-y-2.5 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  اسم الدرس
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    المادة
+                  </label>
+                  <input
+                    type="text"
+                    value={editSubject}
+                    onChange={(e) => setEditSubject(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الصف
+                  </label>
+                  <input
+                    type="text"
+                    value={editGrade}
+                    onChange={(e) => setEditGrade(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الوحدة
+                  </label>
+                  <input
+                    type="text"
+                    value={editUnit}
+                    onChange={(e) => setEditUnit(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الأستاذ
+                  </label>
+                  <input
+                    type="text"
+                    value={editTeacher}
+                    onChange={(e) => setEditTeacher(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setRenameTarget(null)}
@@ -1013,14 +1252,20 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (renameDraft.trim()) {
-                    onRenameProject(renameTarget.id, renameDraft.trim());
+                  if (editTitle.trim()) {
+                    onEditProjectMeta(renameTarget.id, {
+                      title: editTitle.trim(),
+                      grade: editGrade,
+                      subject: editSubject,
+                      unit: editUnit,
+                      teacher: editTeacher,
+                    });
                   }
                   setRenameTarget(null);
                 }}
                 className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer"
               >
-                حفظ
+                حفظ التعديلات
               </button>
             </div>
           </div>

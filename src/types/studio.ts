@@ -214,6 +214,22 @@ export interface MeasuringToolState {
   y: number;
   rotation: number;
   scale: number;
+  measureAngle?: number;
+  radius?: number;
+  angle?: number;
+}
+
+export interface ProtractorToolState extends MeasuringToolState {
+  measureAngle: number;
+}
+
+export interface CompassToolState {
+  visible: boolean;
+  x: number;
+  y: number;
+  radius: number;
+  angle: number;
+  scale: number;
 }
 
 export interface CameraOverlayConfig {
@@ -244,3 +260,14 @@ export interface ToastItem {
   text: string;
   tone: 'info' | 'success' | 'error';
 }
+
+export interface BackupPayload {
+  version: number;
+  app: string;
+  exportedAt: number;
+  projects: LessonProject[];
+  folders: Folder[];
+  media: MediaAsset[];
+  settings?: AppSettings;
+}
+

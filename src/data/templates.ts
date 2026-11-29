@@ -13,127 +13,222 @@ export function makeId(prefix = 'id'): string {
     .slice(2, 7)}`;
 }
 
+export type TemplateIconName =
+  | 'presentation'
+  | 'square'
+  | 'grid'
+  | 'lines'
+  | 'compass'
+  | 'sigma'
+  | 'triangle'
+  | 'fileCheck'
+  | 'penTool'
+  | 'bookOpen'
+  | 'layers';
+
 export interface TemplateMeta {
   id: LessonTemplateId;
   name: string;
+  shortName: string;
   description: string;
   background: BoardBackground;
+  icon: TemplateIconName;
+  accent: string;
+}
+
+export interface ProjectHeaderMeta {
+  grade?: string;
+  subject?: string;
+  unit?: string;
+  title?: string;
+  teacher?: string;
 }
 
 export const LESSON_TEMPLATES: TemplateMeta[] = [
   {
     id: 'proportion',
-    name: 'سبورة التناسب (عرض احترافي)',
-    description: 'شريحة غلاف داكنة بإطار ذهبي + شرائح شرح بترويسة جاهزة للتسجيل',
+    name: 'عرض درس احترافي (قابل للتعديل)',
+    shortName: 'عرض احترافي',
+    description: 'غلاف أنيق + شرائح شرح بترويسة تتغير تلقائياً حسب اسم الدرس',
     background: 'white',
-  },
-  {
-    id: 'white',
-    name: 'سبورة بيضاء',
-    description: 'مساحة نقية للكتابة الحرة والشرح',
-    background: 'white',
+    icon: 'presentation',
+    accent: '#f59e0b',
   },
   {
     id: 'grid',
     name: 'مربعات رياضية',
+    shortName: 'مربعات',
     description: 'شبكة رسم بياني ومعادلات منظمة',
     background: 'grid',
-  },
-  {
-    id: 'lined',
-    name: 'خطوط مسطرة',
-    description: 'أسطر واضحة لكتابة القوانين والخطوات',
-    background: 'lined',
-  },
-  {
-    id: 'geometry',
-    name: 'هندسة',
-    description: 'أشكال هندسية ومحاور إحداثية جاهزة',
-    background: 'geometry',
+    icon: 'grid',
+    accent: '#0284c7',
   },
   {
     id: 'algebra',
     name: 'جبر ومعادلات',
+    shortName: 'جبر',
     description: 'قالب منظم لحل المعادلات والكسور',
     background: 'grid',
+    icon: 'sigma',
+    accent: '#7c3aed',
+  },
+  {
+    id: 'geometry',
+    name: 'هندسة وأشكال',
+    shortName: 'هندسة',
+    description: 'أشكال هندسية ومحاور إحداثية جاهزة',
+    background: 'geometry',
+    icon: 'compass',
+    accent: '#0ea5e9',
   },
   {
     id: 'trig',
-    name: 'مثلثات',
+    name: 'حساب المثلثات',
+    shortName: 'مثلثات',
     description: 'مثلث قائم مع نسب مثلثية جاهزة',
     background: 'dots',
-  },
-  {
-    id: 'exam',
-    name: 'نموذج امتحان',
-    description: 'ترويسة اختبار وتوزيع الأسئلة',
-    background: 'lined',
+    icon: 'triangle',
+    accent: '#06b6d4',
   },
   {
     id: 'exercise',
     name: 'حل تمرين',
+    shortName: 'تمرين',
     description: 'صندوق المعطيات ومساحة خطوات الحل',
     background: 'dots',
+    icon: 'penTool',
+    accent: '#10b981',
+  },
+  {
+    id: 'exam',
+    name: 'نموذج اختبار',
+    shortName: 'اختبار',
+    description: 'ترويسة اختبار وتوزيع الأسئلة',
+    background: 'lined',
+    icon: 'fileCheck',
+    accent: '#d97706',
+  },
+  {
+    id: 'lined',
+    name: 'خطوط مسطرة',
+    shortName: 'مسطرة',
+    description: 'أسطر واضحة لكتابة القوانين والخطوات',
+    background: 'lined',
+    icon: 'lines',
+    accent: '#3b82f6',
+  },
+  {
+    id: 'white',
+    name: 'سبورة بيضاء',
+    shortName: 'بيضاء',
+    description: 'مساحة نقية للكتابة الحرة والشرح',
+    background: 'white',
+    icon: 'square',
+    accent: '#64748b',
   },
   {
     id: 'title',
     name: 'صفحة عنوان',
+    shortName: 'غلاف',
     description: 'غلاف احترافي لبداية الدرس',
     background: 'dark',
+    icon: 'bookOpen',
+    accent: '#f59e0b',
   },
   {
     id: 'blank',
-    name: 'صفحة فارغة',
+    name: 'صفحة داكنة',
+    shortName: 'داكنة',
     description: 'سبورة داكنة مفتوحة بدون قيود',
     background: 'dark',
+    icon: 'layers',
+    accent: '#475569',
   },
 ];
 
-export function createProportionCoverPage(meta?: {
-  subject?: string;
-  unit?: string;
-  title?: string;
-  teacher?: string;
-}): BoardPage {
-  const subjectText = meta?.subject || 'رياضيات الصف التاسع الأساسي - كتاب الهندسة';
-  const unitText = meta?.unit || 'الوحدة الأولى: النسب المثلثية لزاوية حادة';
-  const titleText = meta?.title || 'الدرس الأول: التناسب';
-  const teacherText = meta?.teacher || 'الأستاذ محمد جمال نعمه';
+export function createLessonCoverPage(meta?: ProjectHeaderMeta): BoardPage {
+  const gradePart = meta?.grade?.trim() || 'الصف التاسع الأساسي';
+  const subjectPart = meta?.subject?.trim() || 'الرياضيات';
+  const subjectLine = subjectPart.includes(gradePart)
+    ? subjectPart
+    : `${subjectPart} · ${gradePart}`;
+  const unitText = meta?.unit?.trim() || 'الوحدة الدراسية';
+  const titleText = meta?.title?.trim() || 'عنوان الدرس الجديد';
+  const teacherText = meta?.teacher?.trim() || 'الأستاذ محمد جمال نعمه';
+
   return {
     id: makeId('pg'),
     title: 'غلاف الدرس',
     background: 'dark',
     customBgColor: '#0b1220',
-    extraHeight: 540,
     elements: [
       {
         id: makeId('txt'),
         type: 'text',
-        x: 240,
-        y: 185,
-        width: 1120,
-        height: 340,
+        x: 180,
+        y: 80,
+        width: 920,
+        height: 68,
         rotation: 0,
-        html: `<div style="font-size:38px;font-weight:800;color:#ffffff;margin-bottom:14px">${subjectText}</div><div style="font-size:26px;font-weight:500;color:#0284c7;margin-bottom:16px">${unitText}</div><div style="font-size:48px;font-weight:800;color:#d97706">${titleText}</div>`,
-        fontSize: 38,
+        html: subjectLine,
+        fontSize: 28,
         fontFamily: 'display',
-        color: '#ffffff',
+        color: '#f8fafc',
         bgColor: '#1e293b',
-        borderColor: '#d97706',
+        borderColor: '#334155',
         align: 'center',
         dir: 'rtl',
+        bold: true,
         step: 0,
       },
       {
         id: makeId('txt'),
         type: 'text',
-        x: 470,
-        y: 590,
-        width: 660,
-        height: 86,
+        x: 180,
+        y: 170,
+        width: 920,
+        height: 155,
+        rotation: 0,
+        html: titleText,
+        fontSize: 44,
+        fontFamily: 'display',
+        color: '#f59e0b',
+        bgColor: '#111a2e',
+        borderColor: '#d97706',
+        align: 'center',
+        dir: 'rtl',
+        bold: true,
+        step: 0,
+      },
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 240,
+        y: 345,
+        width: 800,
+        height: 62,
+        rotation: 0,
+        html: unitText,
+        fontSize: 26,
+        fontFamily: 'display',
+        color: '#38bdf8',
+        bgColor: 'transparent',
+        borderColor: 'transparent',
+        align: 'center',
+        dir: 'rtl',
+        bold: false,
+        step: 0,
+      },
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 340,
+        y: 445,
+        width: 600,
+        height: 76,
         rotation: 0,
         html: `إعداد وتقديم: ${teacherText}`,
-        fontSize: 28,
+        fontSize: 26,
         fontFamily: 'display',
         color: '#ffffff',
         bgColor: '#0284c7',
@@ -148,104 +243,78 @@ export function createProportionCoverPage(meta?: {
   };
 }
 
+// Backward-compatible alias
+export const createProportionCoverPage = createLessonCoverPage;
+
+export function createHeaderSlidePage(
+  meta?: ProjectHeaderMeta,
+  pageTitle = 'شريحة شرح',
+  heading = 'المفهوم الأساسي'
+): BoardPage {
+  const subjectText = [meta?.subject?.trim(), meta?.grade?.trim()]
+    .filter(Boolean)
+    .join(' · ') || 'الرياضيات';
+  const lessonTitle = meta?.title?.trim() || pageTitle;
+
+  return {
+    id: makeId('pg'),
+    title: pageTitle,
+    background: 'white',
+    customBgColor: '#f8fafc',
+    elements: [
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 32,
+        y: 20,
+        width: 1216,
+        height: 92,
+        rotation: 0,
+        html: `<div style="display:flex;justify-content:space-between;font-size:17px;color:#f59e0b;margin-bottom:4px"><span>${subjectText}</span><span>${lessonTitle}</span></div><div style="font-size:30px;font-weight:800;color:#ffffff">${heading}</div>`,
+        fontSize: 28,
+        fontFamily: 'display',
+        color: '#ffffff',
+        bgColor: '#111a2e',
+        borderColor: '#f59e0b',
+        align: 'right',
+        dir: 'rtl',
+        bold: true,
+        step: 0,
+      },
+      {
+        id: makeId('txt'),
+        type: 'text',
+        x: 80,
+        y: 145,
+        width: 1120,
+        height: 95,
+        rotation: 0,
+        html: 'اكتب الشرح أو القاعدة هنا — ويمكنك تعديل العنوان أعلاه بالنقر المزدوج.',
+        fontSize: 28,
+        fontFamily: 'display',
+        color: '#0f172a',
+        bgColor: 'transparent',
+        borderColor: 'transparent',
+        align: 'right',
+        dir: 'rtl',
+        step: 0,
+      },
+    ],
+    strokes: [],
+  };
+}
+
 export function createPageFromTemplate(
   template: LessonTemplateId,
-  pageTitle = 'صفحة 1'
+  pageTitle = 'صفحة 1',
+  meta?: ProjectHeaderMeta
 ): BoardPage {
   if (template === 'proportion') {
-    return {
-      id: makeId('pg'),
-      title: pageTitle,
-      background: 'white',
-      customBgColor: '#f8fafc',
-      extraHeight: 540,
-      elements: [
-        {
-          id: makeId('txt'),
-          type: 'text',
-          x: 0,
-          y: 0,
-          width: 1600,
-          height: 116,
-          rotation: 0,
-          html: `<div style="display:flex;justify-content:space-between;font-size:18px;color:#f59e0b;margin-bottom:6px"><span>رياضيات الصف التاسع الأساسي - كتاب الهندسة</span><span>${pageTitle}</span></div><div style="font-size:36px;font-weight:800;color:#ffffff">تعريف</div>`,
-          fontSize: 32,
-          fontFamily: 'display',
-          color: '#ffffff',
-          bgColor: '#111a2e',
-          borderColor: '#f59e0b',
-          align: 'right',
-          dir: 'rtl',
-          step: 0,
-        },
-        {
-          id: makeId('txt'),
-          type: 'text',
-          x: 160,
-          y: 200,
-          width: 1280,
-          height: 110,
-          rotation: 0,
-          html: 'اكتب الشرح أو القاعدة هنا — أو استخدم شريط الرموز والكسور ∑ والقلم للكتابة مباشرة.',
-          fontSize: 34,
-          fontFamily: 'display',
-          color: '#0f172a',
-          bgColor: 'transparent',
-          borderColor: 'transparent',
-          align: 'right',
-          dir: 'rtl',
-          step: 0,
-        },
-      ],
-      strokes: [],
-    };
+    return createHeaderSlidePage(meta, pageTitle, pageTitle || 'تعريف');
   }
 
   if (template === 'title') {
-    return {
-      id: makeId('pg'),
-      title: 'غلاف الدرس',
-      background: 'dark',
-      elements: [
-        {
-          id: makeId('txt'),
-          type: 'text',
-          x: 240,
-          y: 220,
-          width: 960,
-          height: 150,
-          rotation: 0,
-          html: '<div style="font-weight:800">الدرس الأول: التناسب والنسب المثلثية</div><div style="font-size:26px;color:#38bdf8;margin-top:12px">الوحدة الأولى · رياضيات الصف التاسع الأساسي</div>',
-          fontSize: 44,
-          fontFamily: 'display',
-          color: '#f8fafc',
-          bgColor: '#1e293b',
-          borderColor: '#f59e0b',
-          align: 'center',
-          dir: 'rtl',
-          step: 0,
-        },
-        {
-          id: makeId('txt'),
-          type: 'text',
-          x: 420,
-          y: 440,
-          width: 600,
-          height: 80,
-          rotation: 0,
-          html: 'إعداد وتقديم: الأستاذ محمد جمال نعمه',
-          fontSize: 28,
-          fontFamily: 'display',
-          color: '#ffffff',
-          bgColor: '#0284c7',
-          borderColor: 'transparent',
-          align: 'center',
-          dir: 'rtl',
-          step: 0,
-        },
-      ],
-      strokes: [],
-    };
+    return createLessonCoverPage(meta);
   }
 
   if (template === 'geometry') {
@@ -257,9 +326,9 @@ export function createPageFromTemplate(
         {
           id: makeId('txt'),
           type: 'text',
-          x: 780,
-          y: 80,
-          width: 560,
+          x: 680,
+          y: 60,
+          width: 520,
           height: 90,
           rotation: 0,
           html: '<b>دراسة الشكل الهندسي:</b> حرّك رؤوس المثلث أو استخدم المسطرة والمنقلة للقياس.',
@@ -276,10 +345,10 @@ export function createPageFromTemplate(
           id: makeId('geo'),
           type: 'geometry',
           kind: 'triangle',
-          x: 180,
-          y: 160,
-          width: 360,
-          height: 300,
+          x: 160,
+          y: 140,
+          width: 340,
+          height: 290,
           rotation: 0,
           strokeColor: '#0284c7',
           fillColor: '#0ea5e9',
@@ -309,13 +378,13 @@ export function createPageFromTemplate(
         {
           id: makeId('txt'),
           type: 'text',
-          x: 720,
-          y: 70,
-          width: 620,
+          x: 620,
+          y: 65,
+          width: 560,
           height: 85,
           rotation: 0,
           html: '<b>القاعدة الجبرية:</b> انقر مرتين على المعادلة لتعديلها بمحرر الرياضيات.',
-          fontSize: 26,
+          fontSize: 25,
           fontFamily: 'sans',
           color: '#0f172a',
           bgColor: '#fef3c7',
@@ -327,10 +396,10 @@ export function createPageFromTemplate(
         {
           id: makeId('eq'),
           type: 'equation',
-          x: 240,
-          y: 210,
+          x: 160,
+          y: 195,
           width: 480,
-          height: 110,
+          height: 115,
           rotation: 0,
           latex: '\\frac{a}{b} = \\frac{c}{d} \\iff a \\cdot d = b \\cdot c',
           color: '#0f172a',
@@ -353,8 +422,8 @@ export function createPageFromTemplate(
           id: makeId('geo'),
           type: 'geometry',
           kind: 'rightTriangle',
-          x: 160,
-          y: 160,
+          x: 140,
+          y: 150,
           width: 340,
           height: 280,
           rotation: 0,
@@ -375,9 +444,9 @@ export function createPageFromTemplate(
         {
           id: makeId('eq'),
           type: 'equation',
-          x: 600,
-          y: 190,
-          width: 560,
+          x: 560,
+          y: 185,
+          width: 580,
           height: 140,
           rotation: 0,
           latex:
@@ -401,13 +470,13 @@ export function createPageFromTemplate(
         {
           id: makeId('txt'),
           type: 'text',
-          x: 180,
-          y: 60,
-          width: 1080,
-          height: 95,
+          x: 120,
+          y: 50,
+          width: 1040,
+          height: 88,
           rotation: 0,
-          html: '<b>نموذج اختبار تفاعلي — أجب عن الأسئلة الآتية مع توضيح خطوات الحل:</b>',
-          fontSize: 28,
+          html: `<b>${meta?.title?.trim() || 'نموذج اختبار تفاعلي'} — أجب عن الأسئلة الآتية مع توضيح خطوات الحل:</b>`,
+          fontSize: 26,
           fontFamily: 'display',
           color: '#0f172a',
           bgColor: '#e0f2fe',
@@ -419,13 +488,13 @@ export function createPageFromTemplate(
         {
           id: makeId('txt'),
           type: 'text',
-          x: 720,
-          y: 200,
-          width: 540,
-          height: 90,
+          x: 640,
+          y: 185,
+          width: 520,
+          height: 86,
           rotation: 0,
           html: '<b>السؤال الأول:</b> حل المعادلة التربيعية الآتية وأوجد جذورها:',
-          fontSize: 25,
+          fontSize: 24,
           fontFamily: 'sans',
           color: '#0f172a',
           bgColor: 'transparent',
@@ -437,10 +506,10 @@ export function createPageFromTemplate(
         {
           id: makeId('eq'),
           type: 'equation',
-          x: 240,
-          y: 210,
+          x: 160,
+          y: 190,
           width: 400,
-          height: 85,
+          height: 90,
           rotation: 0,
           latex: 'x^2 - 5x + 6 = 0',
           color: '#b45309',
@@ -462,13 +531,13 @@ export function createPageFromTemplate(
         {
           id: makeId('txt'),
           type: 'text',
-          x: 160,
-          y: 65,
-          width: 1100,
-          height: 100,
+          x: 120,
+          y: 55,
+          width: 1040,
+          height: 95,
           rotation: 0,
           html: '<b>تمرين تطبيقي:</b> أوجد طول الوتر في مثلث قائم أطوال ضلعيه القائمين ٦ سم و ٨ سم.',
-          fontSize: 28,
+          fontSize: 26,
           fontFamily: 'sans',
           color: '#0f172a',
           bgColor: '#ffffff',
@@ -480,10 +549,10 @@ export function createPageFromTemplate(
         {
           id: makeId('eq'),
           type: 'equation',
-          x: 700,
-          y: 220,
+          x: 620,
+          y: 205,
           width: 520,
-          height: 100,
+          height: 110,
           rotation: 0,
           latex: 'c = \\sqrt{a^2 + b^2} = \\sqrt{6^2 + 8^2} = 10',
           color: '#047857',
@@ -496,43 +565,41 @@ export function createPageFromTemplate(
     };
   }
 
-  const meta = LESSON_TEMPLATES.find((t) => t.id === template);
+  const metaTpl = LESSON_TEMPLATES.find((t) => t.id === template);
   return {
     id: makeId('pg'),
     title: pageTitle,
-    background: meta?.background ?? 'white',
+    background: metaTpl?.background ?? 'white',
     elements: [],
     strokes: [],
   };
 }
 
-export function createNewProject(
-  params: {
-    title: string;
-    grade: string;
-    subject: string;
-    unit: string;
-    teacher: string;
-    folderId: string | null;
-    template: LessonTemplateId;
-    mode: 'infinite' | 'pages';
-  }
-): LessonProject {
+export function createNewProject(params: {
+  title: string;
+  grade: string;
+  subject: string;
+  unit: string;
+  teacher: string;
+  folderId: string | null;
+  template: LessonTemplateId;
+  mode: 'infinite' | 'pages';
+}): LessonProject {
   const now = Date.now();
+  const meta: ProjectHeaderMeta = {
+    grade: params.grade,
+    subject: params.subject,
+    unit: params.unit,
+    title: params.title,
+    teacher: params.teacher,
+  };
   const initialPages =
     params.template === 'proportion'
       ? [
-          createProportionCoverPage({
-            subject: params.subject
-              ? `${params.grade} - ${params.subject}`
-              : undefined,
-            unit: params.unit,
-            title: params.title,
-            teacher: params.teacher,
-          }),
-          createPageFromTemplate('proportion', params.title || 'تعريف'),
+          createLessonCoverPage(meta),
+          createHeaderSlidePage(meta, 'الشريحة 1', 'تعريف ومفهوم الدرس'),
         ]
-      : [createPageFromTemplate(params.template, 'الصفحة 1')];
+      : [createPageFromTemplate(params.template, 'الصفحة 1', meta)];
 
   return {
     id: makeId('lesson'),
@@ -610,9 +677,9 @@ export function createStarterData(settings: AppSettings): {
           {
             id: makeId('txt'),
             type: 'text',
-            x: 680,
-            y: 70,
-            width: 660,
+            x: 560,
+            y: 65,
+            width: 620,
             height: 90,
             rotation: 0,
             html: '<b>القانون العام لحل المعادلة التربيعية:</b>',
@@ -628,8 +695,8 @@ export function createStarterData(settings: AppSettings): {
           {
             id: makeId('eq'),
             type: 'equation',
-            x: 240,
-            y: 200,
+            x: 160,
+            y: 195,
             width: 560,
             height: 120,
             rotation: 0,

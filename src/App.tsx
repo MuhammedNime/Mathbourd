@@ -1,6 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppSettings,
+  BackupPayload,
   BoardMode,
   BoardPage,
   Folder,
@@ -11,6 +12,7 @@ import {
   ToastItem,
 } from './types/studio';
 import { renderPageToDataUrl } from './export/exportBoard';
+import { saveBlobSmart } from './utils/nativeSave';
 import { DEFAULT_SETTINGS, StudioDB } from './storage/db';
 import {
   createNewProject,
@@ -233,6 +235,35 @@ export default function App() {
     [projects, pushToast]
   );
 
+  const handleEditProjectMeta = useCallback(
+    async (
+      id: string,
+      patch: {
+        title: string;
+        grade: string;
+        subject: string;
+        unit: string;
+        teacher: string;
+      }
+    ) => {
+      const target = projects.find((p) => p.id === id);
+      if (!target) return;
+      const updated: LessonProject = {
+        ...target,
+        title: patch.title.trim() || target.title,
+        grade: patch.grade.trim(),
+        subject: patch.subject.trim(),
+        unit: patch.unit.trim(),
+        teacher: patch.teacher.trim(),
+        updatedAt: Date.now(),
+      };
+      await StudioDB.saveProject(updated);
+      setProjects((prev) => prev.map((p) => (p.id === id ? updated : p)));
+      pushToast('تم تحديث بيانات الدرس بنجاح', 'success');
+    },
+    [projects, pushToast]
+  );
+
   const handleDeleteProject = useCallback(
     async (id: string) => {
       await StudioDB.deleteProject(id);
@@ -331,6 +362,108 @@ export default function App() {
     setVideos((prev) => prev.filter((v) => v.id !== id));
   }, []);
 
+  const handleExportBackup = useCallback(async () => {
+    try {
+      const payload = await StudioDB.exportBackup();
+      const blob = new Blob([JSON.stringify(payload)], {
+        type: 'application/json',
+      });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      await saveBlobSmart(
+        blob,
+        `MathBoardStudio_Backup_${dateStr}.json`,
+        'application/json'
+      );
+      pushToast(
+        `تم تصدير النسخة الاحتياطية (${payload.projects.length} درس)`,
+        'success'
+      );
+    } catch {
+      pushToast('تعذر تصدير النسخة الاحتياطية', 'error');
+    }
+  }, [pushToast]);
+
+  const handleImportBackup = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        const raw = JSON.parse(text) as Record<string, unknown>;
+        let payload: BackupPayload;
+        if (
+          raw &&
+          typeof raw === 'object' &&
+          Array.isArray(raw.pages) &&
+          typeof raw.title === 'string' &&
+          !Array.isArray(raw.projects)
+        ) {
+          const singleProj = raw as unknown as LessonProject;
+          payload = {
+            version: 1,
+            app: 'MathBoardStudio',
+            exportedAt: Date.now(),
+            projects: [
+              {
+                ...singleProj,
+                id: singleProj.id || makeId('lesson'),
+                updatedAt: Date.now(),
+              },
+            ],
+            folders: [],
+            media: [],
+          };
+        } else {
+          payload = raw as unknown as BackupPayload;
+        }
+        if (
+          !payload ||
+          (!Array.isArray(payload.projects) &&
+            !Array.isArray(payload.folders) &&
+            !Array.isArray(payload.media))
+        ) {
+          pushToast('ملف النسخة الاحتياطية غير صالح', 'error');
+          return;
+        }
+        const summary = await StudioDB.importBackup(payload);
+        const [loadedSettings, loadedFolders, loadedProjects, loadedMedia] =
+          await Promise.all([
+            StudioDB.loadSettings(),
+            StudioDB.listFolders(),
+            StudioDB.listProjects(),
+            StudioDB.listMedia(),
+          ]);
+        setSettings(loadedSettings);
+        setFolders(loadedFolders);
+        setProjects(loadedProjects);
+        setMedia(loadedMedia);
+        pushToast(
+          `تمت الاستعادة بنجاح (${summary.projectsCount} درس، ${summary.foldersCount} مجلد)`,
+          'success'
+        );
+      } catch {
+        pushToast('فشلت استعادة الملف. تأكد من صحة ملف JSON.', 'error');
+      }
+    },
+    [pushToast]
+  );
+
+  const handleExportProjectJson = useCallback(
+    async (id: string) => {
+      const target = projects.find((p) => p.id === id);
+      if (!target) return;
+      try {
+        const blob = new Blob([JSON.stringify(target)], {
+          type: 'application/json',
+        });
+        const safeTitle = (target.title || 'lesson').replace(/[\\/:*?"<>|]/g, '_');
+        await saveBlobSmart(blob, `${safeTitle}.json`, 'application/json');
+        pushToast('تم تصدير ملف الدرس (.json) بنجاح', 'success');
+      } catch {
+        pushToast('تعذر تصدير ملف الدرس JSON', 'error');
+      }
+    },
+    [projects, pushToast]
+  );
+
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? null;
 
   if (!ready) {
@@ -392,6 +525,7 @@ export default function App() {
             onCreateProjectFromPptx={handleCreateProjectFromPptx}
             onDuplicateProject={handleDuplicateProject}
             onRenameProject={handleRenameProject}
+            onEditProjectMeta={handleEditProjectMeta}
             onDeleteProject={handleDeleteProject}
             onMoveProjectFolder={handleMoveProjectFolder}
             onCreateFolder={handleCreateFolder}
@@ -400,6 +534,9 @@ export default function App() {
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenMediaLibrary={() => setMediaOpen(true)}
             onOpenVideosLibrary={() => setVideosOpen(true)}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
+            onExportProjectJson={handleExportProjectJson}
             onToast={pushToast}
           />
         )}

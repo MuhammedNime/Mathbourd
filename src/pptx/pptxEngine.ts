@@ -3,6 +3,7 @@ import PptxGenJS from 'pptxgenjs';
 import {
   BoardElement,
   BoardPage,
+  EquationBoardElement,
   GeometryBoardElement,
   GeometryKind,
   ImageBoardElement,
@@ -11,10 +12,12 @@ import {
 } from '../types/studio';
 import { makeId } from '../data/templates';
 import {
+  computePageBounds,
   decodeHtmlEntities,
+  drawEquationElementOnContext,
+  drawGeometryElementOnContext,
   drawStrokeOnContext,
-  formatLatexForCanvas,
-  roundRectPath,
+  PageContentBounds,
 } from '../export/exportBoard';
 import { saveBlobSmart, SaveBlobResult } from '../utils/nativeSave';
 
@@ -769,45 +772,64 @@ function renderPatternOverlayDataUrl(page: BoardPage): string | null {
   return canvas.toDataURL('image/png');
 }
 
-function renderStrokesTransparentDataUrl(page: BoardPage): string | null {
+function renderStrokesTransparentDataUrl(
+  page: BoardPage,
+  bounds: PageContentBounds
+): string | null {
   const visible = page.strokes.filter((s) => !s.hidden && s.points.length > 0);
   if (visible.length === 0) return null;
+  const scale = Math.min(1, 2400 / Math.max(bounds.width, bounds.height));
   const canvas = document.createElement('canvas');
-  canvas.width = BOARD_W;
-  canvas.height = BOARD_H;
+  canvas.width = Math.max(1, Math.round(bounds.width * scale));
+  canvas.height = Math.max(1, Math.round(bounds.height * scale));
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(scale, scale);
+  ctx.translate(-bounds.minX, -bounds.minY);
   for (const stroke of visible) {
     drawStrokeOnContext(ctx, stroke);
   }
   return canvas.toDataURL('image/png');
 }
 
-function renderEquationToPngDataUrl(
-  latex: string,
-  color: string,
-  fontSize: number,
-  w: number,
-  h: number,
-  bgColor?: string
-): string | null {
+function renderEquationToPngDataUrl(el: EquationBoardElement): string | null {
+  const w = Math.max(120, Math.round(el.width));
+  const h = Math.max(48, Math.round(el.height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(240, Math.round(w * 2));
-  canvas.height = Math.max(90, Math.round(h * 2));
+  canvas.width = w * 2;
+  canvas.height = h * 2;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   ctx.scale(2, 2);
-  if (bgColor && bgColor !== 'transparent') {
-    ctx.fillStyle = bgColor;
-    roundRectPath(ctx, 0, 0, w, h, 10);
-    ctx.fill();
-  }
-  ctx.fillStyle = color;
-  ctx.font = `bold ${fontSize}px "IBM Plex Mono", "Times New Roman", serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const readable = formatLatexForCanvas(latex);
-  ctx.fillText(readable, w / 2, h / 2, w - 16);
+  drawEquationElementOnContext(ctx, {
+    ...el,
+    x: 0,
+    y: 0,
+    width: w,
+    height: h,
+    rotation: 0,
+  });
+  return canvas.toDataURL('image/png');
+}
+
+function renderGeometryToPngDataUrl(el: GeometryBoardElement): string | null {
+  const w = Math.max(40, Math.round(el.width));
+  const h = Math.max(40, Math.round(el.height));
+  const margin = 36;
+  const canvas = document.createElement('canvas');
+  canvas.width = (w + margin * 2) * 2;
+  canvas.height = (h + margin * 2) * 2;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(2, 2);
+  drawGeometryElementOnContext(ctx, {
+    ...el,
+    x: margin,
+    y: margin,
+    width: w,
+    height: h,
+    rotation: 0,
+  });
   return canvas.toDataURL('image/png');
 }
 
@@ -826,9 +848,6 @@ export async function exportProjectPptx(
     options.scope === 'current'
       ? [project.pages[project.activePageIndex] ?? project.pages[0]]
       : project.pages;
-
-  const toInX = (px: number) => Number(((px / BOARD_W) * 10).toFixed(3));
-  const toInY = (px: number) => Number(((px / BOARD_H) * 5.625).toFixed(3));
 
   for (const pg of pagesToExport) {
     const slide = pptx.addSlide();
@@ -850,12 +869,22 @@ export async function exportProjectPptx(
       });
     }
 
+    const bounds = computePageBounds(pg, BOARD_W, BOARD_H);
+    const scaleIn = Math.min(10 / bounds.width, 5.625 / bounds.height);
+    const offsetInX = (10 - bounds.width * scaleIn) / 2;
+    const offsetInY = (5.625 - bounds.height * scaleIn) / 2;
+    const toInX = (px: number) =>
+      Number((offsetInX + (px - bounds.minX) * scaleIn).toFixed(3));
+    const toInY = (px: number) =>
+      Number((offsetInY + (px - bounds.minY) * scaleIn).toFixed(3));
+    const toInSize = (px: number) => Number((px * scaleIn).toFixed(3));
+
     for (const el of pg.elements) {
       if (el.hidden) continue;
-      const x = Math.max(0, Math.min(9.6, toInX(el.x)));
-      const y = Math.max(0, Math.min(5.2, toInY(el.y)));
-      const w = Math.max(0.3, Math.min(10 - x, toInX(el.width)));
-      const h = Math.max(0.25, Math.min(5.625 - y, toInY(el.height)));
+      const x = Math.max(0, toInX(el.x));
+      const y = Math.max(0, toInY(el.y));
+      const w = Math.max(0.25, Math.min(10 - x, toInSize(el.width)));
+      const h = Math.max(0.2, Math.min(5.625 - y, toInSize(el.height)));
 
       if (el.type === 'image') {
         slide.addImage({
@@ -886,7 +915,7 @@ export async function exportProjectPptx(
           y,
           w,
           h,
-          fontSize: Math.max(10, Math.round(el.fontSize * 0.65)),
+          fontSize: Math.max(9, Math.round(el.fontSize * (bounds.width / BOARD_W > 1 ? 0.55 : 0.65))),
           bold: Boolean(el.bold),
           color: textColor,
           align: el.align,
@@ -898,14 +927,7 @@ export async function exportProjectPptx(
           line: borderHex ? { color: borderHex, width: 1 } : undefined,
         });
       } else if (el.type === 'equation') {
-        const eqPng = renderEquationToPngDataUrl(
-          el.latex,
-          el.color,
-          el.fontSize,
-          el.width,
-          el.height,
-          el.bgColor
-        );
+        const eqPng = renderEquationToPngDataUrl(el);
         if (eqPng) {
           slide.addImage({
             data: eqPng,
@@ -917,6 +939,40 @@ export async function exportProjectPptx(
           });
         }
       } else if (el.type === 'geometry') {
+        const hasRichGeoOverlay =
+          Boolean(el.label) ||
+          el.kind === 'arc' ||
+          el.kind === 'segment' ||
+          el.kind === 'ray' ||
+          (el.kind === 'circle' &&
+            Boolean(
+              el.circleFeatures &&
+                (el.circleFeatures.center ||
+                  el.circleFeatures.radius ||
+                  el.circleFeatures.diameter ||
+                  el.circleFeatures.chord ||
+                  el.circleFeatures.tangent)
+            )) ||
+          ((el.kind === 'triangle' || el.kind === 'rightTriangle') &&
+            Boolean(el.vertices || el.showAngles || el.showSides || el.vertexLabels)) ||
+          (el.kind === 'polygon' && Boolean(el.sidesCount && el.sidesCount !== 6));
+
+        if (hasRichGeoOverlay) {
+          const geoPng = renderGeometryToPngDataUrl(el);
+          if (geoPng) {
+            const marginIn = toInSize(36);
+            slide.addImage({
+              data: geoPng,
+              x: Math.max(0, x - marginIn),
+              y: Math.max(0, y - marginIn),
+              w: Math.min(10, w + marginIn * 2),
+              h: Math.min(5.625, h + marginIn * 2),
+              rotate: el.rotation || 0,
+            });
+            continue;
+          }
+        }
+
         const strokeHex = stripHash(el.strokeColor, '0284C7');
         const fillHex =
           el.fillColor && el.fillColor !== 'transparent'
@@ -924,7 +980,7 @@ export async function exportProjectPptx(
             : undefined;
 
         let shapeType = pptx.ShapeType.rect;
-        if (el.kind === 'circle' || el.kind === 'arc') shapeType = pptx.ShapeType.ellipse;
+        if (el.kind === 'circle') shapeType = pptx.ShapeType.ellipse;
         else if (el.kind === 'triangle') shapeType = pptx.ShapeType.triangle;
         else if (el.kind === 'rightTriangle') shapeType = pptx.ShapeType.rtTriangle;
         else if (el.kind === 'parallelogram') shapeType = pptx.ShapeType.parallelogram;
@@ -932,9 +988,8 @@ export async function exportProjectPptx(
         else if (el.kind === 'trapezoid') shapeType = pptx.ShapeType.trapezoid;
         else if (el.kind === 'arrow') shapeType = pptx.ShapeType.rightArrow;
         else if (el.kind === 'doubleArrow') shapeType = pptx.ShapeType.leftRightArrow;
-        else if (el.kind === 'line' || el.kind === 'segment' || el.kind === 'ray') {
-          shapeType = pptx.ShapeType.line;
-        } else if (el.kind === 'polygon') shapeType = pptx.ShapeType.hexagon;
+        else if (el.kind === 'line') shapeType = pptx.ShapeType.line;
+        else if (el.kind === 'polygon') shapeType = pptx.ShapeType.hexagon;
 
         slide.addShape(shapeType, {
           x,
@@ -950,14 +1005,14 @@ export async function exportProjectPptx(
       }
     }
 
-    const inkOverlay = renderStrokesTransparentDataUrl(pg);
+    const inkOverlay = renderStrokesTransparentDataUrl(pg, bounds);
     if (inkOverlay) {
       slide.addImage({
         data: inkOverlay,
-        x: 0,
-        y: 0,
-        w: 10,
-        h: 5.625,
+        x: offsetInX,
+        y: offsetInY,
+        w: Number((bounds.width * scaleIn).toFixed(3)),
+        h: Number((bounds.height * scaleIn).toFixed(3)),
       });
     }
   }

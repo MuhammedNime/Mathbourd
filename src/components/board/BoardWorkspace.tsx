@@ -8,9 +8,8 @@ import React, {
 } from 'react';
 import katex from 'katex';
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
+  BookOpen,
   Calculator,
   Camera,
   Check,
@@ -33,11 +32,13 @@ import {
   Highlighter,
   Image as ImageIcon,
   Layers,
+  LayoutTemplate,
   Lock,
   Maximize,
   MousePointer2,
   PanelLeft,
   Pencil,
+  PenTool,
   Pin,
   Plus,
   Presentation,
@@ -68,6 +69,13 @@ import {
   Mic,
   MicOff,
   GripHorizontal,
+  AlignRight,
+  AlignCenter,
+  AlignLeft,
+  Bold,
+  Triangle,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -75,6 +83,7 @@ import {
   BoardElement,
   BoardPage,
   CameraOverlayConfig,
+  CompassToolState,
   EquationBoardElement,
   GeometryBoardElement,
   GeometryKind,
@@ -89,14 +98,18 @@ import {
   TextBoardElement,
 } from '../../types/studio';
 import {
+  createHeaderSlidePage,
+  createLessonCoverPage,
   createPageFromTemplate,
-  createProportionCoverPage,
   makeId,
 } from '../../data/templates';
 import {
+  CompassWidget,
+  drawGeometricToolsOnContext,
   GeometryRenderer,
   ProtractorWidget,
   RulerWidget,
+  SetSquareWidget,
 } from '../geometry/GeometryTools';
 import { EquationEditorModal } from '../math/EquationEditorModal';
 import { MediaLibraryModal } from '../media/MediaLibraryModal';
@@ -110,6 +123,7 @@ import {
   drawStrokeOnContext,
   drawTextElementOnContext,
   exportProjectPdf,
+  getPageBgHex,
   renderPageToDataUrl,
   roundRectPath,
 } from '../../export/exportBoard';
@@ -139,10 +153,6 @@ interface BoardWorkspaceProps {
   onCreateProjectFromPptx: (title: string, slides: BoardPage[]) => void;
   onToast: (text: string, tone?: 'info' | 'success' | 'error') => void;
 }
-
-const SLIDE_W = 1600;
-const SLIDE_H = 900;
-const DEFAULT_EXTEND_H = 540;
 
 interface HistorySnapshot {
   pages: BoardPage[];
@@ -259,6 +269,17 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     settings.highlighterOpacity
   );
 
+  // Keep live pen defaults synchronized when settings change
+  useEffect(() => {
+    setColor(settings.defaultPenColor);
+    setPenWidth(settings.defaultPenWidth);
+    setHighlighterOpacity(settings.highlighterOpacity);
+  }, [
+    settings.defaultPenColor,
+    settings.defaultPenWidth,
+    settings.highlighterOpacity,
+  ]);
+
   // Selection & Clipboard
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedStrokeId, setSelectedStrokeId] = useState<string | null>(null);
@@ -269,10 +290,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
 
-  // Panels & Modals (PowerPoint Slide Sorter opens automatically on tablet/desktop)
-  const [pagesPanelOpen, setPagesPanelOpen] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 960
-  );
+  // Panels & Modals
+  const [pagesPanelOpen, setPagesPanelOpen] = useState(false);
   const [slideThumbs, setSlideThumbs] = useState<
     Record<string, { sig: string; url: string }>
   >({});
@@ -280,6 +299,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [bgMenuOpen, setBgMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [editMetaOpen, setEditMetaOpen] = useState(false);
+  const [metaTitle, setMetaTitle] = useState(project.title);
+  const [metaGrade, setMetaGrade] = useState(project.grade);
+  const [metaSubject, setMetaSubject] = useState(project.subject);
+  const [metaUnit, setMetaUnit] = useState(project.unit);
+  const [metaTeacher, setMetaTeacher] = useState(project.teacher);
+  const [metaPageTitle, setMetaPageTitle] = useState('');
+  const [metaSyncSlides, setMetaSyncSlides] = useState(true);
   const [equationModal, setEquationModal] = useState<{
     open: boolean;
     editId?: string;
@@ -308,11 +335,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [hideControlsInPresent, setHideControlsInPresent] = useState(false);
   const [cleanRecordMode, setCleanRecordMode] = useState(true);
 
-  // Measuring Tools & Teacher Gadgets
+  // Measuring & Geometric Tools + Teacher Gadgets
+  const [geometryBarOpen, setGeometryBarOpen] = useState(false);
+  const [geometrySnapAngles, setGeometrySnapAngles] = useState(true);
   const [ruler, setRuler] = useState<MeasuringToolState>({
     visible: false,
-    x: 240,
-    y: 260,
+    x: 220,
+    y: 240,
     rotation: 0,
     scale: 1,
   });
@@ -322,6 +351,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     y: 220,
     rotation: 0,
     scale: 1,
+    measureAngle: 45,
+  });
+  const [compass, setCompass] = useState<CompassToolState>({
+    visible: false,
+    x: 460,
+    y: 310,
+    radius: 120,
+    angle: -25,
+    scale: 1,
+  });
+  const [setSquare, setSetSquare] = useState<MeasuringToolState>({
+    visible: false,
+    x: 300,
+    y: 200,
+    rotation: 0,
+    scale: 1,
   });
   const [showTimer, setShowTimer] = useState(false);
   const [showCalc, setShowCalc] = useState(false);
@@ -329,7 +374,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   // Camera & Recording Studio
   const [recPanelOpen, setRecPanelOpen] = useState(false);
   const [recordSource, setRecordSource] = useState<'board' | 'screen'>('board');
-  const [recQuality, setRecQuality] = useState<'720p' | '1080p'>('720p');
+  const [recQuality, setRecQuality] = useState<'720p' | '1080p'>('1080p');
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
@@ -364,6 +409,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const pendingViewportRef = useRef<{ x: number; y: number; zoom: number } | null>(null);
   const isPanningRef = useRef(false);
   const panStartRef = useRef({ clientX: 0, clientY: 0, vx: 0, vy: 0 });
+  const draggingStrokeRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    origPoints: InkPoint[];
+    moved: boolean;
+  } | null>(null);
   const activePointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(new Map());
   const pinchStartRef = useRef<{
     midX: number;
@@ -423,6 +475,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   isPausedRef.current = isPaused;
   const cameraConfigRef = useRef(cameraConfig);
   cameraConfigRef.current = cameraConfig;
+  const rulerRef = useRef(ruler);
+  rulerRef.current = ruler;
+  const protractorRef = useRef(protractor);
+  protractorRef.current = protractor;
+  const compassRef = useRef(compass);
+  compassRef.current = compass;
+  const setSquareRef = useRef(setSquare);
+  setSquareRef.current = setSquare;
+  const colorRef = useRef(color);
+  colorRef.current = color;
   const imgCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
 
   const pageMaxStep = useMemo(
@@ -439,7 +501,17 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     [page.id, pageMaxStep]
   );
 
-  const currentPageExtraH = Math.max(360, page?.extraHeight ?? DEFAULT_EXTEND_H);
+  const openEditMetaModal = useCallback(() => {
+    const p = projectRef.current;
+    const pg = p.pages[Math.min(p.activePageIndex, Math.max(0, p.pages.length - 1))];
+    setMetaTitle(p.title);
+    setMetaGrade(p.grade);
+    setMetaSubject(p.subject);
+    setMetaUnit(p.unit);
+    setMetaTeacher(p.teacher);
+    setMetaPageTitle(pg?.title || '');
+    setEditMetaOpen(true);
+  }, []);
 
   // Snapshot thumbnail periodically on stroke/element changes (paused while recording for zero lag)
   useEffect(() => {
@@ -578,9 +650,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     const cv = inkCanvasRef.current;
     const wrap = viewportRef.current;
     if (!cv || !wrap || !page) return;
-    const dpr = isRecordingRef.current
-      ? Math.min(window.devicePixelRatio || 1, 1.25)
-      : Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = wrap.clientWidth;
     const h = wrap.clientHeight;
     const targetW = Math.floor(w * dpr);
@@ -680,9 +750,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       const cv = inkCanvasRef.current;
       const wrap = viewportRef.current;
       if (!cv || !wrap || s.points.length === 0) return;
-      dpr = isRecordingRef.current
-        ? Math.min(window.devicePixelRatio || 1, 1.25)
-        : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
@@ -958,10 +1026,43 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     const pt = clientToBoard(e.clientX, e.clientY);
 
     if (tool === 'select') {
-      const hitS = hitTestStroke(pt.x, pt.y);
-      if (hitS) {
-        setSelectedStrokeId(hitS.id);
+      let targetStroke = hitTestStroke(pt.x, pt.y);
+      if (!targetStroke && selectedStrokeId) {
+        const curSel = page.strokes.find(
+          (s) => s.id === selectedStrokeId && !s.hidden && !s.locked
+        );
+        if (curSel && curSel.points.length > 0) {
+          let minX = Infinity,
+            minY = Infinity,
+            maxX = -Infinity,
+            maxY = -Infinity;
+          for (const p of curSel.points) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          }
+          if (
+            pt.x >= minX - 14 &&
+            pt.x <= maxX + 14 &&
+            pt.y >= minY - 14 &&
+            pt.y <= maxY + 14
+          ) {
+            targetStroke = curSel;
+          }
+        }
+      }
+      if (targetStroke) {
+        setSelectedStrokeId(targetStroke.id);
         setSelectedIds([]);
+        draggingStrokeRef.current = {
+          id: targetStroke.id,
+          startX: pt.x,
+          startY: pt.y,
+          origPoints: targetStroke.points.map((p) => ({ ...p })),
+          moved: false,
+        };
+        safeSetPointerCapture(e.currentTarget, e.pointerId);
       } else {
         setSelectedStrokeId(null);
         setSelectedIds([]);
@@ -1025,9 +1126,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       const cv = inkCanvasRef.current;
       const wrap = viewportRef.current;
       if (cv && wrap) {
-        const dpr = isRecordingRef.current
-          ? Math.min(window.devicePixelRatio || 1, 1.25)
-          : Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = cv.getContext('2d');
         if (ctx) {
           cachedDrawEnvRef.current = {
@@ -1109,6 +1208,51 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       return;
     }
 
+    if (draggingStrokeRef.current) {
+      const ds = draggingStrokeRef.current;
+      const pt = clientToBoard(e.clientX, e.clientY);
+      const dx = pt.x - ds.startX;
+      const dy = pt.y - ds.startY;
+      if (!ds.moved && (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5)) {
+        ds.moved = true;
+        setUndoStack((prev) => [
+          ...prev.slice(-39),
+          {
+            pages: clonePagesShallow(projectRef.current.pages),
+            activePageIndex: projectRef.current.activePageIndex,
+          },
+        ]);
+        setRedoStack([]);
+      }
+      if (ds.moved) {
+        commitPages(
+          (pages, idx) => ({
+            pages: pages.map((pg, i) =>
+              i === idx
+                ? {
+                    ...pg,
+                    strokes: pg.strokes.map((s) =>
+                      s.id === ds.id
+                        ? {
+                            ...s,
+                            points: ds.origPoints.map((p) => ({
+                              ...p,
+                              x: p.x + dx,
+                              y: p.y + dy,
+                            })),
+                          }
+                        : s
+                    ),
+                  }
+                : pg
+            ),
+          }),
+          false
+        );
+      }
+      return;
+    }
+
     if (isPanningRef.current) {
       const dx = e.clientX - panStartRef.current.clientX;
       const dy = e.clientY - panStartRef.current.clientY;
@@ -1186,6 +1330,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       // ignore
     }
 
+    if (draggingStrokeRef.current) {
+      draggingStrokeRef.current = null;
+      return;
+    }
     if (isPanningRef.current) {
       isPanningRef.current = false;
       return;
@@ -1260,71 +1408,12 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     });
   };
 
-  const fitSlideToViewport = useCallback(
-    (presentOverride?: boolean) => {
-      const wrap = viewportRef.current;
-      if (!wrap) return;
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      if (w < 60 || h < 60) return;
-      const isPres = presentOverride ?? presentationMode;
-      const pad = isPres ? 16 : 36;
-      const zoom = Math.max(
-        0.25,
-        Math.min(1.5, Math.min((w - pad) / SLIDE_W, (h - pad) / SLIDE_H))
-      );
-      const nx = (w - SLIDE_W * zoom) / 2;
-      const ny = (h - SLIDE_H * zoom) / 2;
-      onUpdateProject({
-        ...projectRef.current,
-        viewport: {
-          x: Math.round(nx),
-          y: Math.round(ny),
-          zoom: Number(zoom.toFixed(3)),
-        },
-      });
-    },
-    [onUpdateProject, presentationMode]
-  );
-
-  // Auto-center the 16:9 PowerPoint slide cleanly on open, slide switch, sidebar toggle, or Presentation Mode change
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      fitSlideToViewport();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [project.id, activePageIdx, presentationMode, pagesPanelOpen, fitSlideToViewport]);
-
   const resetViewport = () => {
-    fitSlideToViewport();
-  };
-
-  const panToDownwardExtension = useCallback(() => {
-    const wrap = viewportRef.current;
-    if (!wrap) return;
-    const zoom = projectRef.current.viewport.zoom;
-    const h = wrap.clientHeight;
-    const targetBoardY = SLIDE_H - 120;
-    const nextY = Math.round(h * 0.12 - targetBoardY * zoom);
     onUpdateProject({
-      ...projectRef.current,
-      viewport: {
-        ...projectRef.current.viewport,
-        x: Math.round((wrap.clientWidth - SLIDE_W * zoom) / 2),
-        y: nextY,
-      },
+      ...project,
+      viewport: { x: 0, y: 0, zoom: 1 },
     });
-  }, [onUpdateProject]);
-
-  const extendBoardDownward = useCallback(
-    (delta = 450) => {
-      const nextExtra = Math.min(3600, currentPageExtraH + delta);
-      updateCurrentPage({ extraHeight: nextExtra });
-      requestAnimationFrame(() => panToDownwardExtension());
-      onToast('تم تمديد السبورة للأسفل لكتابة خطوات وحلول إضافية', 'info');
-    },
-    [currentPageExtraH, onToast, panToDownwardExtension, updateCurrentPage]
-  );
+  };
 
   const fitAllContent = () => {
     const wrap = viewportRef.current;
@@ -1562,6 +1651,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     );
   };
 
+  const moveElementLayer = (id: string, delta: 1 | -1) => {
+    commitPages((pages, idx) => ({
+      pages: pages.map((pg, i) => {
+        if (i !== idx) return pg;
+        const arr = [...pg.elements];
+        const pos = arr.findIndex((item) => item.id === id);
+        if (pos === -1) return pg;
+        const nextPos = pos + delta;
+        if (nextPos < 0 || nextPos >= arr.length) return pg;
+        const [item] = arr.splice(pos, 1);
+        arr.splice(nextPos, 0, item);
+        return { ...pg, elements: arr };
+      }),
+    }));
+  };
+
   const deleteSelected = useCallback(() => {
     if (selectedStrokeId) {
       commitPages((pages, idx) => ({
@@ -1655,7 +1760,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     setUndoStack((prev) => [
       ...prev.slice(-39),
       {
-        pages: structuredClone(projectRef.current.pages),
+        pages: clonePagesShallow(projectRef.current.pages),
         activePageIndex: projectRef.current.activePageIndex,
       },
     ]);
@@ -1725,6 +1830,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         { x: 0.1, y: 0.88 },
       ];
     const orig = baseVerts[vIndex];
+    setUndoStack((prev) => [
+      ...prev.slice(-39),
+      {
+        pages: clonePagesShallow(projectRef.current.pages),
+        activePageIndex: projectRef.current.activePageIndex,
+      },
+    ]);
+    setRedoStack([]);
 
     const onMove = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / zoom / el.width;
@@ -1843,6 +1956,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       return;
     }
     try {
+      (
+        window as unknown as {
+          AndroidNativeSave?: { ensureMediaPermissions?: () => boolean };
+        }
+      ).AndroidNativeSave?.ensureMediaPermissions?.();
       if (cameraStream) {
         cameraStream.getTracks().forEach((t) => t.stop());
       }
@@ -1923,6 +2041,27 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     onToast('تم مسح خطوط القلم مع الحفاظ على محتوى الشريحة', 'info');
   }, [commitPages, onToast, page]);
 
+  const commitInstrumentStroke = useCallback(
+    (points: InkPoint[]) => {
+      if (!points || points.length === 0) return;
+      const stroke: InkStroke = {
+        id: makeId('st'),
+        tool: 'pen',
+        color,
+        width: penWidth,
+        opacity: 1,
+        points,
+      };
+      commitPages((pages, idx) => ({
+        pages: pages.map((pg, i) =>
+          i === idx ? { ...pg, strokes: [...pg.strokes, stroke] } : pg
+        ),
+      }));
+      inkDirtyRef.current = true;
+    },
+    [color, commitPages, penWidth]
+  );
+
   // Free drag-and-drop for Teacher Camera PIP (clamped to board viewport, synced with recorded video)
   const startDragCameraPip = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -1992,6 +2131,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       const height = recQuality === '1080p' ? 1080 : 720;
 
       // 1. Acquire permissions BEFORE countdown so OS prompts never cut into 3-2-1
+      (
+        window as unknown as {
+          AndroidNativeSave?: { ensureMediaPermissions?: () => boolean };
+        }
+      ).AndroidNativeSave?.ensureMediaPermissions?.();
       let displayStream: MediaStream | null = null;
       if (recordSource === 'screen' && navigator.mediaDevices?.getDisplayMedia) {
         displayStream = await navigator.mediaDevices.getDisplayMedia({
@@ -2019,7 +2163,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         onToast('تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.', 'info');
       }
 
-      // 2. Prepare clean board mode before countdown starts
+      // 2. Prepare clean board mode before recording starts
       if (cleanRecordMode) {
         setSelectedIds([]);
         setSelectedStrokeId(null);
@@ -2047,22 +2191,35 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           return;
         }
         playCountdownBeep(true);
+      } else {
+        // Wait 2 animation frames so Presentation Mode layout & ink canvas settle cleanly
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        );
       }
 
       let videoStream: MediaStream;
       if (displayStream) {
         videoStream = displayStream;
       } else {
-        // Composite 16:9 canvas stream with offscreen static-layer cache for zero-lag tablet writing
+        // Composite crisp 16:9 canvas stream with offscreen static-layer cache for zero-lag tablet writing
         const compCanvas = document.createElement('canvas');
         compCanvas.width = width;
         compCanvas.height = height;
         const cctx = compCanvas.getContext('2d');
+        if (cctx) {
+          cctx.imageSmoothingEnabled = true;
+          cctx.imageSmoothingQuality = 'high';
+        }
 
         const staticCanvas = document.createElement('canvas');
         staticCanvas.width = width;
         staticCanvas.height = height;
         const sctx = staticCanvas.getContext('2d');
+        if (sctx) {
+          sctx.imageSmoothingEnabled = true;
+          sctx.imageSmoothingQuality = 'high';
+        }
 
         // Pre-warm image cache for slides
         projectRef.current.pages.forEach((pItem) => {
@@ -2086,7 +2243,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           recRafRef.current = requestAnimationFrame(drawFrame);
           if (!cctx || !sctx) return;
           if (isPausedRef.current) return;
-          if (now - lastDrawTime < 55) return; // ~18fps keeps stylus ultra-responsive on tablets
+          if (now - lastDrawTime < 40) return; // ~24fps smooth video with zero stylus lag
           lastDrawTime = now;
 
           const wrap = viewportRef.current;
@@ -2096,8 +2253,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           const pg =
             curProj.pages[curProj.activePageIndex] ?? curProj.pages[0];
 
-          const viewW = Math.max(320, wrap?.clientWidth || 1600);
-          const viewH = Math.max(240, wrap?.clientHeight || 900);
+          const viewW = Math.max(320, wrap?.clientWidth || 1280);
+          const viewH = Math.max(240, wrap?.clientHeight || 720);
           const fitScale = Math.min(width / viewW, height / viewH);
           const padX = (width - viewW * fitScale) / 2;
           const padY = (height - viewH * fitScale) / 2;
@@ -2113,17 +2270,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             }
           }
 
-          const pgExtraH = Math.max(360, pg.extraHeight ?? DEFAULT_EXTEND_H);
-          const totalBoardH = SLIDE_H + pgExtraH;
-          const staticKey = `${pg.id}|${pg.background}|${pg.customBgColor || ''}|${pgExtraH}|${curProj.viewport.x}|${curProj.viewport.y}|${curProj.viewport.zoom}|${activeReveal}|${pageStep}|${viewW}x${viewH}|${readyImgs}`;
+          const staticKey = `${pg.id}|${pg.background}|${pg.customBgColor || ''}|${curProj.viewport.x}|${curProj.viewport.y}|${curProj.viewport.zoom}|${activeReveal}|${pageStep}|${viewW}x${viewH}|${readyImgs}`;
           let staticChanged = false;
           if (staticKey !== lastStaticKey || pg.elements !== lastElementsRef) {
             lastStaticKey = staticKey;
             lastElementsRef = pg.elements;
             staticChanged = true;
 
-            // Outer desktop stage backdrop matching PowerPoint presentation deck
-            sctx.fillStyle = settings.theme === 'dark' ? '#060b16' : '#dce3ee';
+            // Fill full canvas cleanly with the board's exact background color
+            sctx.fillStyle = getPageBgHex(pg);
             sctx.fillRect(0, 0, width, height);
 
             sctx.save();
@@ -2139,28 +2294,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             sctx.translate(curProj.viewport.x, curProj.viewport.y);
             sctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
 
-            // Framed 16:9 Slide + seamless Downward Board Extension surface
-            sctx.fillStyle =
-              pg.customBgColor ||
-              (pg.background === 'dark' ? '#0f172a' : '#ffffff');
-            sctx.fillRect(0, 0, SLIDE_W, totalBoardH);
-            drawGridOnCanvas(sctx, pg, SLIDE_W, totalBoardH);
-
-            // Crisp 16:9 Slide Boundary + subtle dashed extension divider
-            sctx.save();
-            sctx.strokeStyle =
-              pg.background === 'dark'
-                ? 'rgba(245,158,11,0.35)'
-                : 'rgba(15,23,42,0.16)';
-            sctx.lineWidth = 2;
-            sctx.strokeRect(0, 0, SLIDE_W, totalBoardH);
-            sctx.setLineDash([12, 8]);
-            sctx.strokeStyle = 'rgba(245,158,11,0.45)';
-            sctx.beginPath();
-            sctx.moveTo(0, SLIDE_H);
-            sctx.lineTo(SLIDE_W, SLIDE_H);
-            sctx.stroke();
-            sctx.restore();
+            // Infinite grid/lined/dots/geometry background matched 1:1 with visible board bounds
+            const invZ = 1 / Math.max(0.1, curProj.viewport.zoom);
+            const visLeft = (-padX / fitScale - curProj.viewport.x) * invZ - 60;
+            const visTop = (-padY / fitScale - curProj.viewport.y) * invZ - 60;
+            const visW = (width / fitScale) * invZ + 120;
+            const visH = (height / fitScale) * invZ + 120;
+            drawGridOnCanvas(sctx, pg, visW, visH, visLeft, visTop);
 
             for (const el of pg.elements) {
               if (el.hidden) continue;
@@ -2209,7 +2349,12 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           const camVid = camVideoRef.current;
           const camCfg = cameraConfigRef.current;
           const hasCam = Boolean(camCfg.active && camVid && camVid.readyState >= 2);
-          const overlayKey = `${curtainActiveRef.current ? curtainPercentRef.current : -1}|${hasCam ? `${camCfg.xPct}-${camCfg.yPct}-${camCfg.size}-${camCfg.shape}` : 'nocam'}`;
+          const rSt = rulerRef.current;
+          const pSt = protractorRef.current;
+          const cSt = compassRef.current;
+          const sqSt = setSquareRef.current;
+          const geoToolsKey = `${rSt.visible ? `${rSt.x},${rSt.y},${rSt.rotation},${rSt.scale}` : '0'}|${pSt.visible ? `${pSt.x},${pSt.y},${pSt.rotation},${pSt.scale},${pSt.measureAngle}` : '0'}|${cSt.visible ? `${cSt.x},${cSt.y},${cSt.radius},${cSt.angle}` : '0'}|${sqSt.visible ? `${sqSt.x},${sqSt.y},${sqSt.rotation},${sqSt.scale}` : '0'}`;
+          const overlayKey = `${curtainActiveRef.current ? curtainPercentRef.current : -1}|${hasCam ? `${camCfg.xPct}-${camCfg.yPct}-${camCfg.size}-${camCfg.shape}` : 'nocam'}|${geoToolsKey}`;
           const overlayChanged = overlayKey !== lastOverlayKey;
           lastOverlayKey = overlayKey;
 
@@ -2222,7 +2367,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           // Fast blit of cached static slide layer
           cctx.drawImage(staticCanvas, 0, 0);
 
-          // Composite live handwritten ink, laser & curtain
+          // Composite live handwritten ink, laser, active geometric tools & curtain
           cctx.save();
           cctx.translate(padX, padY);
           cctx.scale(fitScale, fitScale);
@@ -2237,6 +2382,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             laserCv.height > 0
           ) {
             cctx.drawImage(laserCv, 0, 0, viewW, viewH);
+          }
+
+          if (rSt.visible || pSt.visible || cSt.visible || sqSt.visible) {
+            drawGeometricToolsOnContext(cctx, {
+              ruler: rSt,
+              protractor: pSt,
+              compass: cSt,
+              setSquare: sqSt,
+              penColor: colorRef.current,
+            });
           }
 
           if (curtainActiveRef.current) {
@@ -2296,7 +2451,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           }
         };
         drawFrame(performance.now());
-        videoStream = compCanvas.captureStream(18);
+        videoStream = compCanvas.captureStream(24);
       }
 
       const tracks = [...videoStream.getTracks()];
@@ -2305,7 +2460,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         tracks.push(micAudioTrack);
       }
 
-      // Prioritize VP8 / H264 before VP9 — VP9 software encoding severely lags Android tablets
+      // Prioritize VP8 / H264 before VP9 — VP9 software encoding lags Android tablets, high bitrate keeps handwriting & math razor sharp
       const preferredTypes = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=h264,opus',
@@ -2322,7 +2477,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       try {
         recorder = new MediaRecorder(new MediaStream(tracks), {
           mimeType,
-          videoBitsPerSecond: recQuality === '1080p' ? 2_400_000 : 1_350_000,
+          videoBitsPerSecond: recQuality === '1080p' ? 8_000_000 : 4_500_000,
         });
       } catch {
         recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
@@ -2439,39 +2594,45 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     return page.elements.find((e) => e.id === selectedIds[0]) ?? null;
   }, [page.elements, selectedIds]);
 
-  // Slide + Downward Extension Pattern Style (applied directly to the 1600px framed stage)
-  const slideBgStyle: React.CSSProperties = useMemo(() => {
+  // Seamless Full-Screen Dynamic Board Background
+  const boardBgStyle: React.CSSProperties = useMemo(() => {
     const baseColor =
       page.customBgColor || (page.background === 'dark' ? '#0f172a' : '#ffffff');
     const isDark = page.background === 'dark';
+    const { x, y, zoom } = project.viewport;
 
     if (page.background === 'grid' || page.background === 'geometry') {
+      const step = 40 * zoom;
       const lineCol = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
       return {
         backgroundColor: baseColor,
         backgroundImage: `linear-gradient(to right, ${lineCol} 1px, transparent 1px), linear-gradient(to bottom, ${lineCol} 1px, transparent 1px)`,
-        backgroundSize: '40px 40px',
+        backgroundSize: `${step}px ${step}px`,
+        backgroundPosition: `${x}px ${y}px`,
       };
     }
     if (page.background === 'lined') {
+      const stepY = 44 * zoom;
       const lineCol = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(2,132,199,0.16)';
       return {
         backgroundColor: baseColor,
         backgroundImage: `linear-gradient(to bottom, ${lineCol} 1px, transparent 1px)`,
-        backgroundSize: '100% 44px',
-        backgroundPosition: '0px 16px',
+        backgroundSize: `100% ${stepY}px`,
+        backgroundPosition: `0px ${y + 16 * zoom}px`,
       };
     }
     if (page.background === 'dots') {
+      const step = 32 * zoom;
       const dotCol = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(15,23,42,0.2)';
       return {
         backgroundColor: baseColor,
-        backgroundImage: `radial-gradient(${dotCol} 1.8px, transparent 1.8px)`,
-        backgroundSize: '32px 32px',
+        backgroundImage: `radial-gradient(${dotCol} ${Math.max(1.2, 1.8 * zoom)}px, transparent ${Math.max(1.2, 1.8 * zoom)}px)`,
+        backgroundSize: `${step}px ${step}px`,
+        backgroundPosition: `${x}px ${y}px`,
       };
     }
     return { backgroundColor: baseColor };
-  }, [page.background, page.customBgColor]);
+  }, [page.background, page.customBgColor, project.viewport]);
 
   const toolBtn = (active: boolean) =>
     `flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -2512,12 +2673,20 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               </span>
             </button>
 
-            <div className="hidden lg:flex flex-col px-2 max-w-[200px]">
-              <span className="text-xs font-bold truncate">{project.title}</span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                {project.grade} · {project.subject}
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={openEditMetaModal}
+              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 max-w-[220px] text-right cursor-pointer transition-colors"
+              title="تعديل اسم الدرس والمادة والوحدة والشريحة"
+            >
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-bold truncate">{project.title}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {project.grade} · {project.subject}
+                </span>
+              </div>
+              <Pencil className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            </button>
           </div>
 
           {/* Center: Core Writing, Math, Geometry, PDF, Undo/Redo */}
@@ -2674,6 +2843,18 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setGeometryBarOpen((v) => !v)}
+              className={toolBtn(
+                geometryBarOpen || ruler.visible || protractor.visible || compass.visible
+              )}
+              title="شريط الأدوات الهندسية (مسطرة، منقلة، فرجار)"
+            >
+              <Ruler className="w-4 h-4" />
+              <span>أدوات هندسية</span>
+            </button>
 
             <button
               type="button"
@@ -2969,6 +3150,94 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           {/* Selected Element / Stroke Inspector OR Measuring & Background Tools */}
           {singleSelectedEl || selectedStrokeId ? (
             <div className="flex items-center gap-2 shrink-0">
+              {selectedStrokeId && !singleSelectedEl && (() => {
+                const selStroke = page.strokes.find((s) => s.id === selectedStrokeId);
+                if (!selStroke) return null;
+                return (
+                  <>
+                    <span className="text-[11px] font-bold text-sky-600 dark:text-sky-400">
+                      مسار قلم:
+                    </span>
+                    <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          commitPages((pages, idx) => ({
+                            pages: pages.map((pg, i) =>
+                              i === idx
+                                ? {
+                                    ...pg,
+                                    strokes: pg.strokes.map((s) =>
+                                      s.id === selStroke.id
+                                        ? { ...s, width: Math.max(1, s.width - 1) }
+                                        : s
+                                    ),
+                                  }
+                                : pg
+                            ),
+                          }))
+                        }
+                        className="px-1.5 font-bold cursor-pointer hover:text-amber-500"
+                        title="تقليل السماكة"
+                      >
+                        -
+                      </button>
+                      <span className="font-mono tabular-nums text-[11px] px-1">
+                        {Math.round(selStroke.width)}px
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          commitPages((pages, idx) => ({
+                            pages: pages.map((pg, i) =>
+                              i === idx
+                                ? {
+                                    ...pg,
+                                    strokes: pg.strokes.map((s) =>
+                                      s.id === selStroke.id
+                                        ? { ...s, width: Math.min(32, s.width + 1) }
+                                        : s
+                                    ),
+                                  }
+                                : pg
+                            ),
+                          }))
+                        }
+                        className="px-1.5 font-bold cursor-pointer hover:text-amber-500"
+                        title="زيادة السماكة"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clone: InkStroke = {
+                          ...selStroke,
+                          id: makeId('st'),
+                          points: selStroke.points.map((p) => ({
+                            ...p,
+                            x: p.x + 28,
+                            y: p.y + 28,
+                          })),
+                        };
+                        commitPages((pages, idx) => ({
+                          pages: pages.map((pg, i) =>
+                            i === idx ? { ...pg, strokes: [...pg.strokes, clone] } : pg
+                          ),
+                        }));
+                        setSelectedStrokeId(clone.id);
+                      }}
+                      className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
+                      title="تكرار المسار"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>تكرار</span>
+                    </button>
+                  </>
+                );
+              })()}
+
               {singleSelectedEl?.type === 'text' && (
                 <>
                   <select
@@ -2986,6 +3255,61 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                       </option>
                     ))}
                   </select>
+                  <select
+                    value={singleSelectedEl.fontFamily}
+                    onChange={(e) =>
+                      updateElement(singleSelectedEl.id, {
+                        fontFamily: e.target.value as 'sans' | 'display' | 'mono',
+                      })
+                    }
+                    className="rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-1 cursor-pointer"
+                    title="نوع الخط"
+                  >
+                    <option value="sans">عادي</option>
+                    <option value="display">عناوين</option>
+                    <option value="mono">رقمي</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateElement(singleSelectedEl.id, {
+                        bold: !singleSelectedEl.bold,
+                      })
+                    }
+                    className={`p-1.5 rounded-lg border cursor-pointer ${
+                      singleSelectedEl.bold
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
+                    }`}
+                    title="خط عريض"
+                  >
+                    <Bold className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex items-center rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 overflow-hidden">
+                    {(
+                      [
+                        { v: 'right', Icon: AlignRight, title: 'محاذاة يمين' },
+                        { v: 'center', Icon: AlignCenter, title: 'توسيط' },
+                        { v: 'left', Icon: AlignLeft, title: 'محاذاة يسار' },
+                      ] as const
+                    ).map(({ v, Icon, title }) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, { align: v })
+                        }
+                        className={`p-1.5 cursor-pointer ${
+                          singleSelectedEl.align === v
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'hover:bg-slate-100 dark:hover:bg-slate-700'
+                        }`}
+                        title={title}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </button>
+                    ))}
+                  </div>
                   <button
                     type="button"
                     onClick={() =>
@@ -3072,10 +3396,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 </>
               )}
 
-              {singleSelectedEl?.type === 'geometry' &&
-                singleSelectedEl.kind === 'circle' && (
-                  <div className="flex items-center gap-1">
-                    {(
+              {singleSelectedEl?.type === 'geometry' && (
+                <div className="flex items-center gap-1.5">
+                  {singleSelectedEl.kind === 'circle' &&
+                    (
                       [
                         { k: 'radius', label: 'نصف قطر' },
                         { k: 'diameter', label: 'قطر' },
@@ -3104,8 +3428,195 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                         </button>
                       );
                     })}
+
+                  {(singleSelectedEl.kind === 'triangle' ||
+                    singleSelectedEl.kind === 'rightTriangle') && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, {
+                            showAngles: !(singleSelectedEl.showAngles ?? true),
+                          })
+                        }
+                        className={`px-2 py-1 rounded-lg border cursor-pointer ${
+                          singleSelectedEl.showAngles ?? true
+                            ? 'bg-sky-600 text-white border-sky-500'
+                            : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
+                        }`}
+                      >
+                        الزوايا
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, {
+                            showSides: !singleSelectedEl.showSides,
+                          })
+                        }
+                        className={`px-2 py-1 rounded-lg border cursor-pointer ${
+                          singleSelectedEl.showSides
+                            ? 'bg-sky-600 text-white border-sky-500'
+                            : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
+                        }`}
+                      >
+                        الأطوال
+                      </button>
+                      <div className="flex items-center gap-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1 py-0.5">
+                        {[0, 1, 2].map((vi) => {
+                          const labels = singleSelectedEl.vertexLabels ?? ['أ', 'ب', 'جـ'];
+                          return (
+                            <input
+                              key={vi}
+                              type="text"
+                              maxLength={3}
+                              value={labels[vi] ?? ''}
+                              onChange={(e) => {
+                                const next: [string, string, string] = [
+                                  labels[0] ?? 'أ',
+                                  labels[1] ?? 'ب',
+                                  labels[2] ?? 'جـ',
+                                ];
+                                next[vi] = e.target.value;
+                                updateElement(singleSelectedEl.id, {
+                                  vertexLabels: next,
+                                });
+                              }}
+                              className="w-7 text-center bg-transparent text-[11px] font-bold focus:outline-none border-l last:border-l-0 border-slate-200 dark:border-slate-700"
+                              title={`اسم الرأس ${vi + 1}`}
+                            />
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {singleSelectedEl.kind === 'polygon' && (
+                    <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, {
+                            sidesCount: Math.max(
+                              3,
+                              (singleSelectedEl.sidesCount ?? 6) - 1
+                            ),
+                          })
+                        }
+                        className="px-1 font-bold cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <span className="font-mono tabular-nums text-[11px]">
+                        {singleSelectedEl.sidesCount ?? 6} أضلاع
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, {
+                            sidesCount: Math.min(
+                              12,
+                              (singleSelectedEl.sidesCount ?? 6) + 1
+                            ),
+                          })
+                        }
+                        className="px-1 font-bold cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Stroke Width & Fill & Label for Geometry */}
+                  <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateElement(singleSelectedEl.id, {
+                          strokeWidth: Math.max(
+                            1,
+                            Math.round(singleSelectedEl.strokeWidth) - 1
+                          ),
+                        })
+                      }
+                      className="px-1 font-bold cursor-pointer"
+                      title="تقليل سماكة الخط"
+                    >
+                      -
+                    </button>
+                    <span className="font-mono tabular-nums text-[11px]">
+                      {Math.round(singleSelectedEl.strokeWidth)}px
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateElement(singleSelectedEl.id, {
+                          strokeWidth: Math.min(
+                            14,
+                            Math.round(singleSelectedEl.strokeWidth) + 1
+                          ),
+                        })
+                      }
+                      className="px-1 font-bold cursor-pointer"
+                      title="زيادة سماكة الخط"
+                    >
+                      +
+                    </button>
                   </div>
-                )}
+
+                  {!['line', 'segment', 'ray', 'arrow', 'doubleArrow'].includes(
+                    singleSelectedEl.kind
+                  ) && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(singleSelectedEl.id, {
+                            fillColor:
+                              singleSelectedEl.fillColor === 'transparent'
+                                ? singleSelectedEl.strokeColor
+                                : 'transparent',
+                            fillOpacity: 0.14,
+                          })
+                        }
+                        className={`px-2 py-1 rounded-lg border cursor-pointer ${
+                          singleSelectedEl.fillColor !== 'transparent'
+                            ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
+                            : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
+                        }`}
+                      >
+                        {singleSelectedEl.fillColor === 'transparent' ? 'تعبئة' : 'مفرغ'}
+                      </button>
+                      {singleSelectedEl.fillColor !== 'transparent' && (
+                        <input
+                          type="color"
+                          value={singleSelectedEl.fillColor}
+                          onChange={(e) =>
+                            updateElement(singleSelectedEl.id, {
+                              fillColor: e.target.value,
+                            })
+                          }
+                          className="w-6 h-6 rounded cursor-pointer border-0 p-0 bg-transparent"
+                          title="لون التعبئة"
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  <input
+                    type="text"
+                    value={singleSelectedEl.label ?? ''}
+                    onChange={(e) =>
+                      updateElement(singleSelectedEl.id, {
+                        label: e.target.value,
+                      })
+                    }
+                    placeholder="تسمية..."
+                    className="w-24 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] focus:outline-none focus:border-amber-500"
+                    title="تسمية أو قيمة على الشكل"
+                  />
+                </div>
+              )}
 
               {singleSelectedEl && (
                 <>
@@ -3126,6 +3637,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => moveElementLayer(singleSelectedEl.id, 1)}
+                    className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
+                    title="تقديم للأمام (طبقة)"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveElementLayer(singleSelectedEl.id, -1)}
+                    className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
+                    title="إرجاع للخلف (طبقة)"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -3216,30 +3743,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
               <button
                 type="button"
-                onClick={() => setRuler((r) => ({ ...r, visible: !r.visible }))}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer ${
-                  ruler.visible
+                onClick={() => setGeometryBarOpen((v) => !v)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer whitespace-nowrap shrink-0 ${
+                  geometryBarOpen || ruler.visible || protractor.visible || compass.visible || setSquare.visible
                     ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
                     : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
                 }`}
-              >
-                <Ruler className="w-3.5 h-3.5" />
-                <span>مسطرة</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setProtractor((p) => ({ ...p, visible: !p.visible }))
-                }
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer ${
-                  protractor.visible
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
-                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
-                }`}
+                title="فتح شريط الأدوات الهندسية (مسطرة · منقلة · فرجار · مثلث قائم)"
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>منقلة</span>
+                <span>الأدوات الهندسية</span>
               </button>
 
               <button
@@ -3418,44 +3931,49 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               <span>شريحة جديدة</span>
             </button>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => {
-                  const cover = createProportionCoverPage({
-                    subject: project.subject
-                      ? `${project.grade} - ${project.subject}`
-                      : undefined,
-                    unit: project.unit,
-                    title: project.title,
-                    teacher: project.teacher,
-                  });
+                  const cover = createLessonCoverPage(project);
                   commitPages((pages) => ({
                     pages: [...pages, cover],
                     activePageIndex: pages.length,
                   }));
                 }}
-                className="px-2 py-1.5 rounded-lg bg-[#0b1220] text-amber-400 border border-amber-500/50 text-[11px] font-bold cursor-pointer hover:bg-[#1e293b]"
-                title="إضافة غلاف سبورة التناسب"
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-[#0b1220] text-amber-400 border border-amber-500/50 text-[10px] font-bold cursor-pointer hover:bg-[#1e293b]"
+                title="إضافة شريحة غلاف قابلة للتعديل"
               >
-                + غلاف التناسب
+                <BookOpen className="w-4 h-4" />
+                <span>غلاف</span>
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  const propPg = createPageFromTemplate(
-                    'proportion',
-                    project.title || `شريحة ${project.pages.length + 1}`
+                  const hdrPg = createHeaderSlidePage(
+                    project,
+                    `الشريحة ${project.pages.length + 1}`,
+                    'الشرح والأمثلة'
                   );
                   commitPages((pages) => ({
-                    pages: [...pages, propPg],
+                    pages: [...pages, hdrPg],
                     activePageIndex: pages.length,
                   }));
                 }}
-                className="px-2 py-1.5 rounded-lg bg-[#111a2e] text-white border border-sky-500/40 text-[11px] font-bold cursor-pointer hover:bg-[#1e293b]"
-                title="إضافة شريحة بترويسة سبورة التناسب"
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-[#111a2e] text-sky-400 border border-sky-500/40 text-[10px] font-bold cursor-pointer hover:bg-[#1e293b]"
+                title="إضافة شريحة بترويسة قابلة للتعديل"
               >
-                + شريحة التناسب
+                <LayoutTemplate className="w-4 h-4" />
+                <span>ترويسة</span>
+              </button>
+              <button
+                type="button"
+                onClick={openEditMetaModal}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold cursor-pointer hover:border-amber-500"
+                title="تعديل اسم الدرس والمادة والوحدة والشريحة"
+              >
+                <Pencil className="w-4 h-4 text-amber-500" />
+                <span>تعديل الاسم</span>
               </button>
             </div>
 
@@ -3581,16 +4099,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           </aside>
         )}
 
-        {/* Desktop PowerPoint Framed 16:9 Stage + Downward Board Extension Viewport */}
+        {/* Seamless Full-Screen Infinite Board Viewport */}
         <div
           ref={viewportRef}
-          style={{ touchAction: 'none' }}
+          style={{ ...boardBgStyle, touchAction: 'none' }}
           onPointerDown={handleBoardPointerDown}
           onPointerMove={handleBoardPointerMove}
           onPointerUp={handleBoardPointerUp}
           onPointerCancel={handleBoardPointerUp}
           onWheel={handleWheel}
-          className={`flex-1 relative overflow-hidden touch-none select-none bg-[#dce3ee] dark:bg-[#060b16] ${
+          className={`flex-1 relative overflow-hidden touch-none select-none ${
             tool === 'pan'
               ? 'cursor-grab active:cursor-grabbing'
               : tool === 'pen' || tool === 'finePen' || tool === 'thickPen' || tool === 'highlighter'
@@ -3600,58 +4118,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               : 'cursor-default'
           }`}
         >
-          {/* PowerPoint 16:9 Slide Surface + Seamless Downward Extension */}
-          <div
-            style={{
-              transform: `translate(${project.viewport.x}px, ${project.viewport.y}px) scale(${project.viewport.zoom})`,
-              transformOrigin: '0 0',
-              width: SLIDE_W,
-              height: SLIDE_H + currentPageExtraH,
-              ...slideBgStyle,
-            }}
-            className="absolute top-0 left-0 pointer-events-none shadow-2xl ring-1 ring-slate-400/50 dark:ring-amber-500/35"
-          >
-            {/* Subtle slide header badge (editor only, hidden during recording/presentation) */}
-            {!presentationMode && (
-              <div className="absolute -top-7 right-0 flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 pointer-events-none">
-                <span>شريحة العرض 16:9 ({activePageIdx + 1}/{project.pages.length})</span>
-              </div>
-            )}
-
-            {/* Dashed divider between 16:9 PowerPoint Slide & Downward Extension Zone */}
-            <div
-              style={{ top: SLIDE_H }}
-              className="absolute inset-x-0 border-t-2 border-dashed border-amber-500/50 pointer-events-none"
-            >
-              {!isRecording && !(presentationMode && hideControlsInPresent) && (
-                <div className="flex items-center justify-between px-4 pt-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400/80">
-                  <span>امتداد السبورة للأسفل — مساحة إضافية للشرح والبرهان</span>
-                  <span className="font-mono tabular-nums">{currentPageExtraH}px</span>
-                </div>
-              )}
-            </div>
-
-            {/* Expand downward board height button at bottom edge */}
-            {!isRecording && !(presentationMode && hideControlsInPresent) && (
-              <div
-                style={{ top: SLIDE_H + currentPageExtraH - 44 }}
-                className="absolute inset-x-0 flex justify-center pointer-events-auto"
-                onPointerDown={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  onClick={() => extendBoardDownward(450)}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer"
-                  title="إضافة مساحة سفلية إضافية للسبورة"
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                  <span>+ تمديد السبورة للأسفل</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Geometry Cartesian Center Axes inside 1600x900 Slide */}
+          {/* Geometry Cartesian Center Axes for Geometry Boards */}
           {page.background === 'geometry' && (
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
@@ -3662,21 +4129,21 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               }}
             >
               <line
-                x1={60}
-                y1={450}
-                x2={1540}
-                y2={450}
+                x1={-4000}
+                y1={360}
+                x2={4000}
+                y2={360}
                 stroke="#0284c7"
-                strokeOpacity={0.45}
+                strokeOpacity={0.4}
                 strokeWidth={2}
               />
               <line
-                x1={800}
-                y1={60}
-                x2={800}
-                y2={840}
+                x1={640}
+                y1={-4000}
+                x2={640}
+                y2={4000}
                 stroke="#0284c7"
-                strokeOpacity={0.45}
+                strokeOpacity={0.4}
                 strokeWidth={2}
               />
             </svg>
@@ -3767,7 +4234,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                         };
                       }}
                       onBlur={(e) => {
-                        updateElement(el.id, { html: e.currentTarget.innerHTML });
+                        const nextH = Math.max(
+                          el.height,
+                          Math.ceil(e.currentTarget.scrollHeight)
+                        );
+                        updateElement(el.id, {
+                          html: e.currentTarget.innerHTML,
+                          height: nextH,
+                        });
                         setEditingTextId(null);
                       }}
                       style={{
@@ -3884,6 +4358,180 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             className="absolute inset-0 w-full h-full pointer-events-none z-20"
           />
 
+          {/* Interactive Geometric Instruments Bar ("شريط الأدوات الهندسية") */}
+          {geometryBarOpen && !hideControlsInPresent && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl backdrop-blur-md max-w-[95vw] overflow-x-auto studio-scroll text-xs"
+            >
+              <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 px-1.5 whitespace-nowrap shrink-0">
+                الأدوات الهندسية
+              </span>
+              <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 shrink-0" />
+
+              {/* Ruler Toggle */}
+              <button
+                type="button"
+                onClick={() => setRuler((r) => ({ ...r, visible: !r.visible }))}
+                className={`flex items-center gap-1.5 h-10 px-3 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  ruler.visible
+                    ? 'bg-amber-500 text-slate-950 shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+                title="إظهار / إخفاء المسطرة الافتراضية"
+              >
+                <Ruler className="w-4 h-4" />
+                <span>مسطرة</span>
+              </button>
+
+              {/* Protractor Toggle */}
+              <button
+                type="button"
+                onClick={() =>
+                  setProtractor((p) => ({ ...p, visible: !p.visible }))
+                }
+                className={`flex items-center gap-1.5 h-10 px-3 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  protractor.visible
+                    ? 'bg-sky-500 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+                title="إظهار / إخفاء المنقلة"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 18a9 9 0 0 1 18 0Z" />
+                  <path d="M12 9v3" />
+                  <path d="M7.5 11.2l2 2" />
+                  <path d="M16.5 11.2l-2 2" />
+                </svg>
+                <span>منقلة</span>
+              </button>
+
+              {/* Compass Toggle */}
+              <button
+                type="button"
+                onClick={() => setCompass((c) => ({ ...c, visible: !c.visible }))}
+                className={`flex items-center gap-1.5 h-10 px-3 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  compass.visible
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+                title="إظهار / إخفاء الفرجار"
+              >
+                <Compass className="w-4 h-4" />
+                <span>فرجار</span>
+              </button>
+
+              {/* Set-Square (مثلث قائم) Toggle */}
+              <button
+                type="button"
+                onClick={() =>
+                  setSetSquare((s) => ({ ...s, visible: !s.visible }))
+                }
+                className={`flex items-center gap-1.5 h-10 px-3 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  setSquare.visible
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+                title="إظهار / إخفاء المثلث القائم"
+              >
+                <Triangle className="w-4 h-4" />
+                <span>مثلث قائم</span>
+              </button>
+
+              <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 shrink-0" />
+
+              {/* Magnetic 15° Angle Snap */}
+              <button
+                type="button"
+                onClick={() => setGeometrySnapAngles((v) => !v)}
+                className={`flex items-center gap-1 h-10 px-2.5 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  geometrySnapAngles
+                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                }`}
+                title="محاذاة مغناطيسية كل 15° أثناء التدوير"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>تثبيت 15°</span>
+              </button>
+
+              {(ruler.visible ||
+                protractor.visible ||
+                compass.visible ||
+                setSquare.visible) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRuler((r) => ({ ...r, visible: false }));
+                    setProtractor((p) => ({ ...p, visible: false }));
+                    setCompass((c) => ({ ...c, visible: false }));
+                    setSetSquare((s) => ({ ...s, visible: false }));
+                  }}
+                  className="h-10 px-2.5 rounded-xl bg-red-500/15 hover:bg-red-600 hover:text-white text-red-500 font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  title="إخفاء جميع الأدوات الهندسية"
+                >
+                  إخفاء الكل
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setGeometryBarOpen(false)}
+                className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0 cursor-pointer"
+                title="إغلاق شريط الأدوات الهندسية"
+                aria-label="إغلاق شريط الأدوات الهندسية"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Interactive Geometric Measuring & Drafting Instruments */}
+          <RulerWidget
+            state={ruler}
+            containerRef={viewportRef}
+            viewport={project.viewport}
+            penColor={color}
+            penWidth={penWidth}
+            snapAngles={geometrySnapAngles}
+            onChange={(p) => setRuler((prev) => ({ ...prev, ...p }))}
+            onCommitStroke={commitInstrumentStroke}
+            onClose={() => setRuler((prev) => ({ ...prev, visible: false }))}
+          />
+          <ProtractorWidget
+            state={protractor}
+            containerRef={viewportRef}
+            viewport={project.viewport}
+            penColor={color}
+            penWidth={penWidth}
+            snapAngles={geometrySnapAngles}
+            onChange={(p) => setProtractor((prev) => ({ ...prev, ...p }))}
+            onCommitStroke={commitInstrumentStroke}
+            onClose={() => setProtractor((prev) => ({ ...prev, visible: false }))}
+          />
+          <CompassWidget
+            state={compass}
+            containerRef={viewportRef}
+            viewport={project.viewport}
+            penColor={color}
+            penWidth={penWidth}
+            snapAngles={geometrySnapAngles}
+            onChange={(p) => setCompass((prev) => ({ ...prev, ...p }))}
+            onCommitStroke={commitInstrumentStroke}
+            onClose={() => setCompass((prev) => ({ ...prev, visible: false }))}
+          />
+          <SetSquareWidget
+            state={setSquare}
+            containerRef={viewportRef}
+            viewport={project.viewport}
+            penColor={color}
+            penWidth={penWidth}
+            snapAngles={geometrySnapAngles}
+            onChange={(p) => setSetSquare((prev) => ({ ...prev, ...p }))}
+            onCommitStroke={commitInstrumentStroke}
+            onClose={() => setSetSquare((prev) => ({ ...prev, visible: false }))}
+          />
+
           {/* Live Teacher Camera PIP (Freely Draggable Anywhere & Synced to Recorded Video) */}
           {cameraConfig.active && (
             <div
@@ -3986,32 +4634,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Bottom-Right Viewport Zoom, Pan, Slide Fit & Downward Board Extension Controls */}
+          {/* Bottom-Right Viewport Zoom & Reset Controls */}
           {(!presentationMode || !hideControlsInPresent) && (
             <div
               className={`absolute bottom-3 right-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/95 dark:bg-[#111a2e]/95 border border-slate-200 dark:border-slate-700 shadow-lg text-xs ${
                 isRecording ? '' : 'backdrop-blur-md'
               }`}
             >
-              <button
-                type="button"
-                onClick={panToDownwardExtension}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 font-bold cursor-pointer whitespace-nowrap"
-                title="النزول إلى امتداد السبورة أسفل الشريحة"
-              >
-                <ArrowDown className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">امتداد ↓</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fitSlideToViewport()}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-600/15 hover:bg-sky-600 text-sky-600 dark:text-sky-400 hover:text-white font-bold cursor-pointer whitespace-nowrap"
-                title="ملاءمة شريحة PowerPoint 16:9 في وسط الشاشة"
-              >
-                <ArrowUp className="w-3.5 h-3.5" />
-                <span>16:9</span>
-              </button>
-              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" />
               <button
                 type="button"
                 onClick={() => setZoomLevel(project.viewport.zoom - 0.15)}
@@ -4022,9 +4651,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => fitSlideToViewport()}
+                onClick={resetViewport}
                 className="px-2 py-1 rounded-lg font-mono tabular-nums font-bold hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="توسيط وملاءمة الشريحة"
+                title="إعادة ضبط العرض 100%"
               >
                 {Math.round(project.viewport.zoom * 100)}%
               </button>
@@ -4036,15 +4665,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
-              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5 hidden sm:inline" />
+              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" />
               <button
                 type="button"
                 onClick={fitAllContent}
-                className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="عرض كامل محتوى السبورة والامتداد"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                title="عرض جميع العناصر في الصفحة"
               >
                 <Maximize className="w-3.5 h-3.5 text-sky-500" />
-                <span>عرض الكل</span>
+                <span>ملاءمة</span>
               </button>
             </div>
           )}
@@ -4581,34 +5210,48 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                   <div className="grid grid-cols-2 gap-1">
                     <button
                       type="button"
-                      onClick={panToDownwardExtension}
-                      className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold cursor-pointer"
-                      title="النزول إلى مساحة الامتداد أسفل الشريحة"
+                      onClick={resetViewport}
+                      className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
+                      title="إعادة ضبط موضع السبورة 100%"
                     >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                      <span>امتداد ↓</span>
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>100%</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => fitSlideToViewport()}
+                      onClick={fitAllContent}
                       className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white font-bold cursor-pointer"
-                      title="العودة وتوسيط الشريحة 16:9"
+                      title="ملاءمة محتوى السبورة"
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                      <span>الشريحة ↑</span>
+                      <Maximize className="w-3.5 h-3.5" />
+                      <span>ملاءمة</span>
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setCurtainActive((v) => !v)}
-                    className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-bold cursor-pointer ${
-                      curtainActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
-                    }`}
-                  >
-                    <PanelTopClose className="w-3.5 h-3.5" />
-                    <span>ستارة الشرح</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setGeometryBarOpen((v) => !v)}
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-lg font-bold cursor-pointer ${
+                        geometryBarOpen || ruler.visible || protractor.visible || compass.visible || setSquare.visible
+                          ? 'bg-sky-600 text-white'
+                          : 'bg-slate-800 hover:bg-slate-700'
+                      }`}
+                    >
+                      <Ruler className="w-3.5 h-3.5" />
+                      <span>أدوات هندسية</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurtainActive((v) => !v)}
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-lg font-bold cursor-pointer ${
+                        curtainActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700'
+                      }`}
+                    >
+                      <PanelTopClose className="w-3.5 h-3.5" />
+                      <span>ستارة الشرح</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )
@@ -4783,19 +5426,67 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => {
-                const propPg = createPageFromTemplate(
-                  'proportion',
-                  project.title || `التناسب ${project.pages.length + 1}`
-                );
+                const coverPg = createLessonCoverPage(project);
                 commitPages((pages) => ({
-                  pages: [...pages, propPg],
+                  pages: [...pages, coverPg],
                   activePageIndex: pages.length,
                 }));
               }}
               className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#111a2e] text-amber-400 border border-amber-500/40 hover:bg-[#1e293b] text-xs font-bold whitespace-nowrap cursor-pointer"
-              title="إضافة شريحة بتصميم سبورة التناسب"
+              title="إضافة شريحة غلاف درس قابلة للتعديل"
             >
-              <span>+ شريحة التناسب</span>
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>غلاف</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const hdrPg = createHeaderSlidePage(
+                  project,
+                  `الشريحة ${project.pages.length + 1}`,
+                  'المفهوم والقاعدة'
+                );
+                commitPages((pages) => ({
+                  pages: [...pages, hdrPg],
+                  activePageIndex: pages.length,
+                }));
+              }}
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600/15 text-sky-600 dark:text-sky-400 border border-sky-500/35 hover:bg-sky-600 hover:text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+              title="إضافة شريحة بترويسة قابلة للتعديل"
+            >
+              <LayoutTemplate className="w-3.5 h-3.5" />
+              <span>ترويسة</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const exPg = createPageFromTemplate(
+                  'exercise',
+                  `تمرين ${project.pages.length + 1}`,
+                  project
+                );
+                commitPages((pages) => ({
+                  pages: [...pages, exPg],
+                  activePageIndex: pages.length,
+                }));
+              }}
+              className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/35 hover:bg-emerald-600 hover:text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+              title="إضافة شريحة تمرين وحل"
+            >
+              <PenTool className="w-3.5 h-3.5" />
+              <span>تمرين</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openEditMetaModal}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456] text-xs font-bold whitespace-nowrap cursor-pointer"
+              title="تعديل اسم الدرس والمادة والوحدة والشريحة"
+            >
+              <Pencil className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">تعديل الاسم</span>
             </button>
 
             <button
@@ -4876,18 +5567,6 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           </div>
         </div>
       )}
-
-      {/* Measuring Tools Overlays */}
-      <RulerWidget
-        state={ruler}
-        onChange={(p) => setRuler((prev) => ({ ...prev, ...p }))}
-        onClose={() => setRuler((prev) => ({ ...prev, visible: false }))}
-      />
-      <ProtractorWidget
-        state={protractor}
-        onChange={(p) => setProtractor((prev) => ({ ...prev, ...p }))}
-        onClose={() => setProtractor((prev) => ({ ...prev, visible: false }))}
-      />
 
       {/* Teacher Timer & Calculator */}
       <TeacherGadgets
@@ -5244,6 +5923,176 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               >
                 <Check className="w-4 h-4" />
                 <span>تصدير وحفظ PPTX</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Edit Lesson & Slide Metadata Modal */}
+      {editMetaOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+          onClick={() => setEditMetaOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700 p-5 space-y-3.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold font-display">
+                تعديل بيانات الدرس والشريحة الحالية
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditMetaOpen(false)}
+                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  اسم الدرس
+                </label>
+                <input
+                  type="text"
+                  value={metaTitle}
+                  onChange={(e) => setMetaTitle(e.target.value)}
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    المادة
+                  </label>
+                  <input
+                    type="text"
+                    value={metaSubject}
+                    onChange={(e) => setMetaSubject(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الصف
+                  </label>
+                  <input
+                    type="text"
+                    value={metaGrade}
+                    onChange={(e) => setMetaGrade(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الوحدة
+                  </label>
+                  <input
+                    type="text"
+                    value={metaUnit}
+                    onChange={(e) => setMetaUnit(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    الأستاذ
+                  </label>
+                  <input
+                    type="text"
+                    value={metaTeacher}
+                    onChange={(e) => setMetaTeacher(e.target.value)}
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  اسم الشريحة الحالية
+                </label>
+                <input
+                  type="text"
+                  value={metaPageTitle}
+                  onChange={(e) => setMetaPageTitle(e.target.value)}
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2"
+                />
+              </div>
+              <label className="flex items-center gap-2 pt-1 cursor-pointer text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={metaSyncSlides}
+                  onChange={(e) => setMetaSyncSlides(e.target.checked)}
+                  className="accent-amber-500 w-4 h-4"
+                />
+                <span>تحديث العنوان والبيانات داخل نصوص الغلاف والترويسة تلقائياً</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditMetaOpen(false)}
+                className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextTitle = metaTitle.trim() || project.title;
+                  const nextGrade = metaGrade.trim();
+                  const nextSubject = metaSubject.trim();
+                  const nextUnit = metaUnit.trim();
+                  const nextTeacher = metaTeacher.trim();
+                  const pairs: [string, string][] = [
+                    [project.title, nextTitle],
+                    [project.unit, nextUnit],
+                    [project.teacher, nextTeacher],
+                    [project.subject, nextSubject],
+                    [project.grade, nextGrade],
+                  ].filter(([o, n]) => Boolean(o && n && o !== n)) as [string, string][];
+
+                  const nextPages = project.pages.map((pg, idx) => {
+                    const updatedTitle =
+                      idx === activePageIdx && metaPageTitle.trim()
+                        ? metaPageTitle.trim()
+                        : pg.title;
+                    if (!metaSyncSlides || pairs.length === 0) {
+                      return updatedTitle !== pg.title ? { ...pg, title: updatedTitle } : pg;
+                    }
+                    const nextElements = pg.elements.map((el) => {
+                      if (el.type !== 'text') return el;
+                      let html = el.html;
+                      for (const [oldVal, newVal] of pairs) {
+                        if (html.includes(oldVal)) {
+                          html = html.split(oldVal).join(newVal);
+                        }
+                      }
+                      return html !== el.html ? { ...el, html } : el;
+                    });
+                    return { ...pg, title: updatedTitle, elements: nextElements };
+                  });
+
+                  onUpdateProject({
+                    ...project,
+                    title: nextTitle,
+                    grade: nextGrade,
+                    subject: nextSubject,
+                    unit: nextUnit,
+                    teacher: nextTeacher,
+                    pages: nextPages,
+                    updatedAt: Date.now(),
+                  });
+                  setEditMetaOpen(false);
+                  onToast('تم تحديث بيانات الدرس والشريحة', 'success');
+                }}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>حفظ التعديلات</span>
               </button>
             </div>
           </div>

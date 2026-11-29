@@ -1,5 +1,6 @@
 import {
   AppSettings,
+  BackupPayload,
   Folder,
   LessonProject,
   MediaAsset,
@@ -206,4 +207,50 @@ export const StudioDB = {
   async saveSettings(value: AppSettings): Promise<void> {
     await putInStore(STORES.settings, { id: 'app_settings', value });
   },
+
+  // Full / Single Lesson Backup
+  async exportBackup(): Promise<BackupPayload> {
+    const [projects, folders, media, settings] = await Promise.all([
+      this.listProjects(),
+      this.listFolders(),
+      this.listMedia(),
+      this.loadSettings(),
+    ]);
+    return {
+      version: 1,
+      app: 'MathBoardStudio',
+      exportedAt: Date.now(),
+      projects,
+      folders,
+      media,
+      settings,
+    };
+  },
+
+  async importBackup(
+    payload: BackupPayload
+  ): Promise<{ projectsCount: number; foldersCount: number; mediaCount: number }> {
+    const folders = Array.isArray(payload.folders) ? payload.folders : [];
+    const projects = Array.isArray(payload.projects) ? payload.projects : [];
+    const media = Array.isArray(payload.media) ? payload.media : [];
+
+    for (const f of folders) {
+      if (f && f.id && f.name) await this.saveFolder(f);
+    }
+    for (const p of projects) {
+      if (p && p.id && Array.isArray(p.pages)) await this.saveProject(p);
+    }
+    for (const m of media) {
+      if (m && m.id && m.dataUrl) await this.saveMedia(m);
+    }
+    if (payload.settings && typeof payload.settings === 'object') {
+      await this.saveSettings({ ...DEFAULT_SETTINGS, ...payload.settings });
+    }
+    return {
+      projectsCount: projects.length,
+      foldersCount: folders.length,
+      mediaCount: media.length,
+    };
+  },
 };
+

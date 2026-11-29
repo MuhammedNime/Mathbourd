@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class MainActivity extends BridgeActivity {
     private static final int STORAGE_REQ_CODE = 1042;
+    private static final int MEDIA_REQ_CODE = 1043;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +89,37 @@ public class MainActivity extends BridgeActivity {
 
     private class AndroidSaveBridge {
         private final Map<String, File> pendingFiles = new ConcurrentHashMap<>();
+
+        @JavascriptInterface
+        public boolean hasMediaPermissions() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+            boolean hasCam = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean hasMic = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            return hasCam && hasMic;
+        }
+
+        @JavascriptInterface
+        public boolean ensureMediaPermissions() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+            List<String> needed = new ArrayList<>();
+            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.CAMERA);
+            }
+            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.RECORD_AUDIO);
+            }
+            if (needed.isEmpty()) return true;
+            runOnUiThread(() -> ActivityCompat.requestPermissions(
+                    MainActivity.this,
+                    needed.toArray(new String[0]),
+                    MEDIA_REQ_CODE
+            ));
+            return false;
+        }
 
         @JavascriptInterface
         public String beginSaveFile(String fileName) {
@@ -205,6 +237,9 @@ public class MainActivity extends BridgeActivity {
                     return "shared";
                 }
             } catch (Exception ignored) {
+            }
+            if (temp.exists()) {
+                temp.delete();
             }
             return "";
         }
