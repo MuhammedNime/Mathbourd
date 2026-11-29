@@ -93,7 +93,7 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
   return (
     <div
       dir="rtl"
-      className="fixed bottom-4 left-4 z-50 w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5"
+      className="fixed bottom-4 left-4 z-[60] w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5"
     >
       {/* Header */}
       <div className="flex items-center justify-between">

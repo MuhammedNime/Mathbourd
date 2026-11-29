@@ -1946,6 +1946,49 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     stepRevealActive,
   ]);
 
+  // Wait for Android runtime permissions BEFORE invoking getUserMedia so BridgeWebChromeClient doesn't collide
+  const requestAndroidMediaPermissionsIfNeeded = async (): Promise<boolean> => {
+    const bridge = (
+      window as unknown as {
+        AndroidNativeSave?: {
+          hasMediaPermissions?: () => boolean;
+          ensureMediaPermissions?: () => boolean;
+        };
+      }
+    ).AndroidNativeSave;
+    if (!bridge?.ensureMediaPermissions) return true;
+    try {
+      if (bridge.hasMediaPermissions?.()) return true;
+    } catch {
+      return true;
+    }
+
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const w = window as unknown as {
+        __mbsOnAndroidMediaPerm?: (ok: boolean) => void;
+      };
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (w.__mbsOnAndroidMediaPerm) delete w.__mbsOnAndroidMediaPerm;
+        resolve(ok);
+      };
+      w.__mbsOnAndroidMediaPerm = (ok: boolean) => done(Boolean(ok));
+      const timer = window.setTimeout(
+        () => done(Boolean(bridge.hasMediaPermissions?.())),
+        20000
+      );
+      try {
+        const alreadyOk = bridge.ensureMediaPermissions?.();
+        if (alreadyOk) done(true);
+      } catch {
+        done(true);
+      }
+    });
+  };
+
   // Camera Control
   const toggleCamera = async (facingOverride?: 'user' | 'environment') => {
     const targetFacing = facingOverride ?? cameraConfig.facing;
@@ -1955,29 +1998,51 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       setCameraConfig((c) => ({ ...c, active: false }));
       return;
     }
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getUserMedia !== 'function'
+    ) {
+      onToast(
+        'الكاميرا غير متوفرة في هذا المتصفح أو يحتاج السياق إلى اتصال آمن HTTPS.',
+        'error'
+      );
+      return;
+    }
     try {
-      (
-        window as unknown as {
-          AndroidNativeSave?: { ensureMediaPermissions?: () => boolean };
-        }
-      ).AndroidNativeSave?.ensureMediaPermissions?.();
+      await requestAndroidMediaPermissionsIfNeeded();
       if (cameraStream) {
         cameraStream.getTracks().forEach((t) => t.stop());
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: targetFacing },
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: targetFacing },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
       setCameraStream(stream);
       setCameraConfig((c) => ({ ...c, active: true, facing: targetFacing }));
       onToast('تم تشغيل كاميرا المعلم', 'success');
-    } catch {
-      onToast('تعذر الوصول للكاميرا. تأكد من منح الإذن في المتصفح.', 'error');
+    } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        onToast('تم رفض إذن الكاميرا. اسمح بالوصول من إعدادات المتصفح أو التطبيق.', 'error');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        onToast('لم يتم العثور على كاميرا متصلة بهذا الجهاز.', 'error');
+      } else {
+        onToast('تعذر الوصول للكاميرا. تأكد من عدم استخدامها في تطبيق آخر.', 'error');
+      }
     }
   };
 
   useEffect(() => {
-    if (camVideoRef.current) {
-      camVideoRef.current.srcObject = cameraStream;
+    const vid = camVideoRef.current;
+    if (!vid) return;
+    vid.srcObject = cameraStream;
+    if (cameraStream) {
+      vid.play?.().catch(() => {});
     }
   }, [cameraStream, cameraConfig.active]);
 
@@ -2125,17 +2190,19 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   // Recording Studio (Board Canvas+Cam+Mic OR Full DisplayMedia) with configurable countdown & cached compositor
   const startRecording = async () => {
     if (isRecording || recCountdown !== null) return;
+    if (typeof MediaRecorder === 'undefined') {
+      onToast('هذا المتصفح لا يدعم تسجيل الفيديو المباشر (MediaRecorder).', 'error');
+      return;
+    }
     const preTracks: MediaStreamTrack[] = [];
+    const wasPresentationMode = presentationMode;
+    let enteredCleanMode = false;
     try {
       const width = recQuality === '1080p' ? 1920 : 1280;
       const height = recQuality === '1080p' ? 1080 : 720;
 
       // 1. Acquire permissions BEFORE countdown so OS prompts never cut into 3-2-1
-      (
-        window as unknown as {
-          AndroidNativeSave?: { ensureMediaPermissions?: () => boolean };
-        }
-      ).AndroidNativeSave?.ensureMediaPermissions?.();
+      await requestAndroidMediaPermissionsIfNeeded();
       let displayStream: MediaStream | null = null;
       if (recordSource === 'screen' && navigator.mediaDevices?.getDisplayMedia) {
         displayStream = await navigator.mediaDevices.getDisplayMedia({
@@ -2146,25 +2213,32 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       }
 
       let micAudioTrack: MediaStreamTrack | null = null;
-      try {
-        const mic = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-        micAudioTrack = mic.getAudioTracks()[0] ?? null;
-        if (micAudioTrack) {
-          micAudioTrack.enabled = !micMuted;
-          preTracks.push(micAudioTrack);
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.mediaDevices &&
+        typeof navigator.mediaDevices.getUserMedia === 'function'
+      ) {
+        try {
+          const mic = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          });
+          micAudioTrack = mic.getAudioTracks()[0] ?? null;
+          if (micAudioTrack) {
+            micAudioTrack.enabled = !micMuted;
+            preTracks.push(micAudioTrack);
+          }
+        } catch {
+          onToast('تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.', 'info');
         }
-      } catch {
-        onToast('تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.', 'info');
       }
 
       // 2. Prepare clean board mode before recording starts
       if (cleanRecordMode) {
+        enteredCleanMode = true;
         setSelectedIds([]);
         setSelectedStrokeId(null);
         setEditingTextId(null);
@@ -2179,6 +2253,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         for (let n = recCountdownSec; n >= 1; n--) {
           if (recCountdownCancelRef.current) {
             preTracks.forEach((t) => t.stop());
+            if (enteredCleanMode && !wasPresentationMode) {
+              setPresentationMode(false);
+            }
             return;
           }
           setRecCountdown(n);
@@ -2188,6 +2265,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         setRecCountdown(null);
         if (recCountdownCancelRef.current) {
           preTracks.forEach((t) => t.stop());
+          if (enteredCleanMode && !wasPresentationMode) {
+            setPresentationMode(false);
+          }
           return;
         }
         playCountdownBeep(true);
@@ -2206,6 +2286,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         const compCanvas = document.createElement('canvas');
         compCanvas.width = width;
         compCanvas.height = height;
+        if (typeof compCanvas.captureStream !== 'function') {
+          throw new Error('captureStream_unsupported');
+        }
         const cctx = compCanvas.getContext('2d');
         if (cctx) {
           cctx.imageSmoothingEnabled = true;
@@ -2236,6 +2319,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         let lastStaticKey = '';
         let lastElementsRef: BoardElement[] | null = null;
         let lastDrawTime = 0;
+        let lastCompositeTime = 0;
         let lastOverlayKey = '';
         inkDirtyRef.current = true;
 
@@ -2358,11 +2442,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           const overlayChanged = overlayKey !== lastOverlayKey;
           lastOverlayKey = overlayKey;
 
-          // Skip GPU/CPU frame composite completely when the board is idle
-          if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged) {
+          // Keep steady MediaRecorder frames even when board is idle (heartbeat every 450ms)
+          const heartbeatDue = now - lastCompositeTime >= 450;
+          if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged && !heartbeatDue) {
             return;
           }
           inkDirtyRef.current = false;
+          lastCompositeTime = now;
 
           // Fast blit of cached static slide layer
           cctx.drawImage(staticCanvas, 0, 0);
@@ -2455,33 +2541,51 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       }
 
       const tracks = [...videoStream.getTracks()];
+      const hasAudioTrack = Boolean(micAudioTrack) || tracks.some((t) => t.kind === 'audio');
       if (micAudioTrack) {
         micTrackRef.current = micAudioTrack;
         tracks.push(micAudioTrack);
       }
 
-      // Prioritize VP8 / H264 before VP9 — VP9 software encoding lags Android tablets, high bitrate keeps handwriting & math razor sharp
-      const preferredTypes = [
-        'video/webm;codecs=vp8,opus',
-        'video/webm;codecs=h264,opus',
-        'video/webm',
-        'video/mp4',
-        'video/webm;codecs=vp9,opus',
-      ];
-      const mimeType =
-        (typeof MediaRecorder !== 'undefined' &&
+      // Match codecs strictly to available tracks (never require opus when recording video-only)
+      const preferredTypes = hasAudioTrack
+        ? [
+            'video/webm;codecs=vp8,opus',
+            'video/webm;codecs=h264,opus',
+            'video/webm',
+            'video/mp4',
+            'video/webm;codecs=vp9,opus',
+          ]
+        : [
+            'video/webm;codecs=vp8',
+            'video/webm;codecs=h264',
+            'video/webm',
+            'video/mp4',
+            'video/webm;codecs=vp9',
+          ];
+      const detectedMime =
         typeof MediaRecorder.isTypeSupported === 'function'
           ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t))
-          : undefined) || 'video/webm';
+          : undefined;
+      const mediaStream = new MediaStream(tracks);
       let recorder: MediaRecorder;
       try {
-        recorder = new MediaRecorder(new MediaStream(tracks), {
-          mimeType,
-          videoBitsPerSecond: recQuality === '1080p' ? 8_000_000 : 4_500_000,
-        });
+        recorder = detectedMime
+          ? new MediaRecorder(mediaStream, {
+              mimeType: detectedMime,
+              videoBitsPerSecond: recQuality === '1080p' ? 8_000_000 : 4_500_000,
+            })
+          : new MediaRecorder(mediaStream);
       } catch {
-        recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
+        try {
+          recorder = detectedMime
+            ? new MediaRecorder(mediaStream, { mimeType: detectedMime })
+            : new MediaRecorder(mediaStream);
+        } catch {
+          recorder = new MediaRecorder(mediaStream);
+        }
       }
+      const actualMime = recorder.mimeType || detectedMime || 'video/webm';
       recChunksRef.current = [];
       recTracksRef.current = tracks;
       recElapsedRef.current = 0;
@@ -2509,7 +2613,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         if (recTimerRef.current) clearInterval(recTimerRef.current);
         wakeLockRef.current?.release?.().catch(() => {});
         wakeLockRef.current = null;
-        const blob = new Blob(recChunksRef.current, { type: mimeType });
+        const blob = new Blob(recChunksRef.current, { type: actualMime });
         recTracksRef.current.forEach((t) => t.stop());
         recTracksRef.current = [];
         micTrackRef.current = null;
@@ -2529,7 +2633,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         onSaveVideo({
           id: makeId('vid'),
           title: `${projectRef.current.title} - ${new Date().toLocaleTimeString('ar-EG')}`,
-          mimeType,
+          mimeType: actualMime,
           blob,
           durationSec: Math.max(1, recElapsedRef.current),
           width,
@@ -2542,6 +2646,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
       mediaRecorderRef.current = recorder;
       recorder.start(1000);
+      inkDirtyRef.current = true;
       setIsRecording(true);
       setIsPaused(false);
       recTimerRef.current = window.setInterval(() => {
@@ -2549,10 +2654,18 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         setRecSeconds(recElapsedRef.current);
       }, 1000);
       onToast('بدأ تسجيل الدرس الآن', 'success');
-    } catch {
+    } catch (err) {
+      if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
       preTracks.forEach((t) => t.stop());
       setRecCountdown(null);
-      onToast('تعذر بدء التسجيل. تحقق من صلاحيات الكاميرا أو الشاشة.', 'error');
+      if (enteredCleanMode && !wasPresentationMode) {
+        setPresentationMode(false);
+      }
+      const msg =
+        err instanceof Error && err.message === 'captureStream_unsupported'
+          ? 'متصفح هذا الجهاز لا يدعم التقاط الفيديو من السبورة.'
+          : 'تعذر بدء التسجيل. تحقق من صلاحيات الميكروفون أو الشاشة أو جرّب جودة 720p.';
+      onToast(msg, 'error');
     }
   };
 
@@ -2919,19 +3032,35 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </button>
           </div>
 
-          {/* Left/End: Recording, Export, Present */}
+          {/* Left/End: Camera, Recording, Export, Present */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => toggleCamera()}
+              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
+                cameraConfig.active
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]'
+              }`}
+              title="تشغيل أو إيقاف كاميرا المعلم مباشرة"
+            >
+              <Camera className="w-4 h-4" />
+              <span className="hidden sm:inline">كاميرا</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setRecPanelOpen((v) => !v)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
                 isRecording
                   ? 'bg-red-600 text-white'
+                  : recPanelOpen
+                  ? 'bg-amber-500 text-slate-950 font-extrabold'
                   : 'bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]'
               }`}
               title="استوديو تسجيل الدرس والكاميرا"
             >
-              <Video className="w-4 h-4 text-red-500" />
+              <Video className={`w-4 h-4 ${isRecording || recPanelOpen ? '' : 'text-red-500'}`} />
               <span>{isRecording ? 'جاري التسجيل' : 'تسجيل'}</span>
             </button>
 

@@ -1,7 +1,7 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PdfImportModal-Bf86XRmG.js","assets/index-Dw1UA1d5.js","assets/index-DM6J5y52.css","assets/MediaLibraryModal-Jjq3tYa0.js","assets/loader-circle-BEplS4rV.js","assets/PptxImportModal-By0Hb_jC.js","assets/type-E2cplJe8.js","assets/pptxEngine-CuAQ4co2.js"])))=>i.map(i=>d[i]);
-import { A as _objectSpread2, B as exportProjectPdf, C as Check, D as createLessonCoverPage, E as createHeaderSlidePage, F as drawEquationElementOnContext, H as renderPageToDataUrl, I as drawGeometryElementOnContext, L as drawGridOnCanvas, O as createPageFromTemplate, P as downloadPagePng, R as drawStrokeOnContext, S as Compass, T as createLucideIcon, U as roundRectPath, V as getPageBgHex, W as __vitePreload, X as __toESM, _ as Image$1, a as Trash2, b as Download, c as Sigma, d as Plus, f as Play, h as Moon, i as Triangle, k as makeId, m as PenTool, n as X, o as Sun, p as Pencil, q as require_react, s as Square, t as require_jsx_runtime, u as Presentation, v as Grid3x3, w as BookOpen, x as Copy, y as Film, z as drawTextElementOnContext } from "./index-Dw1UA1d5.js";
-import { MediaLibraryModal, t as FileText } from "./MediaLibraryModal-Jjq3tYa0.js";
-import { n as Shapes, r as ListOrdered, t as Type } from "./type-E2cplJe8.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PdfImportModal-2_jPlb7M.js","assets/index-_MZEJz_k.js","assets/index-DxMC9Gwd.css","assets/MediaLibraryModal-DXwibsYm.js","assets/loader-circle-vbhYDaDR.js","assets/PptxImportModal-DEUp_Nnm.js","assets/type-BDuzP8WM.js","assets/pptxEngine-Cq9IwvhX.js"])))=>i.map(i=>d[i]);
+import { A as _objectSpread2, B as exportProjectPdf, C as Check, D as createLessonCoverPage, E as createHeaderSlidePage, F as drawEquationElementOnContext, H as renderPageToDataUrl, I as drawGeometryElementOnContext, L as drawGridOnCanvas, O as createPageFromTemplate, P as downloadPagePng, R as drawStrokeOnContext, S as Compass, T as createLucideIcon, U as roundRectPath, V as getPageBgHex, W as __vitePreload, X as __toESM, _ as Image$1, a as Trash2, b as Download, c as Sigma, d as Plus, f as Play, h as Moon, i as Triangle, k as makeId, m as PenTool, n as X, o as Sun, p as Pencil, q as require_react, s as Square, t as require_jsx_runtime, u as Presentation, v as Grid3x3, w as BookOpen, x as Copy, y as Film, z as drawTextElementOnContext } from "./index-_MZEJz_k.js";
+import { MediaLibraryModal, t as FileText } from "./MediaLibraryModal-DXwibsYm.js";
+import { n as Shapes, r as ListOrdered, t as Type } from "./type-BDuzP8WM.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -30351,7 +30351,7 @@ var RecordingStudioPanel = ({ open, onClose, recordSource, onChangeRecordSource,
 	const canDisplayMedia = typeof navigator !== "undefined" && Boolean((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getDisplayMedia);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		dir: "rtl",
-		className: "fixed bottom-4 left-4 z-50 w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5",
+		className: "fixed bottom-4 left-4 z-[60] w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-between",
@@ -30846,8 +30846,8 @@ var TeacherGadgets = ({ showTimer, onCloseTimer, showCalc, onCloseCalc }) => {
 	})] });
 };
 // src/components/board/BoardWorkspace.tsx
-var PdfImportModal = import_react.lazy(() => __vitePreload(() => import("./PdfImportModal-Bf86XRmG.js").then((m) => ({ default: m.PdfImportModal })), __vite__mapDeps([0,1,2,3,4])));
-var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-By0Hb_jC.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([5,1,2,4,6,7])));
+var PdfImportModal = import_react.lazy(() => __vitePreload(() => import("./PdfImportModal-2_jPlb7M.js").then((m) => ({ default: m.PdfImportModal })), __vite__mapDeps([0,1,2,3,4])));
+var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-DEUp_Nnm.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([5,1,2,4,6,7])));
 var PEN_COLORS = [
 	"#0f172a",
 	"#0284c7",
@@ -32253,6 +32253,38 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 		setCurrentPageRevealStep,
 		stepRevealActive
 	]);
+	const requestAndroidMediaPermissionsIfNeeded = async () => {
+		const bridge = window.AndroidNativeSave;
+		if (!(bridge === null || bridge === void 0 ? void 0 : bridge.ensureMediaPermissions)) return true;
+		try {
+			var _bridge$hasMediaPermi;
+			if ((_bridge$hasMediaPermi = bridge.hasMediaPermissions) === null || _bridge$hasMediaPermi === void 0 ? void 0 : _bridge$hasMediaPermi.call(bridge)) return true;
+		} catch (_unused4) {
+			return true;
+		}
+		return new Promise((resolve) => {
+			let settled = false;
+			const w = window;
+			const done = (ok) => {
+				if (settled) return;
+				settled = true;
+				clearTimeout(timer);
+				if (w.__mbsOnAndroidMediaPerm) delete w.__mbsOnAndroidMediaPerm;
+				resolve(ok);
+			};
+			w.__mbsOnAndroidMediaPerm = (ok) => done(Boolean(ok));
+			const timer = window.setTimeout(() => {
+				var _bridge$hasMediaPermi2;
+				return done(Boolean((_bridge$hasMediaPermi2 = bridge.hasMediaPermissions) === null || _bridge$hasMediaPermi2 === void 0 ? void 0 : _bridge$hasMediaPermi2.call(bridge)));
+			}, 2e4);
+			try {
+				var _bridge$ensureMediaPe;
+				if ((_bridge$ensureMediaPe = bridge.ensureMediaPermissions) === null || _bridge$ensureMediaPe === void 0 ? void 0 : _bridge$ensureMediaPe.call(bridge)) done(true);
+			} catch (_unused5) {
+				done(true);
+			}
+		});
+	};
 	const toggleCamera = async (facingOverride) => {
 		const targetFacing = facingOverride !== null && facingOverride !== void 0 ? facingOverride : cameraConfig.facing;
 		if (cameraStream && !facingOverride) {
@@ -32261,23 +32293,40 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 			setCameraConfig((c) => _objectSpread2(_objectSpread2({}, c), {}, { active: false }));
 			return;
 		}
+		if (typeof navigator === "undefined" || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+			onToast("الكاميرا غير متوفرة في هذا المتصفح أو يحتاج السياق إلى اتصال آمن HTTPS.", "error");
+			return;
+		}
 		try {
-			var _AndroidNativeSave, _AndroidNativeSave$en;
-			(_AndroidNativeSave = window.AndroidNativeSave) === null || _AndroidNativeSave === void 0 || (_AndroidNativeSave$en = _AndroidNativeSave.ensureMediaPermissions) === null || _AndroidNativeSave$en === void 0 || _AndroidNativeSave$en.call(_AndroidNativeSave);
+			await requestAndroidMediaPermissionsIfNeeded();
 			if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
-			const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing } });
+			let stream;
+			try {
+				stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing } });
+			} catch (_unused6) {
+				stream = await navigator.mediaDevices.getUserMedia({ video: true });
+			}
 			setCameraStream(stream);
 			setCameraConfig((c) => _objectSpread2(_objectSpread2({}, c), {}, {
 				active: true,
 				facing: targetFacing
 			}));
 			onToast("تم تشغيل كاميرا المعلم", "success");
-		} catch (_unused4) {
-			onToast("تعذر الوصول للكاميرا. تأكد من منح الإذن في المتصفح.", "error");
+		} catch (err) {
+			const name = err instanceof Error ? err.name : "";
+			if (name === "NotAllowedError" || name === "PermissionDeniedError") onToast("تم رفض إذن الكاميرا. اسمح بالوصول من إعدادات المتصفح أو التطبيق.", "error");
+			else if (name === "NotFoundError" || name === "DevicesNotFoundError") onToast("لم يتم العثور على كاميرا متصلة بهذا الجهاز.", "error");
+			else onToast("تعذر الوصول للكاميرا. تأكد من عدم استخدامها في تطبيق آخر.", "error");
 		}
 	};
 	(0, import_react.useEffect)(() => {
-		if (camVideoRef.current) camVideoRef.current.srcObject = cameraStream;
+		const vid = camVideoRef.current;
+		if (!vid) return;
+		vid.srcObject = cameraStream;
+		if (cameraStream) {
+			var _vid$play;
+			(_vid$play = vid.play) === null || _vid$play === void 0 || _vid$play.call(vid).catch(() => {});
+		}
 	}, [cameraStream, cameraConfig.active]);
 	(0, import_react.useEffect)(() => {
 		return () => {
@@ -32315,7 +32364,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 			osc.start();
 			osc.stop(ctx.currentTime + .17);
 			setTimeout(() => ctx.close().catch(() => {}), 260);
-		} catch (_unused5) {}
+		} catch (_unused7) {}
 	};
 	const cancelRecordingCountdown = () => {
 		recCountdownCancelRef.current = true;
@@ -32405,12 +32454,18 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 	};
 	const startRecording = async () => {
 		if (isRecording || recCountdown !== null) return;
+		if (typeof MediaRecorder === "undefined") {
+			onToast("هذا المتصفح لا يدعم تسجيل الفيديو المباشر (MediaRecorder).", "error");
+			return;
+		}
 		const preTracks = [];
+		const wasPresentationMode = presentationMode;
+		let enteredCleanMode = false;
 		try {
-			var _AndroidNativeSave2, _AndroidNativeSave2$e, _navigator$mediaDevic;
+			var _navigator$mediaDevic;
 			const width = recQuality === "1080p" ? 1920 : 1280;
 			const height = recQuality === "1080p" ? 1080 : 720;
-			(_AndroidNativeSave2 = window.AndroidNativeSave) === null || _AndroidNativeSave2 === void 0 || (_AndroidNativeSave2$e = _AndroidNativeSave2.ensureMediaPermissions) === null || _AndroidNativeSave2$e === void 0 || _AndroidNativeSave2$e.call(_AndroidNativeSave2);
+			await requestAndroidMediaPermissionsIfNeeded();
 			let displayStream = null;
 			if (recordSource === "screen" && ((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getDisplayMedia)) {
 				displayStream = await navigator.mediaDevices.getDisplayMedia({
@@ -32423,7 +32478,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				displayStream.getTracks().forEach((t) => preTracks.push(t));
 			}
 			let micAudioTrack = null;
-			try {
+			if (typeof navigator !== "undefined" && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") try {
 				var _mic$getAudioTracks$;
 				micAudioTrack = (_mic$getAudioTracks$ = (await navigator.mediaDevices.getUserMedia({ audio: {
 					echoCancellation: true,
@@ -32434,10 +32489,11 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 					micAudioTrack.enabled = !micMuted;
 					preTracks.push(micAudioTrack);
 				}
-			} catch (_unused6) {
+			} catch (_unused8) {
 				onToast("تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.", "info");
 			}
 			if (cleanRecordMode) {
+				enteredCleanMode = true;
 				setSelectedIds([]);
 				setSelectedStrokeId(null);
 				setEditingTextId(null);
@@ -32450,6 +32506,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				for (let n = recCountdownSec; n >= 1; n--) {
 					if (recCountdownCancelRef.current) {
 						preTracks.forEach((t) => t.stop());
+						if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
 						return;
 					}
 					setRecCountdown(n);
@@ -32459,6 +32516,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				setRecCountdown(null);
 				if (recCountdownCancelRef.current) {
 					preTracks.forEach((t) => t.stop());
+					if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
 					return;
 				}
 				playCountdownBeep(true);
@@ -32469,6 +32527,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				const compCanvas = document.createElement("canvas");
 				compCanvas.width = width;
 				compCanvas.height = height;
+				if (typeof compCanvas.captureStream !== "function") throw new Error("captureStream_unsupported");
 				const cctx = compCanvas.getContext("2d");
 				if (cctx) {
 					cctx.imageSmoothingEnabled = true;
@@ -32495,6 +32554,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				let lastStaticKey = "";
 				let lastElementsRef = null;
 				let lastDrawTime = 0;
+				let lastCompositeTime = 0;
 				let lastOverlayKey = "";
 				inkDirtyRef.current = true;
 				const drawFrame = (now = performance.now()) => {
@@ -32580,8 +32640,10 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 					const overlayKey = `${curtainActiveRef.current ? curtainPercentRef.current : -1}|${hasCam ? `${camCfg.xPct}-${camCfg.yPct}-${camCfg.size}-${camCfg.shape}` : "nocam"}|${geoToolsKey}`;
 					const overlayChanged = overlayKey !== lastOverlayKey;
 					lastOverlayKey = overlayKey;
-					if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged) return;
+					const heartbeatDue = now - lastCompositeTime >= 450;
+					if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged && !heartbeatDue) return;
 					inkDirtyRef.current = false;
+					lastCompositeTime = now;
 					cctx.drawImage(staticCanvas, 0, 0);
 					cctx.save();
 					cctx.translate(padX, padY);
@@ -32633,26 +32695,40 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				videoStream = compCanvas.captureStream(24);
 			}
 			const tracks = [...videoStream.getTracks()];
+			const hasAudioTrack = Boolean(micAudioTrack) || tracks.some((t) => t.kind === "audio");
 			if (micAudioTrack) {
 				micTrackRef.current = micAudioTrack;
 				tracks.push(micAudioTrack);
 			}
-			const mimeType = (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function" ? [
+			const preferredTypes = hasAudioTrack ? [
 				"video/webm;codecs=vp8,opus",
 				"video/webm;codecs=h264,opus",
 				"video/webm",
 				"video/mp4",
 				"video/webm;codecs=vp9,opus"
-			].find((t) => MediaRecorder.isTypeSupported(t)) : void 0) || "video/webm";
+			] : [
+				"video/webm;codecs=vp8",
+				"video/webm;codecs=h264",
+				"video/webm",
+				"video/mp4",
+				"video/webm;codecs=vp9"
+			];
+			const detectedMime = typeof MediaRecorder.isTypeSupported === "function" ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t)) : void 0;
+			const mediaStream = new MediaStream(tracks);
 			let recorder;
 			try {
-				recorder = new MediaRecorder(new MediaStream(tracks), {
-					mimeType,
+				recorder = detectedMime ? new MediaRecorder(mediaStream, {
+					mimeType: detectedMime,
 					videoBitsPerSecond: recQuality === "1080p" ? 8e6 : 45e5
-				});
-			} catch (_unused7) {
-				recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
+				}) : new MediaRecorder(mediaStream);
+			} catch (_unused9) {
+				try {
+					recorder = detectedMime ? new MediaRecorder(mediaStream, { mimeType: detectedMime }) : new MediaRecorder(mediaStream);
+				} catch (_unused10) {
+					recorder = new MediaRecorder(mediaStream);
+				}
 			}
+			const actualMime = recorder.mimeType || detectedMime || "video/webm";
 			recChunksRef.current = [];
 			recTracksRef.current = tracks;
 			recElapsedRef.current = 0;
@@ -32660,7 +32736,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 			try {
 				const wl = navigator.wakeLock;
 				if (wl) wakeLockRef.current = await wl.request("screen");
-			} catch (_unused8) {}
+			} catch (_unused11) {}
 			recorder.ondataavailable = (ev) => {
 				if (ev.data && ev.data.size > 0) recChunksRef.current.push(ev.data);
 			};
@@ -32670,7 +32746,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				if (recTimerRef.current) clearInterval(recTimerRef.current);
 				(_wakeLockRef$current2 = wakeLockRef.current) === null || _wakeLockRef$current2 === void 0 || (_wakeLockRef$current3 = _wakeLockRef$current2.release) === null || _wakeLockRef$current3 === void 0 || _wakeLockRef$current3.call(_wakeLockRef$current2).catch(() => {});
 				wakeLockRef.current = null;
-				const blob = new Blob(recChunksRef.current, { type: mimeType });
+				const blob = new Blob(recChunksRef.current, { type: actualMime });
 				recTracksRef.current.forEach((t) => t.stop());
 				recTracksRef.current = [];
 				micTrackRef.current = null;
@@ -32688,7 +32764,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				onSaveVideo({
 					id: makeId("vid"),
 					title: `${projectRef.current.title} - ${(/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG")}`,
-					mimeType,
+					mimeType: actualMime,
 					blob,
 					durationSec: Math.max(1, recElapsedRef.current),
 					width,
@@ -32700,6 +32776,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 			};
 			mediaRecorderRef.current = recorder;
 			recorder.start(1e3);
+			inkDirtyRef.current = true;
 			setIsRecording(true);
 			setIsPaused(false);
 			recTimerRef.current = window.setInterval(() => {
@@ -32707,10 +32784,12 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 				setRecSeconds(recElapsedRef.current);
 			}, 1e3);
 			onToast("بدأ تسجيل الدرس الآن", "success");
-		} catch (_unused9) {
+		} catch (err) {
+			if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
 			preTracks.forEach((t) => t.stop());
 			setRecCountdown(null);
-			onToast("تعذر بدء التسجيل. تحقق من صلاحيات الكاميرا أو الشاشة.", "error");
+			if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
+			onToast(err instanceof Error && err.message === "captureStream_unsupported" ? "متصفح هذا الجهاز لا يدعم التقاط الفيديو من السبورة." : "تعذر بدء التسجيل. تحقق من صلاحيات الميكروفون أو الشاشة أو جرّب جودة 720p.", "error");
 		}
 	};
 	const togglePauseResume = () => {
@@ -33019,10 +33098,20 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
+								onClick: () => toggleCamera(),
+								className: `flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${cameraConfig.active ? "bg-sky-600 text-white" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"}`,
+								title: "تشغيل أو إيقاف كاميرا المعلم مباشرة",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: "كاميرا"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
 								onClick: () => setRecPanelOpen((v) => !v),
-								className: `flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${isRecording ? "bg-red-600 text-white" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"}`,
+								className: `flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${isRecording ? "bg-red-600 text-white" : recPanelOpen ? "bg-amber-500 text-slate-950 font-extrabold" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"}`,
 								title: "استوديو تسجيل الدرس والكاميرا",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Video, { className: "w-4 h-4 text-red-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRecording ? "جاري التسجيل" : "تسجيل" })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Video, { className: `w-4 h-4 ${isRecording || recPanelOpen ? "" : "text-red-500"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRecording ? "جاري التسجيل" : "تسجيل" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative",
@@ -33990,7 +34079,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 														requestAnimationFrame(() => {
 															try {
 																node.focus();
-															} catch (_unused10) {}
+															} catch (_unused12) {}
 														});
 													}
 												} else if (node.dataset.editingInit) delete node.dataset.editingInit;
@@ -34327,7 +34416,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 									curtainDragRef.current = false;
 									try {
 										e.currentTarget.releasePointerCapture(e.pointerId);
-									} catch (_unused11) {}
+									} catch (_unused13) {}
 								}
 							},
 							onPointerDown: (e) => e.stopPropagation(),
@@ -34348,7 +34437,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 									curtainDragRef.current = false;
 									try {
 										e.currentTarget.releasePointerCapture(e.pointerId);
-									} catch (_unused12) {}
+									} catch (_unused14) {}
 								},
 								className: "mt-2 px-5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold cursor-ns-resize shadow-lg flex items-center gap-2 touch-none",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelTopClose, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اسحب الستارة للأسفل للكشف تدريجياً" })]
@@ -35310,7 +35399,7 @@ var BoardWorkspace = ({ project, settings, media, videosCount, initialPresentati
 									setPptxExportOpen(false);
 									try {
 										const { exportProjectPptx } = await __vitePreload(async () => {
-											const { exportProjectPptx } = await import("./pptxEngine-CuAQ4co2.js");
+											const { exportProjectPptx } = await import("./pptxEngine-Cq9IwvhX.js");
 											return { exportProjectPptx };
 										}, __vite__mapDeps([7,1,2]));
 										const res = await exportProjectPptx(project, { scope: pptxScope });

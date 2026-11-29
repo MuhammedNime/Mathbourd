@@ -1,6 +1,6 @@
 ;
 (function () {
-  System.register(["./index-legacy-CwTNwInl.js"], function (_export, _context) {
+  System.register(["./index-legacy-D8iO1qqU.js"], function (_export, _context) {
     "use strict";
 
     var createLucideIcon, __iconNode, LoaderCircle;

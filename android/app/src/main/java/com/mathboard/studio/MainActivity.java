@@ -87,6 +87,23 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == MEDIA_REQ_CODE && getBridge() != null && getBridge().getWebView() != null) {
+            boolean hasCam = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            final boolean granted = hasCam && hasMic;
+            WebView webView = getBridge().getWebView();
+            webView.post(() -> webView.evaluateJavascript(
+                    "window.__mbsOnAndroidMediaPerm && window.__mbsOnAndroidMediaPerm(" + granted + ");",
+                    null
+            ));
+        }
+    }
+
     private class AndroidSaveBridge {
         private final Map<String, File> pendingFiles = new ConcurrentHashMap<>();
 

@@ -34,7 +34,7 @@
   function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
   function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
   function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-  System.register(["./index-legacy-CwTNwInl.js", "./MediaLibraryModal-legacy-CwhtusLG.js", "./type-legacy-DWZ32L7K.js"], function (_export, _context) {
+  System.register(["./index-legacy-D8iO1qqU.js", "./MediaLibraryModal-legacy-muXvdvy8.js", "./type-legacy-Ch3ownMy.js"], function (_export, _context) {
     "use strict";
 
     var _objectSpread2, exportProjectPdf, Check, createLessonCoverPage, createHeaderSlidePage, drawEquationElementOnContext, renderPageToDataUrl, drawGeometryElementOnContext, drawGridOnCanvas, createPageFromTemplate, downloadPagePng, drawStrokeOnContext, Compass, createLucideIcon, roundRectPath, getPageBgHex, __vitePreload, __toESM, Image$1, Trash2, Download, Sigma, Plus, Play, Moon, Triangle, makeId, PenTool, X, Sun, Pencil, require_react, Square, require_jsx_runtime, Presentation, Grid3x3, BookOpen, Copy, Film, drawTextElementOnContext, MediaLibraryModal, FileText, Shapes, ListOrdered, Type, __iconNode$49, ArrowDown, __iconNode$48, ArrowRight, __iconNode$47, ArrowUp, __iconNode$46, Bell, __iconNode$45, Bold, __iconNode$44, Calculator, __iconNode$43, Camera, __iconNode$42, ChevronDown, __iconNode$41, ChevronLeft, __iconNode$40, ChevronRight, __iconNode$39, ChevronUp, __iconNode$38, CircleDot, __iconNode$37, Circle, __iconNode$36, ClipboardPaste, __iconNode$35, Clock, __iconNode$34, Delete, __iconNode$33, Eraser, __iconNode$32, EyeOff, __iconNode$31, Eye, __iconNode$30, GripHorizontal, __iconNode$29, Hand, __iconNode$28, Highlighter, __iconNode$27, LayoutTemplate, __iconNode$26, LockOpen, __iconNode$25, Lock, __iconNode$24, Maximize2, __iconNode$23, Maximize, __iconNode$22, MicOff, __iconNode$21, Mic, __iconNode$20, MousePointer2, __iconNode$19, PanelLeft, __iconNode$18, PanelTopClose, __iconNode$17, Pause, __iconNode$16, RectangleHorizontal, __iconNode$15, Redo2, __iconNode$14, RefreshCw, __iconNode$13, RotateCcw, __iconNode$12, RotateCw, __iconNode$11, Ruler, __iconNode$10, Sparkles, __iconNode$9, TextAlignCenter, __iconNode$8, TextAlignEnd, __iconNode$7, TextAlignStart, __iconNode$6, Timer, __iconNode$5, TriangleAlert, __iconNode$4, Undo2, __iconNode$3, VideoOff, __iconNode$2, Video, __iconNode$1, ZoomIn, __iconNode, ZoomOut, import_react, ParseError, uppercase, hyphenate, ESCAPE_LOOKUP, ESCAPE_REGEX, escape, _getBaseElem, characterNodesTypes, isCharacterBox, protocolFromUrl, SETTINGS_SCHEMA, Settings, Style, D, Dc, T, Tc, S, Sc, SS, SSc, styles, _sup, _sub, _fracNum, _fracDen, _cramp, text$1, Style$1, scriptData, allBlocks, doubleBrushStroke, hLinePad, sqrtMain, sqrtSize1, sqrtSize2, sqrtSize3, sqrtSize4, phasePath, sqrtTall, sqrtPath, innerPath, path, tallDelim, DocumentFragment, ptPerUnit, relativeUnit, validUnit, calculateSize, makeEm, createClass, cssStyleToString, initNode, _toNode, invalidAttributeNameRegex, _toMarkup, Span, Anchor, Img, iCombinations, SymbolNode, SvgNode, PathNode, LineNode, hasHtmlDomChildren, fontMetricsData, sigmasAndXis, extraCharacterMap, fontMetricsBySizeIndex, symbols, math, text, main, ams, accent, bin, close, inner, mathord, op, open, punct, rel, spacing, textord, ligatures, mathTextSymbols, i, ch, textSymbols, _i, _ch, letters, _i2, _ch2, wideChar, _i3, _ch3, _i4, _ch4, extraLatin, _i5, _ch5, boldUpright, italic, boldItalic, script, noFont, fraktur, doubleStruck, boldFraktur, sansSerif, boldSansSerif, italicSansSerif, monospace, wideLatinLetterData, wideNumeralData, wideCharacterFont, lookupSymbol, makeSymbol, mathsym, boldSymbol, makeOrd, canCombine, tryCombineChars, sizeElementFromChildren, makeSpan, makeSvgSpan, makeLineSpan, makeAnchor, makeFragment, wrapFragment, getVListChildrenAndDepth, makeVList, makeGlue, retrieveTextFontName, fontMap, svgData, staticSvg, thinspace, mediumspace, thickspace, spacings, tightSpacings, _functions, _htmlGroupBuilders, _mathmlGroupBuilders, normalizeArgument, ordargument, binLeftCanceller, binRightCanceller, styleMap$1, DomEnum, buildExpression$1, _traverseNonSpaceNodes, checkPartialGroup, _getOutermostNode, getTypeOfDomTree, makeNullDelimiter, buildGroup$1, MathNode, TextNode, SpaceNode, noVariantSymbols, rowLikeTypes, makeText, makeRow, mathFontVariants, getVariant, buildExpression, buildExpressionRow, buildGroup, sizeStyleMap, sizeMultipliers, sizeAtStyle, Options, optionsFromSettings, displayWrap, buildTree, buildHTMLTree, stretchyCodePoint, stretchyMathML, katexImagesData, wideAccentLabels, stretchySvg, stretchyEnclose, atomList, nonAtomList, Atoms, NonAtoms, _getBaseSymbol2, htmlBuilder$a, mathmlBuilder$9, NON_STRETCHY_ACCENT_REGEX, paddedNode, binrelClass, cdArrowFunctionName, newCell, isStartOfArrow, isLabelEnd, htmlBuilder$8, mathmlBuilder$7, globalMap, checkControlSequence, getRHS, letCommand, getMetrics, styleWrap, centerSpan, makeSmallDelim, mathrmSize, makeLargeDelim, makeGlyphSpan, makeInner, lapInEms, lap, verts, doubleVerts, makeStackedDelim, vbPad, emPad, sqrtSvg, makeSqrtImage, stackLargeDelimiters, stackAlwaysDelimiters, stackNeverDelimiters, sizeToMaxHeight, makeSizedDelim, stackNeverDelimiterSequence, stackAlwaysDelimiterSequence, stackLargeDelimiterSequence, delimTypeToFont, traverseSequence, makeCustomSizedDelim, makeLeftRightDelim, delimiterSizes, delimiters, htmlBuilder$7, mathmlBuilder$6, _environments, _macros, SourceLocation, Token, validateAmsEnvironmentContext, gatherEnvironments, htmlBuilder$6, alignMap, mathmlBuilder$5, alignedHandler, environments, htmlBuilder$5, mathmlBuilder$4, fontAliases, htmlBuilder$4, mathmlBuilder$3, wrapWithStyle, stylArray, delimFromValue, htmlBuilder$3, mathmlBuilder$2, sizeData, chooseMathStyle, assembleSupSub, noSuccessor, htmlBuilder$2, mathmlBuilder$1, singleCharBigOps, singleCharIntegrals, htmlBuilder$1, mathmlBuilder, handler, sizeFuncs, htmlBuilder, styleMap, htmlBuilderDelegate, defaultVariant, cssSpace, regularSpace, pad, textFontFamilies, textFontWeights, textFontShapes, optionsWithFont, makeVerb, functions, spaceRegexString, controlWordRegexString, controlSymbolRegexString, controlWordWhitespaceRegexString, controlSpaceRegexString, combiningDiacriticalMarkString, combiningDiacriticalMarksEndRegex, tokenRegexString, Lexer, Namespace, macros, digitToNumber, newcommand, dotsByToken, dotsbGroups, spaceAfterDots, latexRaiseA, braketHelper, implicitCommands, MacroExpander, unicodeSubRegEx, uSubsAndSups, unicodeAccents, unicodeSymbols, Parser, parseTree, render, renderToString, generateParseTree, renderError, renderToDomTree, renderToHTMLTree, version, __domTree, katex, import_jsx_runtime, GeometryRenderer, RulerWidget, ProtractorWidget, CompassWidget, SetSquareWidget, TABS, QUICK_KEYPAD, EQ_COLORS, EQ_BG_PRESETS, EquationEditorModal, RecordingStudioPanel, TeacherGadgets, PdfImportModal, PptxImportModal, PEN_COLORS, DOCK_COLORS, DOCK_WIDTHS, MATH_PALETTE_SYMBOLS, GEOMETRY_CATALOG, BACKGROUNDS, BoardWorkspace;
@@ -17411,7 +17411,7 @@
           var canDisplayMedia = typeof navigator !== "undefined" && Boolean((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getDisplayMedia);
           return /* @__PURE__ */(0, import_jsx_runtime.jsxs)("div", {
             dir: "rtl",
-            className: "fixed bottom-4 left-4 z-50 w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5",
+            className: "fixed bottom-4 left-4 z-[60] w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5",
             children: [/* @__PURE__ */(0, import_jsx_runtime.jsxs)("div", {
               className: "flex items-center justify-between",
               children: [/* @__PURE__ */(0, import_jsx_runtime.jsxs)("div", {
@@ -17965,7 +17965,7 @@
         }; // src/components/board/BoardWorkspace.tsx
         PdfImportModal = import_react.lazy(function () {
           return __vitePreload(function () {
-            return _context.import("./PdfImportModal-legacy-BJyqxwcu.js").then(function (m) {
+            return _context.import("./PdfImportModal-legacy-91TiqUBA.js").then(function (m) {
               return {
                 default: m.PdfImportModal
               };
@@ -17974,7 +17974,7 @@
         });
         PptxImportModal = import_react.lazy(function () {
           return __vitePreload(function () {
-            return _context.import("./PptxImportModal-legacy-CayptBqX.js").then(function (m) {
+            return _context.import("./PptxImportModal-legacy-Bq9OtB5v.js").then(function (m) {
               return {
                 default: m.PptxImportModal
               };
@@ -19872,15 +19872,73 @@
               window.removeEventListener("keyup", onKeyUp);
             };
           }, [activePageIdx, copySelected, currentRevealStep, deleteSelected, handleRedo, handleUndo, onUpdateProject, pageMaxStep, pasteClipboard, presentationMode, setCurrentPageRevealStep, stepRevealActive]);
-          var toggleCamera = /*#__PURE__*/function () {
-            var _ref177 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(facingOverride) {
-              var targetFacing, _AndroidNativeSave, _AndroidNativeSave$en, stream, _t2;
+          var requestAndroidMediaPermissionsIfNeeded = /*#__PURE__*/function () {
+            var _ref177 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+              var bridge, _bridge$hasMediaPermi, _t2;
               return _regenerator().w(function (_context5) {
                 while (1) switch (_context5.p = _context5.n) {
                   case 0:
+                    bridge = window.AndroidNativeSave;
+                    if (bridge === null || bridge === void 0 ? void 0 : bridge.ensureMediaPermissions) {
+                      _context5.n = 1;
+                      break;
+                    }
+                    return _context5.a(2, true);
+                  case 1:
+                    _context5.p = 1;
+                    if (!((_bridge$hasMediaPermi = bridge.hasMediaPermissions) === null || _bridge$hasMediaPermi === void 0 ? void 0 : _bridge$hasMediaPermi.call(bridge))) {
+                      _context5.n = 2;
+                      break;
+                    }
+                    return _context5.a(2, true);
+                  case 2:
+                    _context5.n = 4;
+                    break;
+                  case 3:
+                    _context5.p = 3;
+                    _t2 = _context5.v;
+                    return _context5.a(2, true);
+                  case 4:
+                    return _context5.a(2, new Promise(function (resolve) {
+                      var settled = false;
+                      var w = window;
+                      var done = function done(ok) {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        if (w.__mbsOnAndroidMediaPerm) delete w.__mbsOnAndroidMediaPerm;
+                        resolve(ok);
+                      };
+                      w.__mbsOnAndroidMediaPerm = function (ok) {
+                        return done(Boolean(ok));
+                      };
+                      var timer = window.setTimeout(function () {
+                        var _bridge$hasMediaPermi2;
+                        return done(Boolean((_bridge$hasMediaPermi2 = bridge.hasMediaPermissions) === null || _bridge$hasMediaPermi2 === void 0 ? void 0 : _bridge$hasMediaPermi2.call(bridge)));
+                      }, 2e4);
+                      try {
+                        var _bridge$ensureMediaPe;
+                        if ((_bridge$ensureMediaPe = bridge.ensureMediaPermissions) === null || _bridge$ensureMediaPe === void 0 ? void 0 : _bridge$ensureMediaPe.call(bridge)) done(true);
+                      } catch (_unused5) {
+                        done(true);
+                      }
+                    }));
+                }
+              }, _callee3, null, [[1, 3]]);
+            }));
+            return function requestAndroidMediaPermissionsIfNeeded() {
+              return _ref177.apply(this, arguments);
+            };
+          }();
+          var toggleCamera = /*#__PURE__*/function () {
+            var _ref178 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(facingOverride) {
+              var targetFacing, stream, name, _t3, _t4;
+              return _regenerator().w(function (_context6) {
+                while (1) switch (_context6.p = _context6.n) {
+                  case 0:
                     targetFacing = facingOverride !== null && facingOverride !== void 0 ? facingOverride : cameraConfig.facing;
                     if (!(cameraStream && !facingOverride)) {
-                      _context5.n = 1;
+                      _context6.n = 1;
                       break;
                     }
                     cameraStream.getTracks().forEach(function (t) {
@@ -19892,21 +19950,43 @@
                         active: false
                       });
                     });
-                    return _context5.a(2);
+                    return _context6.a(2);
                   case 1:
-                    _context5.p = 1;
-                    (_AndroidNativeSave = window.AndroidNativeSave) === null || _AndroidNativeSave === void 0 || (_AndroidNativeSave$en = _AndroidNativeSave.ensureMediaPermissions) === null || _AndroidNativeSave$en === void 0 || _AndroidNativeSave$en.call(_AndroidNativeSave);
+                    if (!(typeof navigator === "undefined" || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function")) {
+                      _context6.n = 2;
+                      break;
+                    }
+                    onToast("الكاميرا غير متوفرة في هذا المتصفح أو يحتاج السياق إلى اتصال آمن HTTPS.", "error");
+                    return _context6.a(2);
+                  case 2:
+                    _context6.p = 2;
+                    _context6.n = 3;
+                    return requestAndroidMediaPermissionsIfNeeded();
+                  case 3:
                     if (cameraStream) cameraStream.getTracks().forEach(function (t) {
                       return t.stop();
                     });
-                    _context5.n = 2;
+                    _context6.p = 4;
+                    _context6.n = 5;
                     return navigator.mediaDevices.getUserMedia({
                       video: {
                         facingMode: targetFacing
                       }
                     });
-                  case 2:
-                    stream = _context5.v;
+                  case 5:
+                    stream = _context6.v;
+                    _context6.n = 8;
+                    break;
+                  case 6:
+                    _context6.p = 6;
+                    _t3 = _context6.v;
+                    _context6.n = 7;
+                    return navigator.mediaDevices.getUserMedia({
+                      video: true
+                    });
+                  case 7:
+                    stream = _context6.v;
+                  case 8:
                     setCameraStream(stream);
                     setCameraConfig(function (c) {
                       return _objectSpread2(_objectSpread2({}, c), {}, {
@@ -19915,23 +19995,30 @@
                       });
                     });
                     onToast("تم تشغيل كاميرا المعلم", "success");
-                    _context5.n = 4;
+                    _context6.n = 10;
                     break;
-                  case 3:
-                    _context5.p = 3;
-                    _t2 = _context5.v;
-                    onToast("تعذر الوصول للكاميرا. تأكد من منح الإذن في المتصفح.", "error");
-                  case 4:
-                    return _context5.a(2);
+                  case 9:
+                    _context6.p = 9;
+                    _t4 = _context6.v;
+                    name = _t4 instanceof Error ? _t4.name : "";
+                    if (name === "NotAllowedError" || name === "PermissionDeniedError") onToast("تم رفض إذن الكاميرا. اسمح بالوصول من إعدادات المتصفح أو التطبيق.", "error");else if (name === "NotFoundError" || name === "DevicesNotFoundError") onToast("لم يتم العثور على كاميرا متصلة بهذا الجهاز.", "error");else onToast("تعذر الوصول للكاميرا. تأكد من عدم استخدامها في تطبيق آخر.", "error");
+                  case 10:
+                    return _context6.a(2);
                 }
-              }, _callee3, null, [[1, 3]]);
+              }, _callee4, null, [[4, 6], [2, 9]]);
             }));
             return function toggleCamera(_x) {
-              return _ref177.apply(this, arguments);
+              return _ref178.apply(this, arguments);
             };
           }();
           (0, import_react.useEffect)(function () {
-            if (camVideoRef.current) camVideoRef.current.srcObject = cameraStream;
+            var vid = camVideoRef.current;
+            if (!vid) return;
+            vid.srcObject = cameraStream;
+            if (cameraStream) {
+              var _vid$play;
+              (_vid$play = vid.play) === null || _vid$play === void 0 || _vid$play.call(vid).catch(function () {});
+            }
           }, [cameraStream, cameraConfig.active]);
           (0, import_react.useEffect)(function () {
             return function () {
@@ -19978,7 +20065,7 @@
               setTimeout(function () {
                 return ctx.close().catch(function () {});
               }, 260);
-            } catch (_unused5) {}
+            } catch (_unused7) {}
           };
           var cancelRecordingCountdown = function cancelRecordingCountdown() {
             recCountdownCancelRef.current = true;
@@ -20077,28 +20164,39 @@
             window.addEventListener("pointercancel", _onUp5);
           };
           var startRecording = /*#__PURE__*/function () {
-            var _ref178 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
-              var preTracks, _AndroidNativeSave2, _AndroidNativeSave2$e, _navigator$mediaDevic, width, height, displayStream, micAudioTrack, _mic$getAudioTracks$, n, videoStream, compCanvas, cctx, staticCanvas, sctx, lastStaticKey, lastElementsRef, lastDrawTime, lastOverlayKey, _drawFrame, tracks, mimeType, recorder, wl, _t3, _t4, _t5, _t6, _t7, _t8;
-              return _regenerator().w(function (_context6) {
-                while (1) switch (_context6.p = _context6.n) {
+            var _ref179 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+              var preTracks, wasPresentationMode, enteredCleanMode, _navigator$mediaDevic, width, height, displayStream, micAudioTrack, _mic$getAudioTracks$, n, videoStream, compCanvas, cctx, staticCanvas, sctx, lastStaticKey, lastElementsRef, lastDrawTime, lastCompositeTime, lastOverlayKey, _drawFrame, tracks, hasAudioTrack, preferredTypes, detectedMime, mediaStream, recorder, actualMime, wl, _t5, _t6, _t7, _t8, _t9, _t0;
+              return _regenerator().w(function (_context7) {
+                while (1) switch (_context7.p = _context7.n) {
                   case 0:
                     if (!(isRecording || recCountdown !== null)) {
-                      _context6.n = 1;
+                      _context7.n = 1;
                       break;
                     }
-                    return _context6.a(2);
+                    return _context7.a(2);
                   case 1:
+                    if (!(typeof MediaRecorder === "undefined")) {
+                      _context7.n = 2;
+                      break;
+                    }
+                    onToast("هذا المتصفح لا يدعم تسجيل الفيديو المباشر (MediaRecorder).", "error");
+                    return _context7.a(2);
+                  case 2:
                     preTracks = [];
-                    _context6.p = 2;
+                    wasPresentationMode = presentationMode;
+                    enteredCleanMode = false;
+                    _context7.p = 3;
                     width = recQuality === "1080p" ? 1920 : 1280;
                     height = recQuality === "1080p" ? 1080 : 720;
-                    (_AndroidNativeSave2 = window.AndroidNativeSave) === null || _AndroidNativeSave2 === void 0 || (_AndroidNativeSave2$e = _AndroidNativeSave2.ensureMediaPermissions) === null || _AndroidNativeSave2$e === void 0 || _AndroidNativeSave2$e.call(_AndroidNativeSave2);
+                    _context7.n = 4;
+                    return requestAndroidMediaPermissionsIfNeeded();
+                  case 4:
                     displayStream = null;
                     if (!(recordSource === "screen" && ((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getDisplayMedia))) {
-                      _context6.n = 4;
+                      _context7.n = 6;
                       break;
                     }
-                    _context6.n = 3;
+                    _context7.n = 5;
                     return navigator.mediaDevices.getDisplayMedia({
                       video: {
                         width: width,
@@ -20106,15 +20204,19 @@
                       },
                       audio: true
                     });
-                  case 3:
-                    displayStream = _context6.v;
+                  case 5:
+                    displayStream = _context7.v;
                     displayStream.getTracks().forEach(function (t) {
                       return preTracks.push(t);
                     });
-                  case 4:
+                  case 6:
                     micAudioTrack = null;
-                    _context6.p = 5;
-                    _context6.n = 6;
+                    if (!(typeof navigator !== "undefined" && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function")) {
+                      _context7.n = 13;
+                      break;
+                    }
+                    _context7.p = 7;
+                    _context7.n = 8;
                     return navigator.mediaDevices.getUserMedia({
                       audio: {
                         echoCancellation: true,
@@ -20122,38 +20224,39 @@
                         autoGainControl: true
                       }
                     });
-                  case 6:
-                    _t4 = _mic$getAudioTracks$ = _context6.v.getAudioTracks()[0];
-                    _t3 = _t4 !== null;
-                    if (!_t3) {
-                      _context6.n = 7;
-                      break;
-                    }
-                    _t3 = _mic$getAudioTracks$ !== void 0;
-                  case 7:
-                    if (!_t3) {
-                      _context6.n = 8;
-                      break;
-                    }
-                    _t5 = _mic$getAudioTracks$;
-                    _context6.n = 9;
-                    break;
                   case 8:
-                    _t5 = null;
+                    _t6 = _mic$getAudioTracks$ = _context7.v.getAudioTracks()[0];
+                    _t5 = _t6 !== null;
+                    if (!_t5) {
+                      _context7.n = 9;
+                      break;
+                    }
+                    _t5 = _mic$getAudioTracks$ !== void 0;
                   case 9:
-                    micAudioTrack = _t5;
+                    if (!_t5) {
+                      _context7.n = 10;
+                      break;
+                    }
+                    _t7 = _mic$getAudioTracks$;
+                    _context7.n = 11;
+                    break;
+                  case 10:
+                    _t7 = null;
+                  case 11:
+                    micAudioTrack = _t7;
                     if (micAudioTrack) {
                       micAudioTrack.enabled = !micMuted;
                       preTracks.push(micAudioTrack);
                     }
-                    _context6.n = 11;
+                    _context7.n = 13;
                     break;
-                  case 10:
-                    _context6.p = 10;
-                    _t6 = _context6.v;
+                  case 12:
+                    _context7.p = 12;
+                    _t8 = _context7.v;
                     onToast("تنبيه: لم يتم تفعيل الميكروفون، سيتم تسجيل الصورة فقط.", "info");
-                  case 11:
+                  case 13:
                     if (cleanRecordMode) {
+                      enteredCleanMode = true;
                       setSelectedIds([]);
                       setSelectedStrokeId(null);
                       setEditingTextId(null);
@@ -20163,50 +20266,52 @@
                     }
                     recCountdownCancelRef.current = false;
                     if (!(recCountdownSec > 0)) {
-                      _context6.n = 17;
+                      _context7.n = 19;
                       break;
                     }
                     n = recCountdownSec;
-                  case 12:
+                  case 14:
                     if (!(n >= 1)) {
-                      _context6.n = 15;
+                      _context7.n = 17;
                       break;
                     }
                     if (!recCountdownCancelRef.current) {
-                      _context6.n = 13;
+                      _context7.n = 15;
                       break;
                     }
                     preTracks.forEach(function (t) {
                       return t.stop();
                     });
-                    return _context6.a(2);
-                  case 13:
+                    if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
+                    return _context7.a(2);
+                  case 15:
                     setRecCountdown(n);
                     playCountdownBeep(false);
-                    _context6.n = 14;
+                    _context7.n = 16;
                     return new Promise(function (resolve) {
                       return window.setTimeout(resolve, 820);
                     });
-                  case 14:
+                  case 16:
                     n--;
-                    _context6.n = 12;
+                    _context7.n = 14;
                     break;
-                  case 15:
+                  case 17:
                     setRecCountdown(null);
                     if (!recCountdownCancelRef.current) {
-                      _context6.n = 16;
+                      _context7.n = 18;
                       break;
                     }
                     preTracks.forEach(function (t) {
                       return t.stop();
                     });
-                    return _context6.a(2);
-                  case 16:
+                    if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
+                    return _context7.a(2);
+                  case 18:
                     playCountdownBeep(true);
-                    _context6.n = 18;
+                    _context7.n = 20;
                     break;
-                  case 17:
-                    _context6.n = 18;
+                  case 19:
+                    _context7.n = 20;
                     return new Promise(function (resolve) {
                       return requestAnimationFrame(function () {
                         return requestAnimationFrame(function () {
@@ -20214,234 +20319,260 @@
                         });
                       });
                     });
-                  case 18:
-                    if (displayStream) videoStream = displayStream;else {
-                      compCanvas = document.createElement("canvas");
-                      compCanvas.width = width;
-                      compCanvas.height = height;
-                      cctx = compCanvas.getContext("2d");
-                      if (cctx) {
-                        cctx.imageSmoothingEnabled = true;
-                        cctx.imageSmoothingQuality = "high";
-                      }
-                      staticCanvas = document.createElement("canvas");
-                      staticCanvas.width = width;
-                      staticCanvas.height = height;
-                      sctx = staticCanvas.getContext("2d");
-                      if (sctx) {
-                        sctx.imageSmoothingEnabled = true;
-                        sctx.imageSmoothingQuality = "high";
-                      }
-                      projectRef.current.pages.forEach(function (pItem) {
-                        pItem.elements.forEach(function (el) {
-                          if (el.type === "image" && !imgCacheRef.current.has(el.src)) {
-                            var img = new Image();
-                            img.crossOrigin = "anonymous";
-                            img.src = el.src;
-                            imgCacheRef.current.set(el.src, img);
-                          }
-                        });
+                  case 20:
+                    if (!displayStream) {
+                      _context7.n = 21;
+                      break;
+                    }
+                    videoStream = displayStream;
+                    _context7.n = 23;
+                    break;
+                  case 21:
+                    compCanvas = document.createElement("canvas");
+                    compCanvas.width = width;
+                    compCanvas.height = height;
+                    if (!(typeof compCanvas.captureStream !== "function")) {
+                      _context7.n = 22;
+                      break;
+                    }
+                    throw new Error("captureStream_unsupported");
+                  case 22:
+                    cctx = compCanvas.getContext("2d");
+                    if (cctx) {
+                      cctx.imageSmoothingEnabled = true;
+                      cctx.imageSmoothingQuality = "high";
+                    }
+                    staticCanvas = document.createElement("canvas");
+                    staticCanvas.width = width;
+                    staticCanvas.height = height;
+                    sctx = staticCanvas.getContext("2d");
+                    if (sctx) {
+                      sctx.imageSmoothingEnabled = true;
+                      sctx.imageSmoothingQuality = "high";
+                    }
+                    projectRef.current.pages.forEach(function (pItem) {
+                      pItem.elements.forEach(function (el) {
+                        if (el.type === "image" && !imgCacheRef.current.has(el.src)) {
+                          var img = new Image();
+                          img.crossOrigin = "anonymous";
+                          img.src = el.src;
+                          imgCacheRef.current.set(el.src, img);
+                        }
                       });
-                      lastStaticKey = "";
-                      lastElementsRef = null;
-                      lastDrawTime = 0;
-                      lastOverlayKey = "";
-                      inkDirtyRef.current = true;
-                      _drawFrame = function drawFrame() {
-                        var now = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : performance.now();
-                        var _curProj$pages$curPro, _revealStepByPageRef$;
-                        recRafRef.current = requestAnimationFrame(_drawFrame);
-                        if (!cctx || !sctx) return;
-                        if (isPausedRef.current) return;
-                        if (now - lastDrawTime < 40) return;
-                        lastDrawTime = now;
-                        var wrap = viewportRef.current;
-                        var inkCv = inkCanvasRef.current;
-                        var laserCv = laserCanvasRef.current;
-                        var curProj = projectRef.current;
-                        var pg = (_curProj$pages$curPro = curProj.pages[curProj.activePageIndex]) !== null && _curProj$pages$curPro !== void 0 ? _curProj$pages$curPro : curProj.pages[0];
-                        var viewW = Math.max(320, (wrap === null || wrap === void 0 ? void 0 : wrap.clientWidth) || 1280);
-                        var viewH = Math.max(240, (wrap === null || wrap === void 0 ? void 0 : wrap.clientHeight) || 720);
-                        var fitScale = Math.min(width / viewW, height / viewH);
-                        var padX = (width - viewW * fitScale) / 2;
-                        var padY = (height - viewH * fitScale) / 2;
-                        var activeReveal = stepRevealActiveRef.current;
-                        var pageStep = (_revealStepByPageRef$ = revealStepByPageRef.current[pg.id]) !== null && _revealStepByPageRef$ !== void 0 ? _revealStepByPageRef$ : 0;
-                        var readyImgs = 0;
-                        var _iterator11 = _createForOfIteratorHelper(pg.elements),
-                          _step11;
+                    });
+                    lastStaticKey = "";
+                    lastElementsRef = null;
+                    lastDrawTime = 0;
+                    lastCompositeTime = 0;
+                    lastOverlayKey = "";
+                    inkDirtyRef.current = true;
+                    _drawFrame = function drawFrame() {
+                      var now = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : performance.now();
+                      var _curProj$pages$curPro, _revealStepByPageRef$;
+                      recRafRef.current = requestAnimationFrame(_drawFrame);
+                      if (!cctx || !sctx) return;
+                      if (isPausedRef.current) return;
+                      if (now - lastDrawTime < 40) return;
+                      lastDrawTime = now;
+                      var wrap = viewportRef.current;
+                      var inkCv = inkCanvasRef.current;
+                      var laserCv = laserCanvasRef.current;
+                      var curProj = projectRef.current;
+                      var pg = (_curProj$pages$curPro = curProj.pages[curProj.activePageIndex]) !== null && _curProj$pages$curPro !== void 0 ? _curProj$pages$curPro : curProj.pages[0];
+                      var viewW = Math.max(320, (wrap === null || wrap === void 0 ? void 0 : wrap.clientWidth) || 1280);
+                      var viewH = Math.max(240, (wrap === null || wrap === void 0 ? void 0 : wrap.clientHeight) || 720);
+                      var fitScale = Math.min(width / viewW, height / viewH);
+                      var padX = (width - viewW * fitScale) / 2;
+                      var padY = (height - viewH * fitScale) / 2;
+                      var activeReveal = stepRevealActiveRef.current;
+                      var pageStep = (_revealStepByPageRef$ = revealStepByPageRef.current[pg.id]) !== null && _revealStepByPageRef$ !== void 0 ? _revealStepByPageRef$ : 0;
+                      var readyImgs = 0;
+                      var _iterator11 = _createForOfIteratorHelper(pg.elements),
+                        _step11;
+                      try {
+                        for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+                          var _el = _step11.value;
+                          if (_el.type === "image") {
+                            var _cached = imgCacheRef.current.get(_el.src);
+                            if ((_cached === null || _cached === void 0 ? void 0 : _cached.complete) && _cached.naturalWidth > 0) readyImgs++;
+                          }
+                        }
+                      } catch (err) {
+                        _iterator11.e(err);
+                      } finally {
+                        _iterator11.f();
+                      }
+                      var staticKey = "".concat(pg.id, "|").concat(pg.background, "|").concat(pg.customBgColor || "", "|").concat(curProj.viewport.x, "|").concat(curProj.viewport.y, "|").concat(curProj.viewport.zoom, "|").concat(activeReveal, "|").concat(pageStep, "|").concat(viewW, "x").concat(viewH, "|").concat(readyImgs);
+                      var staticChanged = false;
+                      if (staticKey !== lastStaticKey || pg.elements !== lastElementsRef) {
+                        lastStaticKey = staticKey;
+                        lastElementsRef = pg.elements;
+                        staticChanged = true;
+                        sctx.fillStyle = getPageBgHex(pg);
+                        sctx.fillRect(0, 0, width, height);
+                        sctx.save();
+                        sctx.translate(padX, padY);
+                        sctx.scale(fitScale, fitScale);
+                        var maxStepOnPage = pg.elements.reduce(function (m, el) {
+                          return Math.max(m, el.step || 0);
+                        }, 0);
+                        sctx.save();
+                        sctx.translate(curProj.viewport.x, curProj.viewport.y);
+                        sctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
+                        var invZ = 1 / Math.max(.1, curProj.viewport.zoom);
+                        var visLeft = (-padX / fitScale - curProj.viewport.x) * invZ - 60;
+                        var visTop = (-padY / fitScale - curProj.viewport.y) * invZ - 60;
+                        var visW = width / fitScale * invZ + 120;
+                        var visH = height / fitScale * invZ + 120;
+                        drawGridOnCanvas(sctx, pg, visW, visH, visLeft, visTop);
+                        var _iterator12 = _createForOfIteratorHelper(pg.elements),
+                          _step12;
                         try {
-                          for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
-                            var _el = _step11.value;
-                            if (_el.type === "image") {
-                              var _cached = imgCacheRef.current.get(_el.src);
-                              if ((_cached === null || _cached === void 0 ? void 0 : _cached.complete) && _cached.naturalWidth > 0) readyImgs++;
-                            }
+                          for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
+                            var el = _step12.value;
+                            if (el.hidden) continue;
+                            if (activeReveal && maxStepOnPage > 0 && (el.step || 0) > pageStep) continue;
+                            if (el.type === "image") {
+                              var cached = imgCacheRef.current.get(el.src);
+                              if (!cached) {
+                                cached = new Image();
+                                cached.crossOrigin = "anonymous";
+                                cached.src = el.src;
+                                imgCacheRef.current.set(el.src, cached);
+                              }
+                              if (cached.complete && cached.naturalWidth > 0) {
+                                sctx.save();
+                                sctx.globalAlpha = el.opacity;
+                                sctx.translate(el.x + el.width / 2, el.y + el.height / 2);
+                                sctx.rotate((el.rotation || 0) * Math.PI / 180);
+                                sctx.drawImage(cached, -el.width / 2, -el.height / 2, el.width, el.height);
+                                sctx.restore();
+                              }
+                            } else if (el.type === "text") drawTextElementOnContext(sctx, el);else if (el.type === "equation") drawEquationElementOnContext(sctx, el);else if (el.type === "geometry") drawGeometryElementOnContext(sctx, el);
                           }
                         } catch (err) {
-                          _iterator11.e(err);
+                          _iterator12.e(err);
                         } finally {
-                          _iterator11.f();
+                          _iterator12.f();
                         }
-                        var staticKey = "".concat(pg.id, "|").concat(pg.background, "|").concat(pg.customBgColor || "", "|").concat(curProj.viewport.x, "|").concat(curProj.viewport.y, "|").concat(curProj.viewport.zoom, "|").concat(activeReveal, "|").concat(pageStep, "|").concat(viewW, "x").concat(viewH, "|").concat(readyImgs);
-                        var staticChanged = false;
-                        if (staticKey !== lastStaticKey || pg.elements !== lastElementsRef) {
-                          lastStaticKey = staticKey;
-                          lastElementsRef = pg.elements;
-                          staticChanged = true;
-                          sctx.fillStyle = getPageBgHex(pg);
-                          sctx.fillRect(0, 0, width, height);
-                          sctx.save();
-                          sctx.translate(padX, padY);
-                          sctx.scale(fitScale, fitScale);
-                          var maxStepOnPage = pg.elements.reduce(function (m, el) {
-                            return Math.max(m, el.step || 0);
-                          }, 0);
-                          sctx.save();
-                          sctx.translate(curProj.viewport.x, curProj.viewport.y);
-                          sctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
-                          var invZ = 1 / Math.max(.1, curProj.viewport.zoom);
-                          var visLeft = (-padX / fitScale - curProj.viewport.x) * invZ - 60;
-                          var visTop = (-padY / fitScale - curProj.viewport.y) * invZ - 60;
-                          var visW = width / fitScale * invZ + 120;
-                          var visH = height / fitScale * invZ + 120;
-                          drawGridOnCanvas(sctx, pg, visW, visH, visLeft, visTop);
-                          var _iterator12 = _createForOfIteratorHelper(pg.elements),
-                            _step12;
-                          try {
-                            for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
-                              var el = _step12.value;
-                              if (el.hidden) continue;
-                              if (activeReveal && maxStepOnPage > 0 && (el.step || 0) > pageStep) continue;
-                              if (el.type === "image") {
-                                var cached = imgCacheRef.current.get(el.src);
-                                if (!cached) {
-                                  cached = new Image();
-                                  cached.crossOrigin = "anonymous";
-                                  cached.src = el.src;
-                                  imgCacheRef.current.set(el.src, cached);
-                                }
-                                if (cached.complete && cached.naturalWidth > 0) {
-                                  sctx.save();
-                                  sctx.globalAlpha = el.opacity;
-                                  sctx.translate(el.x + el.width / 2, el.y + el.height / 2);
-                                  sctx.rotate((el.rotation || 0) * Math.PI / 180);
-                                  sctx.drawImage(cached, -el.width / 2, -el.height / 2, el.width, el.height);
-                                  sctx.restore();
-                                }
-                              } else if (el.type === "text") drawTextElementOnContext(sctx, el);else if (el.type === "equation") drawEquationElementOnContext(sctx, el);else if (el.type === "geometry") drawGeometryElementOnContext(sctx, el);
-                            }
-                          } catch (err) {
-                            _iterator12.e(err);
-                          } finally {
-                            _iterator12.f();
-                          }
-                          sctx.restore();
-                          sctx.restore();
-                        }
-                        var hasLaser = laserPointsRef.current.length > 0;
-                        var camVid = camVideoRef.current;
-                        var camCfg = cameraConfigRef.current;
-                        var hasCam = Boolean(camCfg.active && camVid && camVid.readyState >= 2);
-                        var rSt = rulerRef.current;
-                        var pSt = protractorRef.current;
-                        var cSt = compassRef.current;
-                        var sqSt = setSquareRef.current;
-                        var geoToolsKey = "".concat(rSt.visible ? "".concat(rSt.x, ",").concat(rSt.y, ",").concat(rSt.rotation, ",").concat(rSt.scale) : "0", "|").concat(pSt.visible ? "".concat(pSt.x, ",").concat(pSt.y, ",").concat(pSt.rotation, ",").concat(pSt.scale, ",").concat(pSt.measureAngle) : "0", "|").concat(cSt.visible ? "".concat(cSt.x, ",").concat(cSt.y, ",").concat(cSt.radius, ",").concat(cSt.angle) : "0", "|").concat(sqSt.visible ? "".concat(sqSt.x, ",").concat(sqSt.y, ",").concat(sqSt.rotation, ",").concat(sqSt.scale) : "0");
-                        var overlayKey = "".concat(curtainActiveRef.current ? curtainPercentRef.current : -1, "|").concat(hasCam ? "".concat(camCfg.xPct, "-").concat(camCfg.yPct, "-").concat(camCfg.size, "-").concat(camCfg.shape) : "nocam", "|").concat(geoToolsKey);
-                        var overlayChanged = overlayKey !== lastOverlayKey;
-                        lastOverlayKey = overlayKey;
-                        if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged) return;
-                        inkDirtyRef.current = false;
-                        cctx.drawImage(staticCanvas, 0, 0);
+                        sctx.restore();
+                        sctx.restore();
+                      }
+                      var hasLaser = laserPointsRef.current.length > 0;
+                      var camVid = camVideoRef.current;
+                      var camCfg = cameraConfigRef.current;
+                      var hasCam = Boolean(camCfg.active && camVid && camVid.readyState >= 2);
+                      var rSt = rulerRef.current;
+                      var pSt = protractorRef.current;
+                      var cSt = compassRef.current;
+                      var sqSt = setSquareRef.current;
+                      var geoToolsKey = "".concat(rSt.visible ? "".concat(rSt.x, ",").concat(rSt.y, ",").concat(rSt.rotation, ",").concat(rSt.scale) : "0", "|").concat(pSt.visible ? "".concat(pSt.x, ",").concat(pSt.y, ",").concat(pSt.rotation, ",").concat(pSt.scale, ",").concat(pSt.measureAngle) : "0", "|").concat(cSt.visible ? "".concat(cSt.x, ",").concat(cSt.y, ",").concat(cSt.radius, ",").concat(cSt.angle) : "0", "|").concat(sqSt.visible ? "".concat(sqSt.x, ",").concat(sqSt.y, ",").concat(sqSt.rotation, ",").concat(sqSt.scale) : "0");
+                      var overlayKey = "".concat(curtainActiveRef.current ? curtainPercentRef.current : -1, "|").concat(hasCam ? "".concat(camCfg.xPct, "-").concat(camCfg.yPct, "-").concat(camCfg.size, "-").concat(camCfg.shape) : "nocam", "|").concat(geoToolsKey);
+                      var overlayChanged = overlayKey !== lastOverlayKey;
+                      lastOverlayKey = overlayKey;
+                      var heartbeatDue = now - lastCompositeTime >= 450;
+                      if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged && !heartbeatDue) return;
+                      inkDirtyRef.current = false;
+                      lastCompositeTime = now;
+                      cctx.drawImage(staticCanvas, 0, 0);
+                      cctx.save();
+                      cctx.translate(padX, padY);
+                      cctx.scale(fitScale, fitScale);
+                      if (inkCv && wrap && inkCv.width > 0 && inkCv.height > 0) cctx.drawImage(inkCv, 0, 0, viewW, viewH);
+                      if (laserCv && hasLaser && laserCv.width > 0 && laserCv.height > 0) cctx.drawImage(laserCv, 0, 0, viewW, viewH);
+                      if (rSt.visible || pSt.visible || cSt.visible || sqSt.visible) drawGeometricToolsOnContext(cctx, {
+                        ruler: rSt,
+                        protractor: pSt,
+                        compass: cSt,
+                        setSquare: sqSt,
+                        penColor: colorRef.current
+                      });
+                      if (curtainActiveRef.current) {
+                        var cy = curtainPercentRef.current / 100 * viewH;
                         cctx.save();
-                        cctx.translate(padX, padY);
-                        cctx.scale(fitScale, fitScale);
-                        if (inkCv && wrap && inkCv.width > 0 && inkCv.height > 0) cctx.drawImage(inkCv, 0, 0, viewW, viewH);
-                        if (laserCv && hasLaser && laserCv.width > 0 && laserCv.height > 0) cctx.drawImage(laserCv, 0, 0, viewW, viewH);
-                        if (rSt.visible || pSt.visible || cSt.visible || sqSt.visible) drawGeometricToolsOnContext(cctx, {
-                          ruler: rSt,
-                          protractor: pSt,
-                          compass: cSt,
-                          setSquare: sqSt,
-                          penColor: colorRef.current
-                        });
-                        if (curtainActiveRef.current) {
-                          var cy = curtainPercentRef.current / 100 * viewH;
-                          cctx.save();
-                          cctx.fillStyle = "rgba(15, 23, 42, 0.94)";
-                          cctx.fillRect(0, cy, viewW, viewH - cy);
-                          cctx.strokeStyle = "#f59e0b";
-                          cctx.lineWidth = 3;
-                          cctx.beginPath();
-                          cctx.moveTo(0, cy);
-                          cctx.lineTo(viewW, cy);
-                          cctx.stroke();
-                          cctx.restore();
-                        }
+                        cctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+                        cctx.fillRect(0, cy, viewW, viewH - cy);
+                        cctx.strokeStyle = "#f59e0b";
+                        cctx.lineWidth = 3;
+                        cctx.beginPath();
+                        cctx.moveTo(0, cy);
+                        cctx.lineTo(viewW, cy);
+                        cctx.stroke();
                         cctx.restore();
-                        if (hasCam && camVid) {
-                          var cw = camCfg.size === "sm" ? width * .16 : camCfg.size === "lg" ? width * .28 : width * .22;
-                          var _ch6 = camCfg.shape === "circle" ? cw : cw * 9 / 16;
-                          var margin = 28;
-                          var cx = camCfg.xPct !== void 0 ? Math.max(8, Math.min(width - cw - 8, camCfg.xPct * width)) : camCfg.corner.includes("right") ? width - cw - margin : margin;
-                          var _cy2 = camCfg.yPct !== void 0 ? Math.max(8, Math.min(height - _ch6 - 8, camCfg.yPct * height)) : camCfg.corner.includes("bottom") ? height - _ch6 - margin : margin;
-                          cctx.save();
-                          if (camCfg.shape === "circle") {
-                            cctx.beginPath();
-                            cctx.arc(cx + cw / 2, _cy2 + _ch6 / 2, cw / 2, 0, Math.PI * 2);
-                          } else roundRectPath(cctx, cx, _cy2, cw, _ch6, 14);
-                          cctx.clip();
-                          if (camCfg.mirrored) {
-                            cctx.translate(cx + cw, _cy2);
-                            cctx.scale(-1, 1);
-                            cctx.drawImage(camVid, 0, 0, cw, _ch6);
-                          } else cctx.drawImage(camVid, cx, _cy2, cw, _ch6);
-                          cctx.restore();
-                        }
-                      };
-                      _drawFrame(performance.now());
-                      videoStream = compCanvas.captureStream(24);
-                    }
+                      }
+                      cctx.restore();
+                      if (hasCam && camVid) {
+                        var cw = camCfg.size === "sm" ? width * .16 : camCfg.size === "lg" ? width * .28 : width * .22;
+                        var _ch6 = camCfg.shape === "circle" ? cw : cw * 9 / 16;
+                        var margin = 28;
+                        var cx = camCfg.xPct !== void 0 ? Math.max(8, Math.min(width - cw - 8, camCfg.xPct * width)) : camCfg.corner.includes("right") ? width - cw - margin : margin;
+                        var _cy2 = camCfg.yPct !== void 0 ? Math.max(8, Math.min(height - _ch6 - 8, camCfg.yPct * height)) : camCfg.corner.includes("bottom") ? height - _ch6 - margin : margin;
+                        cctx.save();
+                        if (camCfg.shape === "circle") {
+                          cctx.beginPath();
+                          cctx.arc(cx + cw / 2, _cy2 + _ch6 / 2, cw / 2, 0, Math.PI * 2);
+                        } else roundRectPath(cctx, cx, _cy2, cw, _ch6, 14);
+                        cctx.clip();
+                        if (camCfg.mirrored) {
+                          cctx.translate(cx + cw, _cy2);
+                          cctx.scale(-1, 1);
+                          cctx.drawImage(camVid, 0, 0, cw, _ch6);
+                        } else cctx.drawImage(camVid, cx, _cy2, cw, _ch6);
+                        cctx.restore();
+                      }
+                    };
+                    _drawFrame(performance.now());
+                    videoStream = compCanvas.captureStream(24);
+                  case 23:
                     tracks = _toConsumableArray(videoStream.getTracks());
+                    hasAudioTrack = Boolean(micAudioTrack) || tracks.some(function (t) {
+                      return t.kind === "audio";
+                    });
                     if (micAudioTrack) {
                       micTrackRef.current = micAudioTrack;
                       tracks.push(micAudioTrack);
                     }
-                    mimeType = (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function" ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=h264,opus", "video/webm", "video/mp4", "video/webm;codecs=vp9,opus"].find(function (t) {
+                    preferredTypes = hasAudioTrack ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=h264,opus", "video/webm", "video/mp4", "video/webm;codecs=vp9,opus"] : ["video/webm;codecs=vp8", "video/webm;codecs=h264", "video/webm", "video/mp4", "video/webm;codecs=vp9"];
+                    detectedMime = typeof MediaRecorder.isTypeSupported === "function" ? preferredTypes.find(function (t) {
                       return MediaRecorder.isTypeSupported(t);
-                    }) : void 0) || "video/webm";
+                    }) : void 0;
+                    mediaStream = new MediaStream(tracks);
                     try {
-                      recorder = new MediaRecorder(new MediaStream(tracks), {
-                        mimeType: mimeType,
+                      recorder = detectedMime ? new MediaRecorder(mediaStream, {
+                        mimeType: detectedMime,
                         videoBitsPerSecond: recQuality === "1080p" ? 8e6 : 45e5
-                      });
-                    } catch (_unused7) {
-                      recorder = new MediaRecorder(new MediaStream(tracks), {
-                        mimeType: mimeType
-                      });
+                      }) : new MediaRecorder(mediaStream);
+                    } catch (_unused9) {
+                      try {
+                        recorder = detectedMime ? new MediaRecorder(mediaStream, {
+                          mimeType: detectedMime
+                        }) : new MediaRecorder(mediaStream);
+                      } catch (_unused10) {
+                        recorder = new MediaRecorder(mediaStream);
+                      }
                     }
+                    actualMime = recorder.mimeType || detectedMime || "video/webm";
                     recChunksRef.current = [];
                     recTracksRef.current = tracks;
                     recElapsedRef.current = 0;
                     setRecSeconds(0);
-                    _context6.p = 19;
+                    _context7.p = 24;
                     wl = navigator.wakeLock;
                     if (!wl) {
-                      _context6.n = 21;
+                      _context7.n = 26;
                       break;
                     }
-                    _context6.n = 20;
+                    _context7.n = 25;
                     return wl.request("screen");
-                  case 20:
-                    wakeLockRef.current = _context6.v;
-                  case 21:
-                    _context6.n = 23;
+                  case 25:
+                    wakeLockRef.current = _context7.v;
+                  case 26:
+                    _context7.n = 28;
                     break;
-                  case 22:
-                    _context6.p = 22;
-                    _t7 = _context6.v;
-                  case 23:
+                  case 27:
+                    _context7.p = 27;
+                    _t9 = _context7.v;
+                  case 28:
                     recorder.ondataavailable = function (ev) {
                       if (ev.data && ev.data.size > 0) recChunksRef.current.push(ev.data);
                     };
@@ -20452,7 +20583,7 @@
                       (_wakeLockRef$current2 = wakeLockRef.current) === null || _wakeLockRef$current2 === void 0 || (_wakeLockRef$current3 = _wakeLockRef$current2.release) === null || _wakeLockRef$current3 === void 0 || _wakeLockRef$current3.call(_wakeLockRef$current2).catch(function () {});
                       wakeLockRef.current = null;
                       var blob = new Blob(recChunksRef.current, {
-                        type: mimeType
+                        type: actualMime
                       });
                       recTracksRef.current.forEach(function (t) {
                         return t.stop();
@@ -20473,7 +20604,7 @@
                       onSaveVideo({
                         id: makeId("vid"),
                         title: "".concat(projectRef.current.title, " - ").concat((/* @__PURE__ */new Date()).toLocaleTimeString("ar-EG")),
-                        mimeType: mimeType,
+                        mimeType: actualMime,
                         blob: blob,
                         durationSec: Math.max(1, recElapsedRef.current),
                         width: width,
@@ -20487,6 +20618,7 @@
                     };
                     mediaRecorderRef.current = recorder;
                     recorder.start(1e3);
+                    inkDirtyRef.current = true;
                     setIsRecording(true);
                     setIsPaused(false);
                     recTimerRef.current = window.setInterval(function () {
@@ -20494,23 +20626,25 @@
                       setRecSeconds(recElapsedRef.current);
                     }, 1e3);
                     onToast("بدأ تسجيل الدرس الآن", "success");
-                    _context6.n = 25;
+                    _context7.n = 30;
                     break;
-                  case 24:
-                    _context6.p = 24;
-                    _t8 = _context6.v;
+                  case 29:
+                    _context7.p = 29;
+                    _t0 = _context7.v;
+                    if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
                     preTracks.forEach(function (t) {
                       return t.stop();
                     });
                     setRecCountdown(null);
-                    onToast("تعذر بدء التسجيل. تحقق من صلاحيات الكاميرا أو الشاشة.", "error");
-                  case 25:
-                    return _context6.a(2);
+                    if (enteredCleanMode && !wasPresentationMode) setPresentationMode(false);
+                    onToast(_t0 instanceof Error && _t0.message === "captureStream_unsupported" ? "متصفح هذا الجهاز لا يدعم التقاط الفيديو من السبورة." : "تعذر بدء التسجيل. تحقق من صلاحيات الميكروفون أو الشاشة أو جرّب جودة 720p.", "error");
+                  case 30:
+                    return _context7.a(2);
                 }
-              }, _callee4, null, [[19, 22], [5, 10], [2, 24]]);
+              }, _callee5, null, [[24, 27], [7, 12], [3, 29]]);
             }));
             return function startRecording() {
-              return _ref178.apply(this, arguments);
+              return _ref179.apply(this, arguments);
             };
           }();
           var togglePauseResume = function togglePauseResume() {
@@ -20910,14 +21044,27 @@
                 children: [/* @__PURE__ */(0, import_jsx_runtime.jsxs)("button", {
                   type: "button",
                   onClick: function onClick() {
+                    return toggleCamera();
+                  },
+                  className: "flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ".concat(cameraConfig.active ? "bg-sky-600 text-white" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"),
+                  title: "تشغيل أو إيقاف كاميرا المعلم مباشرة",
+                  children: [/* @__PURE__ */(0, import_jsx_runtime.jsx)(Camera, {
+                    className: "w-4 h-4"
+                  }), /* @__PURE__ */(0, import_jsx_runtime.jsx)("span", {
+                    className: "hidden sm:inline",
+                    children: "كاميرا"
+                  })]
+                }), /* @__PURE__ */(0, import_jsx_runtime.jsxs)("button", {
+                  type: "button",
+                  onClick: function onClick() {
                     return setRecPanelOpen(function (v) {
                       return !v;
                     });
                   },
-                  className: "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ".concat(isRecording ? "bg-red-600 text-white" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"),
+                  className: "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ".concat(isRecording ? "bg-red-600 text-white" : recPanelOpen ? "bg-amber-500 text-slate-950 font-extrabold" : "bg-slate-100 dark:bg-[#1b2742] hover:bg-slate-200 dark:hover:bg-[#243456]"),
                   title: "استوديو تسجيل الدرس والكاميرا",
                   children: [/* @__PURE__ */(0, import_jsx_runtime.jsx)(Video, {
-                    className: "w-4 h-4 text-red-500"
+                    className: "w-4 h-4 ".concat(isRecording || recPanelOpen ? "" : "text-red-500")
                   }), /* @__PURE__ */(0, import_jsx_runtime.jsx)("span", {
                     children: isRecording ? "جاري التسجيل" : "تسجيل"
                   })]
@@ -20964,28 +21111,28 @@
                     }), /* @__PURE__ */(0, import_jsx_runtime.jsx)("button", {
                       type: "button",
                       onClick: function () {
-                        var _onClick = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
-                          var res, _t9;
-                          return _regenerator().w(function (_context7) {
-                            while (1) switch (_context7.p = _context7.n) {
+                        var _onClick = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+                          var res, _t1;
+                          return _regenerator().w(function (_context8) {
+                            while (1) switch (_context8.p = _context8.n) {
                               case 0:
                                 setExportMenuOpen(false);
-                                _context7.p = 1;
-                                _context7.n = 2;
+                                _context8.p = 1;
+                                _context8.n = 2;
                                 return downloadPagePng(page, "".concat(project.title, "_").concat(page.title));
                               case 2:
-                                res = _context7.v;
+                                res = _context8.v;
                                 onToast(res.native ? res.shared ? "تم فتح نافذة حفظ ومشاركة الصورة PNG" : "\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u0635\u0648\u0631\u0629 PNG \u0641\u064A: ".concat(res.path) : "تم تنزيل صورة PNG عالية الجودة", "success");
-                                _context7.n = 4;
+                                _context8.n = 4;
                                 break;
                               case 3:
-                                _context7.p = 3;
-                                _t9 = _context7.v;
-                                onToast(_t9 instanceof Error ? _t9.message : "تعذر تصدير صورة PNG", "error");
+                                _context8.p = 3;
+                                _t1 = _context8.v;
+                                onToast(_t1 instanceof Error ? _t1.message : "تعذر تصدير صورة PNG", "error");
                               case 4:
-                                return _context7.a(2);
+                                return _context8.a(2);
                             }
-                          }, _callee5, null, [[1, 3]]);
+                          }, _callee6, null, [[1, 3]]);
                         }));
                         function onClick() {
                           return _onClick.apply(this, arguments);
@@ -21285,10 +21432,10 @@
                       v: "left",
                       Icon: TextAlignStart,
                       title: "محاذاة يسار"
-                    }].map(function (_ref179) {
-                      var v = _ref179.v,
-                        Icon = _ref179.Icon,
-                        title = _ref179.title;
+                    }].map(function (_ref180) {
+                      var v = _ref180.v,
+                        Icon = _ref180.Icon,
+                        title = _ref180.title;
                       return /* @__PURE__ */(0, import_jsx_runtime.jsx)("button", {
                         type: "button",
                         onClick: function onClick() {
@@ -21712,27 +21859,27 @@
                 }), /* @__PURE__ */(0, import_jsx_runtime.jsx)("button", {
                   type: "button",
                   onClick: function () {
-                    var _onClick2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
-                      var res, _t0;
-                      return _regenerator().w(function (_context8) {
-                        while (1) switch (_context8.p = _context8.n) {
+                    var _onClick2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
+                      var res, _t10;
+                      return _regenerator().w(function (_context9) {
+                        while (1) switch (_context9.p = _context9.n) {
                           case 0:
-                            _context8.p = 0;
-                            _context8.n = 1;
+                            _context9.p = 0;
+                            _context9.n = 1;
                             return downloadPagePng(page, "screenshot_".concat(project.title));
                           case 1:
-                            res = _context8.v;
+                            res = _context9.v;
                             onToast(res.native ? res.shared ? "تم فتح نافذة حفظ ومشاركة لقطة الشاشة" : "\u062A\u0645 \u062D\u0641\u0638 \u0644\u0642\u0637\u0629 \u0627\u0644\u0634\u0627\u0634\u0629 \u0641\u064A: ".concat(res.path) : "تم التقاط لقطة شاشة للسبورة وحفظها", "success");
-                            _context8.n = 3;
+                            _context9.n = 3;
                             break;
                           case 2:
-                            _context8.p = 2;
-                            _t0 = _context8.v;
-                            onToast(_t0 instanceof Error ? _t0.message : "تعذر حفظ لقطة الشاشة", "error");
+                            _context9.p = 2;
+                            _t10 = _context9.v;
+                            onToast(_t10 instanceof Error ? _t10.message : "تعذر حفظ لقطة الشاشة", "error");
                           case 3:
-                            return _context8.a(2);
+                            return _context9.a(2);
                         }
-                      }, _callee6, null, [[0, 2]]);
+                      }, _callee7, null, [[0, 2]]);
                     }));
                     function onClick() {
                       return _onClick2.apply(this, arguments);
@@ -22090,7 +22237,7 @@
                               requestAnimationFrame(function () {
                                 try {
                                   node.focus();
-                                } catch (_unused10) {}
+                                } catch (_unused12) {}
                               });
                             }
                           } else if (node.dataset.editingInit) delete node.dataset.editingInit;
@@ -22548,7 +22695,7 @@
                       curtainDragRef.current = false;
                       try {
                         e.currentTarget.releasePointerCapture(e.pointerId);
-                      } catch (_unused11) {}
+                      } catch (_unused13) {}
                     }
                   },
                   onPointerDown: function onPointerDown(e) {
@@ -22571,7 +22718,7 @@
                       curtainDragRef.current = false;
                       try {
                         e.currentTarget.releasePointerCapture(e.pointerId);
-                      } catch (_unused12) {}
+                      } catch (_unused14) {}
                     },
                     className: "mt-2 px-5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold cursor-ns-resize shadow-lg flex items-center gap-2 touch-none",
                     children: [/* @__PURE__ */(0, import_jsx_runtime.jsx)(PanelTopClose, {
@@ -23647,32 +23794,32 @@
                   }), /* @__PURE__ */(0, import_jsx_runtime.jsxs)("button", {
                     type: "button",
                     onClick: function () {
-                      var _onClick3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
-                        var res, _t1;
-                        return _regenerator().w(function (_context9) {
-                          while (1) switch (_context9.p = _context9.n) {
+                      var _onClick3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
+                        var res, _t11;
+                        return _regenerator().w(function (_context0) {
+                          while (1) switch (_context0.p = _context0.n) {
                             case 0:
                               setPdfExportOpen(false);
-                              _context9.p = 1;
-                              _context9.n = 2;
+                              _context0.p = 1;
+                              _context0.n = 2;
                               return exportProjectPdf(project, {
                                 scope: pdfScope,
                                 orientation: pdfOrientation,
                                 format: pdfFormat
                               });
                             case 2:
-                              res = _context9.v;
+                              res = _context0.v;
                               onToast(res.native ? res.shared ? "تم فتح نافذة حفظ ومشاركة ملف PDF" : "\u062A\u0645 \u062D\u0641\u0638 \u0645\u0644\u0641 PDF \u0641\u064A: ".concat(res.path) : "تم تصدير وتنزيل ملف PDF بنجاح", "success");
-                              _context9.n = 4;
+                              _context0.n = 4;
                               break;
                             case 3:
-                              _context9.p = 3;
-                              _t1 = _context9.v;
-                              onToast(_t1 instanceof Error ? _t1.message : "تعذر تصدير ملف PDF", "error");
+                              _context0.p = 3;
+                              _t11 = _context0.v;
+                              onToast(_t11 instanceof Error ? _t11.message : "تعذر تصدير ملف PDF", "error");
                             case 4:
-                              return _context9.a(2);
+                              return _context0.a(2);
                           }
-                        }, _callee7, null, [[1, 3]]);
+                        }, _callee8, null, [[1, 3]]);
                       }));
                       function onClick() {
                         return _onClick3.apply(this, arguments);
@@ -23760,50 +23907,50 @@
                   }), /* @__PURE__ */(0, import_jsx_runtime.jsxs)("button", {
                     type: "button",
                     onClick: function () {
-                      var _onClick4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9() {
-                        var _yield$__vitePreload, exportProjectPptx, res, _t10;
-                        return _regenerator().w(function (_context1) {
-                          while (1) switch (_context1.p = _context1.n) {
+                      var _onClick4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee0() {
+                        var _yield$__vitePreload, exportProjectPptx, res, _t12;
+                        return _regenerator().w(function (_context10) {
+                          while (1) switch (_context10.p = _context10.n) {
                             case 0:
                               setPptxExportOpen(false);
-                              _context1.p = 1;
-                              _context1.n = 2;
-                              return __vitePreload(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
+                              _context10.p = 1;
+                              _context10.n = 2;
+                              return __vitePreload(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9() {
                                 var _yield$_context$impor, exportProjectPptx;
-                                return _regenerator().w(function (_context0) {
-                                  while (1) switch (_context0.n) {
+                                return _regenerator().w(function (_context1) {
+                                  while (1) switch (_context1.n) {
                                     case 0:
-                                      _context0.n = 1;
-                                      return _context.import("./pptxEngine-legacy-CR224QMO.js");
+                                      _context1.n = 1;
+                                      return _context.import("./pptxEngine-legacy-DNJCUvQp.js");
                                     case 1:
-                                      _yield$_context$impor = _context0.v;
+                                      _yield$_context$impor = _context1.v;
                                       exportProjectPptx = _yield$_context$impor.exportProjectPptx;
-                                      return _context0.a(2, {
+                                      return _context1.a(2, {
                                         exportProjectPptx: exportProjectPptx
                                       });
                                   }
-                                }, _callee8);
+                                }, _callee9);
                               })), void 0);
                             case 2:
-                              _yield$__vitePreload = _context1.v;
+                              _yield$__vitePreload = _context10.v;
                               exportProjectPptx = _yield$__vitePreload.exportProjectPptx;
-                              _context1.n = 3;
+                              _context10.n = 3;
                               return exportProjectPptx(project, {
                                 scope: pptxScope
                               });
                             case 3:
-                              res = _context1.v;
+                              res = _context10.v;
                               onToast(res.native ? res.shared ? "تم فتح نافذة حفظ ومشاركة PowerPoint" : "\u062A\u0645 \u062D\u0641\u0638 \u0639\u0631\u0636 PowerPoint \u0641\u064A: ".concat(res.path) : "تم تصدير وتنزيل عرض PowerPoint (.pptx) بنجاح", "success");
-                              _context1.n = 5;
+                              _context10.n = 5;
                               break;
                             case 4:
-                              _context1.p = 4;
-                              _t10 = _context1.v;
-                              onToast(_t10 instanceof Error ? _t10.message : "تعذر تصدير ملف PowerPoint", "error");
+                              _context10.p = 4;
+                              _t12 = _context10.v;
+                              onToast(_t12 instanceof Error ? _t12.message : "تعذر تصدير ملف PowerPoint", "error");
                             case 5:
-                              return _context1.a(2);
+                              return _context10.a(2);
                           }
-                        }, _callee9, null, [[1, 4]]);
+                        }, _callee0, null, [[1, 4]]);
                       }));
                       function onClick() {
                         return _onClick4.apply(this, arguments);
@@ -23954,10 +24101,10 @@
                       var nextSubject = metaSubject.trim();
                       var nextUnit = metaUnit.trim();
                       var nextTeacher = metaTeacher.trim();
-                      var pairs = [[project.title, nextTitle], [project.unit, nextUnit], [project.teacher, nextTeacher], [project.subject, nextSubject], [project.grade, nextGrade]].filter(function (_ref181) {
-                        var _ref182 = _slicedToArray(_ref181, 2),
-                          o = _ref182[0],
-                          n = _ref182[1];
+                      var pairs = [[project.title, nextTitle], [project.unit, nextUnit], [project.teacher, nextTeacher], [project.subject, nextSubject], [project.grade, nextGrade]].filter(function (_ref182) {
+                        var _ref183 = _slicedToArray(_ref182, 2),
+                          o = _ref183[0],
+                          n = _ref183[1];
                         return Boolean(o && n && o !== n);
                       });
                       var nextPages = project.pages.map(function (pg, idx) {

@@ -583,7 +583,7 @@ export default function App() {
       {toasts.length > 0 && (
         <div
           dir="rtl"
-          className="fixed top-16 left-4 z-50 flex flex-col gap-2 pointer-events-none"
+          className="fixed top-16 left-4 z-[80] flex flex-col gap-2 pointer-events-none"
         >
           {toasts.map((t) => (
             <div

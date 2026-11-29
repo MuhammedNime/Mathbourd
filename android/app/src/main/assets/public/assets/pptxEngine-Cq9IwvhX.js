@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/__vite-browser-external-BKMS4Bza.js","assets/index-Dw1UA1d5.js","assets/index-DM6J5y52.css"])))=>i.map(i=>d[i]);
-import { A as _objectSpread2, F as drawEquationElementOnContext, G as saveBlobSmart, I as drawGeometryElementOnContext, J as __commonJSMin, M as computePageBounds, N as decodeHtmlEntities, R as drawStrokeOnContext, W as __vitePreload, X as __toESM, Y as __require, k as makeId } from "./index-Dw1UA1d5.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/__vite-browser-external-DCJXXl7-.js","assets/index-_MZEJz_k.js","assets/index-DxMC9Gwd.css"])))=>i.map(i=>d[i]);
+import { A as _objectSpread2, F as drawEquationElementOnContext, G as saveBlobSmart, I as drawGeometryElementOnContext, J as __commonJSMin, M as computePageBounds, N as decodeHtmlEntities, R as drawStrokeOnContext, W as __vitePreload, X as __toESM, Y as __require, k as makeId } from "./index-_MZEJz_k.js";
 /*!
 
 JSZip v3.10.2 - A JavaScript class for generating and reading zip files
@@ -6930,8 +6930,8 @@ function encodeSlideMediaRels(layout) {
 	let fs;
 	let https;
 	const loadNodeDeps = isNode ? () => __awaiter(this, void 0, void 0, function* () {
-		({default: fs} = yield __vitePreload(() => import("./__vite-browser-external-BKMS4Bza.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
-		({default: https} = yield __vitePreload(() => import("./__vite-browser-external-BKMS4Bza.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
+		({default: fs} = yield __vitePreload(() => import("./__vite-browser-external-DCJXXl7-.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
+		({default: https} = yield __vitePreload(() => import("./__vite-browser-external-DCJXXl7-.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2])));
 	}) : () => __awaiter(this, void 0, void 0, function* () {});
 	if (isNode) loadNodeDeps();
 	const imageProms = [];
@@ -8674,7 +8674,7 @@ var PptxGenJS = class {
 				outputType
 			});
 			if (isNode) {
-				const { promises: fs } = yield __vitePreload(() => import("./__vite-browser-external-BKMS4Bza.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]));
+				const { promises: fs } = yield __vitePreload(() => import("./__vite-browser-external-DCJXXl7-.js").then((m) => /* @__PURE__ */ __toESM(m.default)), __vite__mapDeps([0,1,2]));
 				const { writeFile } = fs;
 				yield writeFile(fileName, data);
 				return fileName;
