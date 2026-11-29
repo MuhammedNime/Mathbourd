@@ -10,8 +10,13 @@ import {
   TextBoardElement,
 } from '../types/studio';
 import { makeId } from '../data/templates';
-import { decodeHtmlEntities, drawStrokeOnContext } from '../export/exportBoard';
-import { saveBlobSmart } from '../utils/nativeSave';
+import {
+  decodeHtmlEntities,
+  drawStrokeOnContext,
+  formatLatexForCanvas,
+  roundRectPath,
+} from '../export/exportBoard';
+import { saveBlobSmart, SaveBlobResult } from '../utils/nativeSave';
 
 const BOARD_W = 1600;
 const BOARD_H = 900;
@@ -118,10 +123,14 @@ function parseColorFromFill(
 
 function uint8ToDataUrl(bytes: Uint8Array, mime: string): string {
   let binary = '';
-  const chunkSize = 0x8000;
+  const chunkSize = 0x1000;
   for (let i = 0; i < bytes.length; i += chunkSize) {
-    const sub = bytes.subarray(i, i + chunkSize);
-    binary += String.fromCharCode(...sub);
+    const end = Math.min(bytes.length, i + chunkSize);
+    let chunkStr = '';
+    for (let j = i; j < end; j++) {
+      chunkStr += String.fromCharCode(bytes[j]);
+    }
+    binary += chunkStr;
   }
   return `data:${mime};base64,${btoa(binary)}`;
 }
@@ -779,7 +788,8 @@ function renderEquationToPngDataUrl(
   color: string,
   fontSize: number,
   w: number,
-  h: number
+  h: number,
+  bgColor?: string
 ): string | null {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(240, Math.round(w * 2));
@@ -787,21 +797,16 @@ function renderEquationToPngDataUrl(
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   ctx.scale(2, 2);
+  if (bgColor && bgColor !== 'transparent') {
+    ctx.fillStyle = bgColor;
+    roundRectPath(ctx, 0, 0, w, h, 10);
+    ctx.fill();
+  }
   ctx.fillStyle = color;
   ctx.font = `bold ${fontSize}px "IBM Plex Mono", "Times New Roman", serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const readable = latex
-    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
-    .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
-    .replace(/\\times/g, '×')
-    .replace(/\\div/g, '÷')
-    .replace(/\\pi/g, 'π')
-    .replace(/\\theta/g, 'θ')
-    .replace(/\\leq/g, '≤')
-    .replace(/\\geq/g, '≥')
-    .replace(/\\neq/g, '≠')
-    .replace(/[{}]/g, '');
+  const readable = formatLatexForCanvas(latex);
   ctx.fillText(readable, w / 2, h / 2, w - 16);
   return canvas.toDataURL('image/png');
 }
@@ -809,7 +814,7 @@ function renderEquationToPngDataUrl(
 export async function exportProjectPptx(
   project: LessonProject,
   options: { scope: 'current' | 'all' }
-): Promise<void> {
+): Promise<SaveBlobResult> {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9'; // 10in x 5.625in
   pptx.rtlMode = true;
@@ -898,7 +903,8 @@ export async function exportProjectPptx(
           el.color,
           el.fontSize,
           el.width,
-          el.height
+          el.height,
+          el.bgColor
         );
         if (eqPng) {
           slide.addImage({
@@ -961,7 +967,7 @@ export async function exportProjectPptx(
     '_'
   );
   const outBlob = (await pptx.write({ outputType: 'blob' })) as Blob;
-  await saveBlobSmart(
+  return saveBlobSmart(
     outBlob,
     `${safeTitle}.pptx`,
     'application/vnd.openxmlformats-officedocument.presentationml.presentation'

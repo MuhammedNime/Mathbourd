@@ -1,12 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react';
 import katex from 'katex';
-import { X, Check, Delete, RotateCcw } from 'lucide-react';
+import { X, Check, Delete, RotateCcw, Copy, AlertTriangle } from 'lucide-react';
 
 interface EquationEditorModalProps {
   initialLatex?: string;
   initialColor?: string;
   initialSize?: number;
-  onSave: (latex: string, color: string, fontSize: number) => void;
+  initialBgColor?: string;
+  onSave: (latex: string, color: string, fontSize: number, bgColor: string) => void;
   onClose: () => void;
 }
 
@@ -22,6 +23,7 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
     id: 'fractions',
     label: 'الكسور والأسس',
     items: [
+      { label: 'كسر كبير', previewLatex: '\\dfrac{a}{b}', insert: '\\dfrac{}{}', cursorBack: 3 },
       { label: 'كسر', previewLatex: '\\frac{a}{b}', insert: '\\frac{}{}', cursorBack: 3 },
       {
         label: 'كسر متداخل',
@@ -33,7 +35,7 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
       { label: 'تربيع', previewLatex: 'x^2', insert: '^{2}' },
       { label: 'تكعيب', previewLatex: 'x^3', insert: '^{3}' },
       { label: 'مؤشر سفلي', previewLatex: 'x_n', insert: '_{}', cursorBack: 1 },
-      { label: 'فوق وتحت', previewLatex: '\\overset{a}{\\underset{b}{=}}', insert: '\\overset{}{=}', cursorBack: 4 },
+      { label: 'توافيق', previewLatex: '\\binom{n}{k}', insert: '\\binom{}{}', cursorBack: 3 },
       { label: 'قوسان', previewLatex: '(x)', insert: '\\left(  \\right)', cursorBack: 8 },
     ],
   },
@@ -64,6 +66,11 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
         insert: '\\begin{cases} x + y = 5 \\\\ x - y = 1 \\end{cases}',
       },
       {
+        label: 'أسطر محاذاة',
+        previewLatex: '\\begin{aligned} a&=b \\\\ c&=d \\end{aligned}',
+        insert: '\\begin{aligned} 2x + 4 &= 10 \\\\ 2x &= 6 \\\\ x &= 3 \\end{aligned}',
+      },
+      {
         label: 'قانون عام',
         previewLatex: '\\frac{-b\\pm\\sqrt{\\Delta}}{2a}',
         insert: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
@@ -77,6 +84,8 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
       { label: 'يؤدي إلى', previewLatex: '\\Rightarrow', insert: ' \\Rightarrow ' },
       { label: 'تناسب', previewLatex: '\\frac{a}{b}=\\frac{c}{d}', insert: '\\frac{a}{b} = \\frac{c}{d}' },
       { label: 'قيمة مطلقة', previewLatex: '|x|', insert: '| |', cursorBack: 1 },
+      { label: 'تلوين جزء', previewLatex: '\\color{#dc2626}{x}', insert: '\\color{#dc2626}{}', cursorBack: 1 },
+      { label: 'نص داخل كود', previewLatex: '\\text{cm}', insert: '\\text{}', cursorBack: 1 },
     ],
   },
   {
@@ -87,14 +96,16 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
       { label: 'cos', previewLatex: '\\cos(\\theta)', insert: '\\cos()' , cursorBack: 1},
       { label: 'tan', previewLatex: '\\tan(\\theta)', insert: '\\tan()' , cursorBack: 1},
       { label: 'cot', previewLatex: '\\cot(\\theta)', insert: '\\cot()' , cursorBack: 1},
-      { label: 'زاوية', previewLatex: '\\angle ABC', insert: '\\angle ' },
+      { label: 'زاوية', previewLatex: '\\widehat{ABC}', insert: '\\widehat{}', cursorBack: 1 },
+      { label: 'قطعة مستقيمة', previewLatex: '\\overline{AB}', insert: '\\overline{}', cursorBack: 1 },
+      { label: 'رمز زاوية', previewLatex: '\\angle ABC', insert: '\\angle ' },
       { label: 'مثلث', previewLatex: '\\triangle ABC', insert: '\\triangle ' },
       { label: 'تعامد', previewLatex: '\\perp', insert: ' \\perp ' },
       { label: 'توازي', previewLatex: '\\parallel', insert: ' \\parallel ' },
       { label: 'تطابق', previewLatex: '\\cong', insert: ' \\cong ' },
       { label: 'تشابه', previewLatex: '\\sim', insert: ' \\sim ' },
       { label: 'درجة', previewLatex: '^{\\circ}', insert: '^{\\circ}' },
-      { label: 'شعاع', previewLatex: '\\vec{AB}', insert: '\\vec{}', cursorBack: 1 },
+      { label: 'متجه/شعاع', previewLatex: '\\overrightarrow{AB}', insert: '\\overrightarrow{}', cursorBack: 1 },
     ],
   },
   {
@@ -118,33 +129,53 @@ const TABS: { id: string; label: string; items: TemplateChip[] }[] = [
 
 const QUICK_KEYPAD = [
   '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
-  'x', 'y', 'z', 'a', 'b', 'c', '+', '-', '=', '(', ')', ',', '.',
+  'x', 'y', 'z', 'a', 'b', 'c', '+', '-', '=', '(', ')', ',', '.', '\\', '{', '}', '^', '_',
 ];
 
 const EQ_COLORS = ['#0f172a', '#0284c7', '#dc2626', '#059669', '#d97706', '#7c3aed', '#ffffff'];
 
+const EQ_BG_PRESETS: { label: string; value: string }[] = [
+  { label: 'شفاف', value: 'transparent' },
+  { label: 'بطاقة بيضاء', value: '#ffffff' },
+  { label: 'بطاقة داكنة', value: '#0f172a' },
+  { label: 'أصفر فاتح', value: '#fef3c7' },
+  { label: 'أزرق فاتح', value: '#e0f2fe' },
+];
+
 export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
-  initialLatex = '\\frac{a}{b} = \\frac{c}{d}',
+  initialLatex = '\\dfrac{a}{b} = \\dfrac{c}{d}',
   initialColor = '#0284c7',
-  initialSize = 34,
+  initialSize = 36,
+  initialBgColor = 'transparent',
   onSave,
   onClose,
 }) => {
   const [latex, setLatex] = useState(initialLatex);
   const [color, setColor] = useState(initialColor);
   const [fontSize, setFontSize] = useState(initialSize);
+  const [bgColor, setBgColor] = useState(initialBgColor);
   const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const renderedHtml = useMemo(() => {
+  const { renderedHtml, syntaxError } = useMemo(() => {
+    const expr = latex.trim() || '\\square';
+    let errMsg: string | null = null;
     try {
-      return katex.renderToString(latex || '\\square', {
+      katex.renderToString(expr, { throwOnError: true, displayMode: true });
+    } catch (err) {
+      errMsg = err instanceof Error ? err.message.replace(/^KaTeX parse error:\s*/i, '') : 'تحقق من صيغة KaTeX';
+    }
+    let html = '';
+    try {
+      html = katex.renderToString(expr, {
         throwOnError: false,
         displayMode: true,
       });
     } catch {
-      return '';
+      html = '';
     }
+    return { renderedHtml: html, syntaxError: errMsg };
   }, [latex]);
 
   const insertSnippet = (snippet: string, cursorBack = 0) => {
@@ -186,12 +217,19 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
     }
   };
 
+  const handleCopyLatex = () => {
+    if (!latex.trim()) return;
+    navigator.clipboard?.writeText(latex).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
 
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
     >
       <div
@@ -202,10 +240,10 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a]">
           <div>
             <h2 className="text-base font-bold font-display text-slate-900 dark:text-amber-400">
-              محرر المعادلات الرياضية الاحترافي
+              محرر معادلات KaTeX الاحترافي
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              اضغط على القوالب والأرقام لإدراج الكسور والجذور والأنظمة بدون كتابة أكواد
+              اكتب كود KaTeX بحرية كاملة أو اختر القوالب الجاهزة مع معاينة فورية دقيقة
             </p>
           </div>
           <button
@@ -219,12 +257,30 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
 
         <div className="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
           {/* Live Rendered Math Preview */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b1220] p-5 min-h-[110px] flex items-center justify-center overflow-x-auto">
+          <div
+            className="rounded-xl border border-slate-200 dark:border-slate-700 p-5 min-h-[116px] flex flex-col items-center justify-center overflow-x-auto relative"
+            style={{
+              backgroundColor:
+                bgColor !== 'transparent' ? bgColor : undefined,
+            }}
+          >
             <div
               className="katex-box"
-              style={{ color: color === '#ffffff' ? '#f8fafc' : color, fontSize }}
+              style={{
+                color:
+                  color === '#ffffff' && bgColor === 'transparent'
+                    ? '#f8fafc'
+                    : color,
+                fontSize,
+              }}
               dangerouslySetInnerHTML={{ __html: renderedHtml }}
             />
+            {syntaxError && (
+              <div className="mt-2 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-[11px]" dir="ltr">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate max-w-md">{syntaxError}</span>
+              </div>
+            )}
           </div>
 
           {/* Category Tabs */}
@@ -282,7 +338,7 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
                 key={k}
                 type="button"
                 onClick={() => insertSnippet(k)}
-                className="min-w-[38px] h-9 px-2.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-sky-500 hover:text-white border border-slate-200 dark:border-slate-700 font-mono text-sm font-semibold cursor-pointer transition-colors"
+                className="min-w-[36px] h-9 px-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-sky-500 hover:text-white border border-slate-200 dark:border-slate-700 font-mono text-sm font-semibold cursor-pointer transition-colors"
               >
                 {k}
               </button>
@@ -307,18 +363,29 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
             </button>
           </div>
 
-          {/* Direct editable expression box (LTR for math structure) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+          {/* Direct editable KaTeX expression box (LTR for math structure) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                صيغة المعادلة (تعديل مباشر إذا رغبت):
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  كود KaTeX / LaTeX الحر:
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCopyLatex}
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold cursor-pointer"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>{copied ? 'تم النسخ' : 'نسخ الكود'}</span>
+                </button>
+              </div>
               <textarea
                 ref={inputRef}
                 dir="ltr"
-                rows={2}
+                rows={3}
                 value={latex}
                 onChange={(e) => setLatex(e.target.value)}
+                placeholder="مثال: \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}"
                 className="w-full rounded-xl bg-slate-50 dark:bg-[#0b1220] border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -333,27 +400,62 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
                   onChange={(e) => setFontSize(Number(e.target.value))}
                   className="rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono cursor-pointer"
                 >
-                  {[24, 28, 32, 36, 42, 48, 56].map((sz) => (
+                  {[22, 26, 30, 34, 38, 44, 52, 60].map((sz) => (
                     <option key={sz} value={sz}>
                       {sz} px
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {EQ_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setColor(c)}
-                    className={`w-6 h-6 rounded-full border cursor-pointer ${
-                      color.toLowerCase() === c.toLowerCase()
-                        ? 'ring-2 ring-amber-400 border-white scale-110'
-                        : 'border-slate-400'
-                    }`}
-                    style={{ backgroundColor: c }}
+
+              <div>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  لون المعادلة:
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {EQ_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setColor(c)}
+                      className={`w-6 h-6 rounded-full border cursor-pointer ${
+                        color.toLowerCase() === c.toLowerCase()
+                          ? 'ring-2 ring-amber-400 border-white scale-110'
+                          : 'border-slate-400'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="w-6 h-6 rounded bg-transparent border-0 p-0 cursor-pointer"
+                    title="تخصيص لون"
                   />
-                ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  خلفية المعادلة:
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {EQ_BG_PRESETS.map((bg) => (
+                    <button
+                      key={bg.value}
+                      type="button"
+                      onClick={() => setBgColor(bg.value)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                        bgColor === bg.value
+                          ? 'border-amber-500 bg-amber-500/20 text-amber-600 dark:text-amber-300'
+                          : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800'
+                      }`}
+                    >
+                      {bg.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -372,13 +474,13 @@ export const EquationEditorModal: React.FC<EquationEditorModalProps> = ({
             type="button"
             onClick={() => {
               if (!latex.trim()) return;
-              onSave(latex, color, fontSize);
+              onSave(latex, color, fontSize, bgColor);
               onClose();
             }}
             className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            <span>إدراج المعادلة في السبورة</span>
+            <span>إدراج معادلة KaTeX</span>
           </button>
         </div>
       </div>

@@ -6,7 +6,7 @@ import {
   LessonProject,
   TextBoardElement,
 } from '../types/studio';
-import { saveBlobSmart } from '../utils/nativeSave';
+import { saveBlobSmart, SaveBlobResult } from '../utils/nativeSave';
 
 export function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -347,6 +347,54 @@ export function drawGeometryElementOnContext(
   ctx.restore();
 }
 
+export function formatLatexForCanvas(latex: string): string {
+  return latex
+    .replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+    .replace(/\\binom\{([^}]*)\}\{([^}]*)\}/g, 'C($1,$2)')
+    .replace(/\\sqrt\[([^\]]*)\]\{([^}]*)\}/g, '$1√($2)')
+    .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\color\{[^}]*\}\{([^}]*)\}/g, '$1')
+    .replace(/\\(?:vec|overrightarrow|overline|widehat)\{([^}]*)\}/g, '$1')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\^\{\\circ\}|\\circ/g, '°')
+    .replace(/\\times/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\pm/g, '±')
+    .replace(/\\pi/g, 'π')
+    .replace(/\\theta/g, 'θ')
+    .replace(/\\alpha/g, 'α')
+    .replace(/\\beta/g, 'β')
+    .replace(/\\lambda/g, 'λ')
+    .replace(/\\Delta/g, 'Δ')
+    .replace(/\\infty/g, '∞')
+    .replace(/\\sum/g, '∑')
+    .replace(/\\prod/g, '∏')
+    .replace(/\\int/g, '∫')
+    .replace(/\\lim/g, 'lim')
+    .replace(/\\leq|\\le/g, '≤')
+    .replace(/\\geq|\\ge/g, '≥')
+    .replace(/\\neq/g, '≠')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\sim/g, '∼')
+    .replace(/\\cong/g, '≅')
+    .replace(/\\perp/g, '⊥')
+    .replace(/\\parallel/g, '∥')
+    .replace(/\\angle/g, '∠')
+    .replace(/\\triangle/g, '△')
+    .replace(/\\iff/g, '⇔')
+    .replace(/\\Rightarrow/g, '⇒')
+    .replace(/\\to|\\rightarrow/g, '→')
+    .replace(/\\begin\{[^}]*\}|\\end\{[^}]*\}/g, ' ')
+    .replace(/\\\\/g, '  ')
+    .replace(/&/g, ' ')
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function drawEquationElementOnContext(
   ctx: CanvasRenderingContext2D,
   el: Extract<BoardElement, { type: 'equation' }>
@@ -363,17 +411,7 @@ export function drawEquationElementOnContext(
   ctx.font = `bold ${el.fontSize}px "IBM Plex Mono", "Times New Roman", serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const readable = el.latex
-    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
-    .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
-    .replace(/\\times/g, '×')
-    .replace(/\\div/g, '÷')
-    .replace(/\\pi/g, 'π')
-    .replace(/\\theta/g, 'θ')
-    .replace(/\\leq/g, '≤')
-    .replace(/\\geq/g, '≥')
-    .replace(/\\neq/g, '≠')
-    .replace(/[{}]/g, '');
+  const readable = formatLatexForCanvas(el.latex);
   ctx.fillText(readable, 0, 0, el.width - 12);
   ctx.restore();
 }
@@ -434,12 +472,15 @@ export async function renderPageToDataUrl(
 export async function downloadPagePng(
   page: BoardPage,
   fileName: string
-): Promise<void> {
+): Promise<SaveBlobResult> {
   const url = await renderPageToDataUrl(page, 1920, 1080);
   const res = await fetch(url);
   const blob = await res.blob();
-  const safeName = fileName.replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, '_');
-  await saveBlobSmart(blob, `${safeName}.png`, 'image/png');
+  const safeName = (fileName || 'math_board').replace(
+    /[^\u0600-\u06FFa-zA-Z0-9_-]/g,
+    '_'
+  );
+  return saveBlobSmart(blob, `${safeName}.png`, 'image/png');
 }
 
 export async function exportProjectPdf(
@@ -449,7 +490,7 @@ export async function exportProjectPdf(
     orientation: 'landscape' | 'portrait';
     format: 'a4' | '16x9';
   }
-): Promise<void> {
+): Promise<SaveBlobResult> {
   const pagesToExport =
     options.scope === 'current'
       ? [project.pages[project.activePageIndex] ?? project.pages[0]]
@@ -483,5 +524,5 @@ export async function exportProjectPdf(
     '_'
   );
   const pdfBlob = pdf.output('blob');
-  await saveBlobSmart(pdfBlob, `${safeTitle}.pdf`, 'application/pdf');
+  return saveBlobSmart(pdfBlob, `${safeTitle}.pdf`, 'application/pdf');
 }

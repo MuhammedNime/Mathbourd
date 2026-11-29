@@ -222,6 +222,8 @@ export interface CameraOverlayConfig {
   shape: 'rect' | 'circle';
   size: 'sm' | 'md' | 'lg';
   mirrored: boolean;
+  xPct?: number;
+  yPct?: number;
 }
 
 export interface AppSettings {

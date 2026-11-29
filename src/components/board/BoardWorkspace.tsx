@@ -65,6 +65,7 @@ import {
   Square,
   Mic,
   MicOff,
+  GripHorizontal,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -272,6 +273,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     latex?: string;
     color?: string;
     size?: number;
+    bgColor?: string;
   }>({ open: false });
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [pptxModalOpen, setPptxModalOpen] = useState(false);
@@ -317,6 +319,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [recCountdown, setRecCountdown] = useState<number | null>(null);
+  const [recCountdownSec, setRecCountdownSec] = useState<0 | 3 | 5>(0);
   const [micMuted, setMicMuted] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [cameraConfig, setCameraConfig] = useState<CameraOverlayConfig>({
@@ -327,6 +330,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     size: 'md',
     mirrored: true,
   });
+  const [dockPos, setDockPos] = useState<{ x: number; y: number } | null>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const camPipRef = useRef<HTMLDivElement>(null);
 
   // Live drawing/panning refs
   const activeStrokeRef = useRef<InkStroke | null>(null);
@@ -1660,7 +1666,67 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     onToast('تم مسح خطوط القلم مع الحفاظ على محتوى الشريحة', 'info');
   }, [commitPages, onToast, page]);
 
-  // Recording Studio (Board Canvas+Cam+Mic OR Full DisplayMedia) with 3-2-1 countdown & cached compositor
+  // Free drag-and-drop for Teacher Camera PIP (clamped to board viewport, synced with recorded video)
+  const startDragCameraPip = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const wrap = viewportRef.current;
+    const pip = camPipRef.current;
+    if (!wrap || !pip) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const pipRect = pip.getBoundingClientRect();
+    const offsetX = e.clientX - pipRect.left;
+    const offsetY = e.clientY - pipRect.top;
+
+    const onMove = (ev: PointerEvent) => {
+      const maxLeft = Math.max(8, wrapRect.width - pipRect.width - 8);
+      const maxTop = Math.max(8, wrapRect.height - pipRect.height - 8);
+      const nextLeft = Math.max(8, Math.min(maxLeft, ev.clientX - wrapRect.left - offsetX));
+      const nextTop = Math.max(8, Math.min(maxTop, ev.clientY - wrapRect.top - offsetY));
+      setCameraConfig((prev) => ({
+        ...prev,
+        xPct: nextLeft / Math.max(1, wrapRect.width),
+        yPct: nextTop / Math.max(1, wrapRect.height),
+      }));
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  // Free drag-and-drop for Floating Presentation & Recording Dock
+  const startDragDock = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const dockEl = dockRef.current;
+    if (!dockEl) return;
+    const rect = dockEl.getBoundingClientRect();
+    const offsetX = e.clientX - rect.left;
+    const offsetY = e.clientY - rect.top;
+
+    const onMove = (ev: PointerEvent) => {
+      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(8, window.innerHeight - Math.min(rect.height, 140) - 8);
+      const nx = Math.max(8, Math.min(maxLeft, ev.clientX - offsetX));
+      const ny = Math.max(8, Math.min(maxTop, ev.clientY - offsetY));
+      setDockPos({ x: nx, y: ny });
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  // Recording Studio (Board Canvas+Cam+Mic OR Full DisplayMedia) with configurable countdown & cached compositor
   const startRecording = async () => {
     if (isRecording || recCountdown !== null) return;
     const preTracks: MediaStreamTrack[] = [];
@@ -1706,23 +1772,25 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         setHideControlsInPresent(false);
       }
 
-      // 3. 3-2-1 Countdown
+      // 3. Optional Countdown (0 = immediate start, 3 or 5 seconds if enabled)
       recCountdownCancelRef.current = false;
-      for (const n of [3, 2, 1]) {
+      if (recCountdownSec > 0) {
+        for (let n = recCountdownSec; n >= 1; n--) {
+          if (recCountdownCancelRef.current) {
+            preTracks.forEach((t) => t.stop());
+            return;
+          }
+          setRecCountdown(n);
+          playCountdownBeep(false);
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 820));
+        }
+        setRecCountdown(null);
         if (recCountdownCancelRef.current) {
           preTracks.forEach((t) => t.stop());
           return;
         }
-        setRecCountdown(n);
-        playCountdownBeep(false);
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 820));
+        playCountdownBeep(true);
       }
-      setRecCountdown(null);
-      if (recCountdownCancelRef.current) {
-        preTracks.forEach((t) => t.stop());
-        return;
-      }
-      playCountdownBeep(true);
 
       let videoStream: MediaStream;
       if (displayStream) {
@@ -1900,12 +1968,18 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 : width * 0.22;
             const ch = camCfg.shape === 'circle' ? cw : (cw * 9) / 16;
             const margin = 28;
-            const cx = camCfg.corner.includes('right')
-              ? width - cw - margin
-              : margin;
-            const cy = camCfg.corner.includes('bottom')
-              ? height - ch - margin
-              : margin;
+            const cx =
+              camCfg.xPct !== undefined
+                ? Math.max(8, Math.min(width - cw - 8, camCfg.xPct * width))
+                : camCfg.corner.includes('right')
+                ? width - cw - margin
+                : margin;
+            const cy =
+              camCfg.yPct !== undefined
+                ? Math.max(8, Math.min(height - ch - 8, camCfg.yPct * height))
+                : camCfg.corner.includes('bottom')
+                ? height - ch - margin
+                : margin;
 
             cctx.save();
             if (camCfg.shape === 'circle') {
@@ -1942,8 +2016,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         'video/mp4',
       ];
       const mimeType =
-        preferredTypes.find((t) => MediaRecorder.isTypeSupported(t)) ||
-        'video/webm';
+        (typeof MediaRecorder !== 'undefined' &&
+        typeof MediaRecorder.isTypeSupported === 'function'
+          ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t))
+          : undefined) || 'video/webm';
       const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
       recChunksRef.current = [];
       recTracksRef.current = tracks;
@@ -1965,7 +2041,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       }
 
       recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) recChunksRef.current.push(ev.data);
+        if (ev.data && ev.data.size > 0) recChunksRef.current.push(ev.data);
       };
       recorder.onstop = () => {
         if (recRafRef.current) cancelAnimationFrame(recRafRef.current);
@@ -1973,16 +2049,6 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         wakeLockRef.current?.release?.().catch(() => {});
         wakeLockRef.current = null;
         const blob = new Blob(recChunksRef.current, { type: mimeType });
-        onSaveVideo({
-          id: makeId('vid'),
-          title: `${projectRef.current.title} - ${new Date().toLocaleTimeString('ar-EG')}`,
-          mimeType,
-          blob,
-          durationSec: recElapsedRef.current,
-          width,
-          height,
-          createdAt: Date.now(),
-        });
         recTracksRef.current.forEach((t) => t.stop());
         recTracksRef.current = [];
         micTrackRef.current = null;
@@ -1993,7 +2059,24 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           setPresentationMode(false);
           setHideControlsInPresent(false);
         }
-        onToast('تم حفظ الفيديو المسجل في استوديو الفيديو!', 'success');
+
+        if (!blob || blob.size === 0) {
+          onToast('لم يتم التقاط بيانات فيديو صالحة. جرّب تسجيل السبورة بجودة 720p.', 'error');
+          return;
+        }
+
+        onSaveVideo({
+          id: makeId('vid'),
+          title: `${projectRef.current.title} - ${new Date().toLocaleTimeString('ar-EG')}`,
+          mimeType,
+          blob,
+          durationSec: Math.max(1, recElapsedRef.current),
+          width,
+          height,
+          createdAt: Date.now(),
+        });
+        onToast('تم تسجيل الدرس! اختر «تنزيل وحفظ» لحفظ الفيديو على جهازك.', 'success');
+        setTimeout(() => onOpenVideosLibrary(), 180);
       };
 
       mediaRecorderRef.current = recorder;
@@ -2255,10 +2338,10 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               type="button"
               onClick={() => setEquationModal({ open: true })}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
-              title="محرر معادلات الرياضيات (كسور، جذور، أسس، أنظمة)"
+              title="إدراج معادلة KaTeX (كسور، جذور، أسس، أنظمة)"
             >
               <Sigma className="w-4 h-4" />
-              <span>معادلة</span>
+              <span>معادلة KaTeX</span>
             </button>
 
             {/* Geometry Shapes Dropdown */}
@@ -2413,8 +2496,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                     type="button"
                     onClick={async () => {
                       setExportMenuOpen(false);
-                      await downloadPagePng(page, `${project.title}_${page.title}`);
-                      onToast('تم حفظ صورة PNG عالية الجودة', 'success');
+                      try {
+                        const res = await downloadPagePng(page, `${project.title}_${page.title}`);
+                        onToast(
+                          res.native
+                            ? res.shared
+                              ? 'تم فتح نافذة حفظ ومشاركة الصورة PNG'
+                              : `تم حفظ الصورة PNG في: ${res.path}`
+                            : 'تم تنزيل صورة PNG عالية الجودة',
+                          'success'
+                        );
+                      } catch (err) {
+                        onToast(
+                          err instanceof Error ? err.message : 'تعذر تصدير صورة PNG',
+                          'error'
+                        );
+                      }
                     }}
                     className="w-full text-right px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700/70 text-xs font-semibold cursor-pointer"
                   >
@@ -2619,6 +2716,58 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                     className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
                   >
                     إطار وخلفية
+                  </button>
+                </>
+              )}
+
+              {singleSelectedEl?.type === 'equation' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEquationModal({
+                        open: true,
+                        editId: singleSelectedEl.id,
+                        latex: singleSelectedEl.latex,
+                        color: singleSelectedEl.color,
+                        size: singleSelectedEl.fontSize,
+                        bgColor: singleSelectedEl.bgColor,
+                      })
+                    }
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold cursor-pointer"
+                    title="تعديل كود KaTeX للمعادلة"
+                  >
+                    <Sigma className="w-3.5 h-3.5" />
+                    <span>تعديل KaTeX</span>
+                  </button>
+                  <select
+                    value={singleSelectedEl.fontSize}
+                    onChange={(e) =>
+                      updateElement(singleSelectedEl.id, {
+                        fontSize: Number(e.target.value),
+                      })
+                    }
+                    className="rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono cursor-pointer"
+                  >
+                    {[22, 26, 30, 34, 38, 44, 52, 60].map((sz) => (
+                      <option key={sz} value={sz}>
+                        {sz}px
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateElement(singleSelectedEl.id, {
+                        bgColor:
+                          singleSelectedEl.bgColor === 'transparent'
+                            ? '#ffffff'
+                            : 'transparent',
+                      })
+                    }
+                    className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
+                  >
+                    {singleSelectedEl.bgColor === 'transparent' ? 'إضافة خلفية' : 'خلفية شفافة'}
                   </button>
                 </>
               )}
@@ -2852,8 +3001,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={async () => {
-                  await downloadPagePng(page, `screenshot_${project.title}`);
-                  onToast('تم التقاط لقطة شاشة للسبورة وحفظها', 'success');
+                  try {
+                    const res = await downloadPagePng(page, `screenshot_${project.title}`);
+                    onToast(
+                      res.native
+                        ? res.shared
+                          ? 'تم فتح نافذة حفظ ومشاركة لقطة الشاشة'
+                          : `تم حفظ لقطة الشاشة في: ${res.path}`
+                        : 'تم التقاط لقطة شاشة للسبورة وحفظها',
+                      'success'
+                    );
+                  } catch (err) {
+                    onToast(
+                      err instanceof Error ? err.message : 'تعذر حفظ لقطة الشاشة',
+                      'error'
+                    );
+                  }
                 }}
                 className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
                 title="لقطة شاشة PNG"
@@ -3157,6 +3320,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                         latex: el.latex,
                         color: el.color,
                         size: el.fontSize,
+                        bgColor: el.bgColor,
                       });
                     }
                   }}
@@ -3314,16 +3478,30 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             className="absolute inset-0 w-full h-full pointer-events-none z-20"
           />
 
-          {/* Live Teacher Camera PIP */}
+          {/* Live Teacher Camera PIP (Freely Draggable Anywhere & Synced to Recorded Video) */}
           {cameraConfig.active && (
             <div
-              className={`absolute z-30 overflow-hidden border-2 border-amber-400 shadow-2xl bg-slate-900 ${
-                {
-                  'bottom-left': 'left-5 bottom-16',
-                  'bottom-right': 'right-5 bottom-16',
-                  'top-left': 'left-5 top-5',
-                  'top-right': 'right-5 top-5',
-                }[cameraConfig.corner]
+              ref={camPipRef}
+              onPointerDown={startDragCameraPip}
+              style={
+                cameraConfig.xPct !== undefined && cameraConfig.yPct !== undefined
+                  ? {
+                      left: `${cameraConfig.xPct * 100}%`,
+                      top: `${cameraConfig.yPct * 100}%`,
+                      touchAction: 'none',
+                    }
+                  : { touchAction: 'none' }
+              }
+              title="اسحب الكاميرا لوضعها في أي مكان على السبورة"
+              className={`group absolute z-30 overflow-hidden border-2 border-amber-400 shadow-2xl bg-slate-900 cursor-move touch-none ${
+                cameraConfig.xPct !== undefined && cameraConfig.yPct !== undefined
+                  ? ''
+                  : {
+                      'bottom-left': 'left-5 bottom-16',
+                      'bottom-right': 'right-5 bottom-16',
+                      'top-left': 'left-5 top-5',
+                      'top-right': 'right-5 top-5',
+                    }[cameraConfig.corner]
               } ${
                 cameraConfig.shape === 'circle'
                   ? cameraConfig.size === 'sm'
@@ -3343,10 +3521,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 autoPlay
                 muted
                 playsInline
-                className={`w-full h-full object-cover ${
+                className={`w-full h-full object-cover pointer-events-none ${
                   cameraConfig.mirrored ? '-scale-x-100' : ''
                 }`}
               />
+              <div className="absolute top-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-black/60 text-amber-300 opacity-75 group-hover:opacity-100 pointer-events-none">
+                <GripHorizontal className="w-3.5 h-3.5" />
+              </div>
             </div>
           )}
 
@@ -3477,10 +3658,27 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Left-Side Recording & Pen Control Dock (Hidden from recorded canvas video) */}
+          {/* Freely Draggable Recording & Pen Control Dock (Hidden from recorded canvas video) */}
           {presentationMode && (
             hideControlsInPresent ? (
-              <div className="fixed left-2 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-[#111a2e]/90 text-white border border-slate-700 shadow-2xl">
+              <div
+                ref={dockRef}
+                style={
+                  dockPos
+                    ? { left: dockPos.x, top: dockPos.y, touchAction: 'none' }
+                    : undefined
+                }
+                className={`fixed z-50 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-[#111a2e]/95 text-white border border-slate-700 shadow-2xl ${
+                  dockPos ? '' : 'left-2 top-1/2 -translate-y-1/2'
+                }`}
+              >
+                <div
+                  onPointerDown={startDragDock}
+                  className="w-full flex items-center justify-center py-0.5 text-slate-400 hover:text-amber-400 cursor-move touch-none"
+                  title="اسحب الشريط لأي مكان"
+                >
+                  <GripHorizontal className="w-4 h-4" />
+                </div>
                 <button
                   type="button"
                   onClick={() => setHideControlsInPresent(false)}
@@ -3505,14 +3703,31 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 )}
               </div>
             ) : (
-              <div className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-[216px] max-h-[92vh] overflow-y-auto studio-scroll flex flex-col gap-2 p-2.5 rounded-2xl bg-[#111a2e]/95 backdrop-blur-md text-white border border-slate-700/90 shadow-2xl text-xs">
-                {/* Dock Header */}
+              <div
+                ref={dockRef}
+                style={
+                  dockPos
+                    ? { left: dockPos.x, top: dockPos.y }
+                    : undefined
+                }
+                className={`fixed z-50 w-[224px] max-h-[92vh] overflow-y-auto studio-scroll flex flex-col gap-2 p-2.5 rounded-2xl bg-[#111a2e]/95 backdrop-blur-md text-white border border-slate-700/90 shadow-2xl text-xs ${
+                  dockPos ? '' : 'left-3 top-1/2 -translate-y-1/2'
+                }`}
+              >
+                {/* Draggable Dock Header */}
                 <div className="flex items-center justify-between gap-1 pb-1.5 border-b border-slate-700/80">
-                  <span className="text-[10px] font-bold text-amber-400 truncate">
-                    {recordSource === 'board'
-                      ? 'أدوات الشرح (مخفية عن الفيديو)'
-                      : 'أدوات الشرح والتسجيل'}
-                  </span>
+                  <div
+                    onPointerDown={startDragDock}
+                    className="flex items-center gap-1 flex-1 min-w-0 cursor-move touch-none py-0.5 text-amber-400"
+                    title="اسحب الشريط لتحريكه لأي مكان في الشاشة"
+                  >
+                    <GripHorizontal className="w-4 h-4 shrink-0" />
+                    <span className="text-[10px] font-bold truncate">
+                      {recordSource === 'board'
+                        ? 'اسحب للتحريك · مخفي بالفيديو'
+                        : 'اسحب الشريط لأي مكان'}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
@@ -3576,25 +3791,50 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                       </div>
                     </>
                   ) : (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={startRecording}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold cursor-pointer"
-                        title="بدء التسجيل مع عداد 3-2-1"
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        <span>بدء التسجيل</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRecPanelOpen((v) => !v)}
-                        className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold cursor-pointer"
-                        title="إعدادات التسجيل"
-                      >
-                        خيارات
-                      </button>
-                    </div>
+                    <>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={startRecording}
+                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold cursor-pointer"
+                          title="بدء التسجيل"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>
+                            {recCountdownSec === 0
+                              ? 'بدء فوري'
+                              : `تسجيل (${recCountdownSec}ث)`}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRecPanelOpen((v) => !v)}
+                          className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold cursor-pointer"
+                          title="إعدادات التسجيل"
+                        >
+                          خيارات
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                        <span>العداد:</span>
+                        <div className="flex items-center gap-1">
+                          {([0, 3, 5] as const).map((sec) => (
+                            <button
+                              key={sec}
+                              type="button"
+                              onClick={() => setRecCountdownSec(sec)}
+                              className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
+                                recCountdownSec === sec
+                                  ? 'bg-amber-500 text-slate-950'
+                                  : 'bg-slate-800 text-slate-300'
+                              }`}
+                            >
+                              {sec === 0 ? 'فوري' : `${sec}ث`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
                   )}
 
                   <div className="grid grid-cols-2 gap-1 pt-0.5">
@@ -3619,6 +3859,28 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                       <span>كاميرا</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Quick KaTeX & Text Insert in Presentation/Recording Mode */}
+                <div className="grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setEquationModal({ open: true })}
+                    className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"
+                    title="إدراج معادلة KaTeX جديدة"
+                  >
+                    <Sigma className="w-3.5 h-3.5" />
+                    <span>معادلة KaTeX</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => addTextElement()}
+                    className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold cursor-pointer"
+                    title="إضافة مربع نص"
+                  >
+                    <Type className="w-3.5 h-3.5" />
+                    <span>نص</span>
+                  </button>
                 </div>
 
                 {/* Full Pen & Drawing Freedom */}
@@ -4178,6 +4440,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         onChangeRecordSource={setRecordSource}
         quality={recQuality}
         onChangeQuality={setRecQuality}
+        countdownSec={recCountdownSec}
+        onChangeCountdownSec={setRecCountdownSec}
         isRecording={isRecording}
         isPaused={isPaused}
         elapsedSec={recSeconds}
@@ -4210,13 +4474,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             equationModal.color ??
             (page.background === 'dark' && color === '#0f172a' ? '#38bdf8' : color)
           }
-          initialSize={equationModal.size ?? 34}
-          onSave={(latex, eqColor, eqSize) => {
+          initialSize={equationModal.size ?? 36}
+          initialBgColor={equationModal.bgColor ?? 'transparent'}
+          onSave={(latex, eqColor, eqSize, eqBg) => {
             if (equationModal.editId) {
               updateElement(equationModal.editId, {
                 latex,
                 color: eqColor,
                 fontSize: eqSize,
+                bgColor: eqBg,
               });
             } else {
               const center = clientToBoard(
@@ -4226,7 +4492,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               const el: EquationBoardElement = {
                 id: makeId('eq'),
                 type: 'equation',
-                x: Math.round(center.x - 200),
+                x: Math.round(center.x - 210),
                 y: Math.round(center.y - 55),
                 width: 420,
                 height: 110,
@@ -4234,7 +4500,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 latex,
                 color: eqColor,
                 fontSize: eqSize,
-                bgColor: 'transparent',
+                bgColor: eqBg,
                 step: 0,
               };
               commitPages((pages, idx) => ({
@@ -4394,12 +4660,26 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 type="button"
                 onClick={async () => {
                   setPdfExportOpen(false);
-                  await exportProjectPdf(project, {
-                    scope: pdfScope,
-                    orientation: pdfOrientation,
-                    format: pdfFormat,
-                  });
-                  onToast('تم تصدير ملف PDF بنجاح', 'success');
+                  try {
+                    const res = await exportProjectPdf(project, {
+                      scope: pdfScope,
+                      orientation: pdfOrientation,
+                      format: pdfFormat,
+                    });
+                    onToast(
+                      res.native
+                        ? res.shared
+                          ? 'تم فتح نافذة حفظ ومشاركة ملف PDF'
+                          : `تم حفظ ملف PDF في: ${res.path}`
+                        : 'تم تصدير وتنزيل ملف PDF بنجاح',
+                      'success'
+                    );
+                  } catch (err) {
+                    onToast(
+                      err instanceof Error ? err.message : 'تعذر تصدير ملف PDF',
+                      'error'
+                    );
+                  }
                 }}
                 className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer"
               >
@@ -4477,9 +4757,23 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                 type="button"
                 onClick={async () => {
                   setPptxExportOpen(false);
-                  const { exportProjectPptx } = await import('../../pptx/pptxEngine');
-                  await exportProjectPptx(project, { scope: pptxScope });
-                  onToast('تم تصدير ملف PowerPoint (.pptx) بنجاح', 'success');
+                  try {
+                    const { exportProjectPptx } = await import('../../pptx/pptxEngine');
+                    const res = await exportProjectPptx(project, { scope: pptxScope });
+                    onToast(
+                      res.native
+                        ? res.shared
+                          ? 'تم فتح نافذة حفظ ومشاركة PowerPoint'
+                          : `تم حفظ عرض PowerPoint في: ${res.path}`
+                        : 'تم تصدير وتنزيل عرض PowerPoint (.pptx) بنجاح',
+                      'success'
+                    );
+                  } catch (err) {
+                    onToast(
+                      err instanceof Error ? err.message : 'تعذر تصدير ملف PowerPoint',
+                      'error'
+                    );
+                  }
                 }}
                 className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"
               >

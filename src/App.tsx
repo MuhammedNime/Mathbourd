@@ -414,6 +414,7 @@ export default function App() {
             videos={videos}
             onRenameVideo={handleRenameVideo}
             onDeleteVideo={handleDeleteVideo}
+            onToast={pushToast}
             onClose={() => setVideosOpen(false)}
           />
         )}

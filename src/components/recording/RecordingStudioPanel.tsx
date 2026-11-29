@@ -16,6 +16,7 @@ import {
   Film,
   Presentation,
   EyeOff,
+  Timer,
 } from 'lucide-react';
 import { CameraOverlayConfig } from '../../types/studio';
 
@@ -26,6 +27,8 @@ interface RecordingStudioPanelProps {
   onChangeRecordSource: (s: 'board' | 'screen') => void;
   quality: '720p' | '1080p';
   onChangeQuality: (q: '720p' | '1080p') => void;
+  countdownSec: 0 | 3 | 5;
+  onChangeCountdownSec: (sec: 0 | 3 | 5) => void;
   isRecording: boolean;
   isPaused: boolean;
   elapsedSec: number;
@@ -61,6 +64,8 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
   onChangeRecordSource,
   quality,
   onChangeQuality,
+  countdownSec,
+  onChangeCountdownSec,
   isRecording,
   isPaused,
   elapsedSec,
@@ -88,7 +93,7 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
   return (
     <div
       dir="rtl"
-      className="fixed bottom-4 left-4 z-48 w-[340px] max-w-[94vw] rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5"
+      className="fixed bottom-4 left-4 z-50 w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5"
     >
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -137,7 +142,11 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
             className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer transition-colors"
           >
             <CircleDot className="w-4 h-4" />
-            <span>بدء التسجيل (3-2-1)</span>
+            <span>
+              {countdownSec === 0
+                ? 'بدء التسجيل فوراً'
+                : `بدء التسجيل (${countdownSec} ث)`}
+            </span>
           </button>
         ) : (
           <>
@@ -183,6 +192,31 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
         </button>
       </div>
 
+      {/* Countdown Selector */}
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+        <span className="flex items-center gap-1.5 font-semibold">
+          <Timer className="w-3.5 h-3.5 text-amber-500" />
+          <span>مؤقت بدء التسجيل</span>
+        </span>
+        <div className="flex items-center gap-1">
+          {([0, 3, 5] as const).map((sec) => (
+            <button
+              key={sec}
+              type="button"
+              disabled={isRecording}
+              onClick={() => onChangeCountdownSec(sec)}
+              className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                countdownSec === sec
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {sec === 0 ? 'فوري' : `${sec}ث`}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Mode & Quality (disabled while recording) */}
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div>
@@ -223,7 +257,7 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
         <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <span className="flex items-center gap-1.5 font-semibold">
             <EyeOff className="w-3.5 h-3.5 text-sky-500" />
-            <span>شريط القلم على اليسار (مخفي عن الفيديو)</span>
+            <span>شريط القلم الحر (مخفي عن الفيديو)</span>
           </span>
           <input
             type="checkbox"
@@ -248,7 +282,14 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
       {/* Camera PIP Controls */}
       <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold">كاميرا المعلم</span>
+          <div>
+            <span className="text-xs font-bold block">كاميرا المعلم</span>
+            {cameraConfig.active && (
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                اسحب إطار الكاميرا بالسبورة لوضعه في أي مكان
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -298,7 +339,11 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
                 ];
                 const next =
                   order[(order.indexOf(cameraConfig.corner) + 1) % order.length];
-                onUpdateCameraConfig({ corner: next });
+                onUpdateCameraConfig({
+                  corner: next,
+                  xPct: undefined,
+                  yPct: undefined,
+                });
               }}
               className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
             >
