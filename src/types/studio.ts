@@ -151,6 +151,7 @@ export interface BoardPage {
   title: string;
   background: BoardBackground;
   customBgColor?: string;
+  extraHeight?: number;
   elements: BoardElement[];
   strokes: InkStroke[];
 }

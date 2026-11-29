@@ -34,6 +34,7 @@ import {
 } from '../../types/studio';
 import { LESSON_TEMPLATES } from '../../data/templates';
 import { PWAInstallButton } from '../../pwa/PWAInstallButton';
+import appIconUrl from '../../assets/app-icon.png';
 
 const PptxImportModal = React.lazy(() =>
   import('../pptx/PptxImportModal').then((m) => ({
@@ -47,7 +48,7 @@ interface HomeDashboardProps {
   settings: AppSettings;
   mediaCount: number;
   videosCount: number;
-  onOpenProject: (id: string) => void;
+  onOpenProject: (id: string, present?: boolean) => void;
   onCreateProject: (params: {
     title: string;
     grade: string;
@@ -203,8 +204,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <PanelRightOpen className="w-4 h-4" />
             )}
           </button>
-          <div className="w-9 h-9 rounded-xl bg-slate-900 dark:bg-[#0b1220] border border-amber-500/70 flex items-center justify-center text-amber-400 font-serif text-xl font-bold shrink-0">
-            π
+          <div className="w-10 h-10 rounded-xl bg-[#0b1220] border border-amber-500/60 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+            <img
+              src={appIconUrl}
+              alt="Math Board Studio"
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
           </div>
           <span className="font-display font-extrabold text-lg tracking-tight whitespace-nowrap">
             Math Board Studio
@@ -500,8 +508,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onOpenProject(lastProject.id)}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer transition-colors"
+                  onClick={() => onOpenProject(lastProject.id, true)}
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  title="فتح الدرس فوراً بوضع عرض بوربوينت جاهز للشرح والتسجيل"
+                >
+                  <Presentation className="w-4 h-4" />
+                  <span>عرض بوربوينت وتسجيل</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenProject(lastProject.id, false)}
+                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>فتح السبورة والمتابعة</span>
@@ -622,9 +639,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         </span>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">
-                        فتح الدرس
+                    <div className="absolute inset-0 bg-slate-950/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <span className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">
+                        تحرير الشرائح
                       </span>
                     </div>
                   </button>
@@ -650,7 +667,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenProject(p.id, true)}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 text-[11px] font-extrabold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                        title="تشغيل عرض بوربوينت والتسجيل فوراً"
+                      >
+                        <Presentation className="w-3.5 h-3.5" />
+                        <span>عرض بوربوينت</span>
+                      </button>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"

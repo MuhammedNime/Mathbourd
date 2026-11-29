@@ -49,6 +49,7 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [startInPresentation, setStartInPresentation] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [videosOpen, setVideosOpen] = useState(false);
@@ -132,16 +133,20 @@ export default function App() {
     };
   }, []);
 
-  // Auto-save active project to IndexedDB
+  // Auto-save active project to IndexedDB (throttled so tablet writing stays zero-lag)
   const handleUpdateProject = useCallback((next: LessonProject) => {
     setProjects((prev) => {
+      const existing = prev.find((p) => p.id === next.id);
       const updated = prev.map((p) => (p.id === next.id ? next : p));
+      if (existing && existing.updatedAt === next.updatedAt) {
+        return updated;
+      }
       return updated.sort((a, b) => b.updatedAt - a.updatedAt);
     });
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       StudioDB.saveProject(next).catch(() => {});
-    }, 300);
+    }, 1200);
   }, []);
 
   const handleCreateProject = useCallback(
@@ -158,6 +163,7 @@ export default function App() {
       const proj = createNewProject(params);
       await StudioDB.saveProject(proj);
       setProjects((prev) => [proj, ...prev]);
+      setStartInPresentation(false);
       setActiveProjectId(proj.id);
       pushToast('تم إنشاء الدرس وحفظه محلياً', 'success');
     },
@@ -189,6 +195,7 @@ export default function App() {
       };
       await StudioDB.saveProject(proj);
       setProjects((prev) => [proj, ...prev]);
+      setStartInPresentation(false);
       setActiveProjectId(proj.id);
       pushToast(`تم استيراد ${slides.length} شريحة PowerPoint كدرس شرائح جاهز`, 'success');
     },
@@ -355,9 +362,11 @@ export default function App() {
             settings={settings}
             media={media}
             videosCount={videos.length}
+            initialPresentation={startInPresentation}
             onUpdateProject={handleUpdateProject}
             onBackHome={() => {
               StudioDB.saveProject(activeProject).catch(() => {});
+              setStartInPresentation(false);
               setActiveProjectId(null);
             }}
             onAddMedia={handleAddMedia}
@@ -375,7 +384,10 @@ export default function App() {
             settings={settings}
             mediaCount={media.length}
             videosCount={videos.length}
-            onOpenProject={(id) => setActiveProjectId(id)}
+            onOpenProject={(id, present) => {
+              setStartInPresentation(Boolean(present));
+              setActiveProjectId(id);
+            }}
             onCreateProject={handleCreateProject}
             onCreateProjectFromPptx={handleCreateProjectFromPptx}
             onDuplicateProject={handleDuplicateProject}

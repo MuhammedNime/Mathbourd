@@ -8,10 +8,13 @@ import React, {
 } from 'react';
 import katex from 'katex';
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   Calculator,
   Camera,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -25,7 +28,6 @@ import {
   FilePlus2,
   FileText,
   Film,
-  Focus,
   Grid,
   Hand,
   Highlighter,
@@ -126,6 +128,7 @@ interface BoardWorkspaceProps {
   settings: AppSettings;
   media: MediaAsset[];
   videosCount: number;
+  initialPresentation?: boolean;
   onUpdateProject: (next: LessonProject) => void;
   onBackHome: () => void;
   onAddMedia: (asset: MediaAsset) => void;
@@ -136,6 +139,10 @@ interface BoardWorkspaceProps {
   onCreateProjectFromPptx: (title: string, slides: BoardPage[]) => void;
   onToast: (text: string, tone?: 'info' | 'success' | 'error') => void;
 }
+
+const SLIDE_W = 1600;
+const SLIDE_H = 900;
+const DEFAULT_EXTEND_H = 540;
 
 interface HistorySnapshot {
   pages: BoardPage[];
@@ -226,6 +233,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   settings,
   media,
   videosCount,
+  initialPresentation = false,
   onUpdateProject,
   onBackHome,
   onAddMedia,
@@ -261,8 +269,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
 
-  // Panels & Modals
-  const [pagesPanelOpen, setPagesPanelOpen] = useState(false);
+  // Panels & Modals (PowerPoint Slide Sorter opens automatically on tablet/desktop)
+  const [pagesPanelOpen, setPagesPanelOpen] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 960
+  );
+  const [slideThumbs, setSlideThumbs] = useState<
+    Record<string, { sig: string; url: string }>
+  >({});
   const [shapesMenuOpen, setShapesMenuOpen] = useState(false);
   const [bgMenuOpen, setBgMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -289,7 +302,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   const curtainDragRef = useRef(false);
 
   // Presentation Mode & Clean Recording
-  const [presentationMode, setPresentationMode] = useState(false);
+  const [presentationMode, setPresentationMode] = useState(
+    () => Boolean(initialPresentation)
+  );
   const [hideControlsInPresent, setHideControlsInPresent] = useState(false);
   const [cleanRecordMode, setCleanRecordMode] = useState(true);
 
@@ -337,6 +352,16 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   // Live drawing/panning refs
   const activeStrokeRef = useRef<InkStroke | null>(null);
   const inkRafRef = useRef<number>(0);
+  const inkDirtyRef = useRef<boolean>(true);
+  const skipNextRedrawStrokeIdRef = useRef<string | null>(null);
+  const lastInkViewportRef = useRef<string>('');
+  const cachedDrawEnvRef = useRef<{
+    ctx: CanvasRenderingContext2D;
+    rect: DOMRect;
+    dpr: number;
+  } | null>(null);
+  const panRafRef = useRef<number>(0);
+  const pendingViewportRef = useRef<{ x: number; y: number; zoom: number } | null>(null);
   const isPanningRef = useRef(false);
   const panStartRef = useRef({ clientX: 0, clientY: 0, vx: 0, vy: 0 });
   const activePointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(new Map());
@@ -384,6 +409,8 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
   // Keep latest project & reveal state refs for thumbnail generation and recording compositor
   const projectRef = useRef(project);
   projectRef.current = project;
+  const isRecordingRef = useRef(isRecording);
+  isRecordingRef.current = isRecording;
   const stepRevealActiveRef = useRef(stepRevealActive);
   stepRevealActiveRef.current = stepRevealActive;
   const revealStepByPageRef = useRef(revealStepByPage);
@@ -412,10 +439,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     [page.id, pageMaxStep]
   );
 
-  // Snapshot thumbnail periodically on stroke/element changes
+  const currentPageExtraH = Math.max(360, page?.extraHeight ?? DEFAULT_EXTEND_H);
+
+  // Snapshot thumbnail periodically on stroke/element changes (paused while recording for zero lag)
   useEffect(() => {
+    if (isRecording) return;
     const t = setTimeout(async () => {
-      if (!page) return;
+      if (!page || isRecordingRef.current) return;
       const thumb = await renderPageToDataUrl(page, 480, 270);
       if (thumb && thumb !== projectRef.current.thumbnailDataUrl) {
         onUpdateProject({
@@ -423,9 +453,40 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           thumbnailDataUrl: thumb,
         });
       }
-    }, 1200);
+    }, 1400);
     return () => clearTimeout(t);
-  }, [page?.strokes.length, page?.elements.length, activePageIdx]);
+  }, [page?.strokes.length, page?.elements.length, activePageIdx, isRecording]);
+
+  // Lazy PowerPoint sidebar 16:9 slide thumbnails (paused while recording)
+  useEffect(() => {
+    if (!pagesPanelOpen || presentationMode || isRecording) return;
+    let alive = true;
+    const timer = window.setTimeout(async () => {
+      for (const pg of project.pages) {
+        if (!alive || isRecordingRef.current) break;
+        const sig = `${pg.background}|${pg.customBgColor || ''}|${pg.elements.length}|${pg.strokes.length}`;
+        if (slideThumbs[pg.id]?.sig === sig) continue;
+        const url = await renderPageToDataUrl(pg, 320, 180).catch(() => '');
+        if (!alive || !url) continue;
+        setSlideThumbs((prev) => ({ ...prev, [pg.id]: { sig, url } }));
+      }
+    }, 260);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [pagesPanelOpen, presentationMode, isRecording, project.pages, slideThumbs]);
+
+  // Lightweight shallow snapshot helper (avoids cloning heavy base64 images on every stroke)
+  const clonePagesShallow = useCallback(
+    (pages: BoardPage[]): BoardPage[] =>
+      pages.map((pg) => ({
+        ...pg,
+        elements: [...pg.elements],
+        strokes: [...pg.strokes],
+      })),
+    []
+  );
 
   // History helper: push snapshot before mutating pages
   const commitPages = useCallback(
@@ -440,7 +501,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         setUndoStack((prev) => [
           ...prev.slice(-39),
           {
-            pages: structuredClone(projectRef.current.pages),
+            pages: clonePagesShallow(projectRef.current.pages),
             activePageIndex: projectRef.current.activePageIndex,
           },
         ]);
@@ -457,7 +518,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         updatedAt: Date.now(),
       });
     },
-    [onUpdateProject]
+    [clonePagesShallow, onUpdateProject]
   );
 
   const handleUndo = useCallback(() => {
@@ -467,7 +528,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     setRedoStack((r) => [
       ...r,
       {
-        pages: structuredClone(projectRef.current.pages),
+        pages: clonePagesShallow(projectRef.current.pages),
         activePageIndex: projectRef.current.activePageIndex,
       },
     ]);
@@ -479,7 +540,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     });
     setSelectedIds([]);
     setSelectedStrokeId(null);
-  }, [onUpdateProject, undoStack]);
+  }, [clonePagesShallow, onUpdateProject, undoStack]);
 
   const handleRedo = useCallback(() => {
     if (redoStack.length === 0) return;
@@ -488,7 +549,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     setUndoStack((u) => [
       ...u,
       {
-        pages: structuredClone(projectRef.current.pages),
+        pages: clonePagesShallow(projectRef.current.pages),
         activePageIndex: projectRef.current.activePageIndex,
       },
     ]);
@@ -498,7 +559,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       activePageIndex: nextSnap.activePageIndex,
       updatedAt: Date.now(),
     });
-  }, [onUpdateProject, redoStack]);
+  }, [clonePagesShallow, onUpdateProject, redoStack]);
 
   const updateCurrentPage = useCallback(
     (patch: Partial<BoardPage>, recordHistory = true) => {
@@ -517,20 +578,65 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     const cv = inkCanvasRef.current;
     const wrap = viewportRef.current;
     if (!cv || !wrap || !page) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = isRecordingRef.current
+      ? Math.min(window.devicePixelRatio || 1, 1.25)
+      : Math.min(window.devicePixelRatio || 1, 2);
     const w = wrap.clientWidth;
     const h = wrap.clientHeight;
-    if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
-      cv.width = Math.floor(w * dpr);
-      cv.height = Math.floor(h * dpr);
+    const targetW = Math.floor(w * dpr);
+    const targetH = Math.floor(h * dpr);
+    const sizeMatch = cv.width === targetW && cv.height === targetH;
+    const { x, y, zoom } = project.viewport;
+    const vpSig = `${page.id}|${x}|${y}|${zoom}|${targetW}x${targetH}`;
+
+    // Skip full clear & redraw when the newly committed stroke was already drawn incrementally
+    const lastStroke = page.strokes[page.strokes.length - 1];
+    if (
+      skipNextRedrawStrokeIdRef.current &&
+      lastStroke &&
+      lastStroke.id === skipNextRedrawStrokeIdRef.current &&
+      sizeMatch &&
+      lastInkViewportRef.current === vpSig &&
+      !selectedStrokeId &&
+      !activeStrokeRef.current
+    ) {
+      skipNextRedrawStrokeIdRef.current = null;
+      const ctx = cv.getContext('2d');
+      if (ctx && lastStroke.points.length >= 2) {
+        const pts = lastStroke.points;
+        const prev = pts[pts.length - 2];
+        const curr = pts[pts.length - 1];
+        const pressure =
+          lastStroke.tool === 'highlighter' ? 1 : 0.45 + curr.p * 0.85;
+        ctx.save();
+        ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * x, dpr * y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = lastStroke.opacity;
+        ctx.strokeStyle = lastStroke.color;
+        ctx.lineWidth = lastStroke.width * pressure;
+        ctx.beginPath();
+        ctx.moveTo((prev.x + curr.x) / 2, (prev.y + curr.y) / 2);
+        ctx.lineTo(curr.x, curr.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      inkDirtyRef.current = true;
+      return;
+    }
+    skipNextRedrawStrokeIdRef.current = null;
+
+    if (!sizeMatch) {
+      cv.width = targetW;
+      cv.height = targetH;
     }
     const ctx = cv.getContext('2d');
     if (!ctx) return;
+    lastInkViewportRef.current = vpSig;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
 
-    const { x, y, zoom } = project.viewport;
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * x, dpr * y);
 
     for (const s of page.strokes) {
@@ -563,22 +669,29 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     if (activeStrokeRef.current) {
       drawStrokeOnContext(ctx, activeStrokeRef.current);
     }
+    inkDirtyRef.current = true;
   }, [page, project.viewport, selectedStrokeId]);
 
   // O(1) incremental segment draw during active pen move so tablet writing stays zero-lag even while recording
   const drawIncrementalStrokeSegment = useCallback((s: InkStroke) => {
-    const cv = inkCanvasRef.current;
-    const wrap = viewportRef.current;
-    if (!cv || !wrap || s.points.length === 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = wrap.clientWidth;
-    const h = wrap.clientHeight;
-    if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
-      redrawInkCanvas();
-      return;
+    let ctx = cachedDrawEnvRef.current?.ctx ?? null;
+    let dpr = cachedDrawEnvRef.current?.dpr ?? 1;
+    if (!ctx) {
+      const cv = inkCanvasRef.current;
+      const wrap = viewportRef.current;
+      if (!cv || !wrap || s.points.length === 0) return;
+      dpr = isRecordingRef.current
+        ? Math.min(window.devicePixelRatio || 1, 1.25)
+        : Math.min(window.devicePixelRatio || 1, 2);
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
+        redrawInkCanvas();
+        return;
+      }
+      ctx = cv.getContext('2d');
     }
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || s.points.length === 0) return;
     const { x, y, zoom } = projectRef.current.viewport;
     ctx.save();
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * x, dpr * y);
@@ -616,6 +729,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       ctx.stroke();
     }
     ctx.restore();
+    inkDirtyRef.current = true;
   }, [redrawInkCanvas]);
 
   useLayoutEffect(() => {
@@ -675,8 +789,13 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     return () => {
       if (raf) cancelAnimationFrame(raf);
       if (inkRafRef.current) cancelAnimationFrame(inkRafRef.current);
+      if (panRafRef.current) cancelAnimationFrame(panRafRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    redrawInkCanvas();
+  }, [isRecording, redrawInkCanvas]);
 
   // Coordinate conversions
   const clientToBoard = (clientX: number, clientY: number) => {
@@ -879,7 +998,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       setUndoStack((prev) => [
         ...prev.slice(-39),
         {
-          pages: structuredClone(projectRef.current.pages),
+          pages: clonePagesShallow(projectRef.current.pages),
           activePageIndex: projectRef.current.activePageIndex,
         },
       ]);
@@ -903,6 +1022,21 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       tool === 'thickPen' ||
       tool === 'highlighter'
     ) {
+      const cv = inkCanvasRef.current;
+      const wrap = viewportRef.current;
+      if (cv && wrap) {
+        const dpr = isRecordingRef.current
+          ? Math.min(window.devicePixelRatio || 1, 1.25)
+          : Math.min(window.devicePixelRatio || 1, 2);
+        const ctx = cv.getContext('2d');
+        if (ctx) {
+          cachedDrawEnvRef.current = {
+            ctx,
+            rect: wrap.getBoundingClientRect(),
+            dpr,
+          };
+        }
+      }
       const width =
         tool === 'finePen'
           ? 2
@@ -928,6 +1062,20 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       }
       safeSetPointerCapture(e.currentTarget, e.pointerId);
     }
+  };
+
+  const scheduleViewportUpdate = (nextVp: { x: number; y: number; zoom: number }) => {
+    pendingViewportRef.current = nextVp;
+    if (panRafRef.current) return;
+    panRafRef.current = requestAnimationFrame(() => {
+      panRafRef.current = 0;
+      const vp = pendingViewportRef.current;
+      if (!vp) return;
+      onUpdateProject({
+        ...projectRef.current,
+        viewport: vp,
+      });
+    });
   };
 
   const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -957,23 +1105,17 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         originX - (originX - ps.vx) * zoomRatio + (midX - ps.midX);
       const ny =
         originY - (originY - ps.vy) * zoomRatio + (midY - ps.midY);
-      onUpdateProject({
-        ...projectRef.current,
-        viewport: { x: nx, y: ny, zoom: nextZoom },
-      });
+      scheduleViewportUpdate({ x: nx, y: ny, zoom: nextZoom });
       return;
     }
 
     if (isPanningRef.current) {
       const dx = e.clientX - panStartRef.current.clientX;
       const dy = e.clientY - panStartRef.current.clientY;
-      onUpdateProject({
-        ...projectRef.current,
-        viewport: {
-          ...projectRef.current.viewport,
-          x: panStartRef.current.vx + dx,
-          y: panStartRef.current.vy + dy,
-        },
+      scheduleViewportUpdate({
+        ...projectRef.current.viewport,
+        x: panStartRef.current.vx + dx,
+        y: panStartRef.current.vy + dy,
       });
       return;
     }
@@ -990,21 +1132,39 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     }
 
     if (!activeStrokeRef.current) return;
-    const pt = clientToBoard(e.clientX, e.clientY);
 
     if (tool === 'eraser') {
+      const pt = clientToBoard(e.clientX, e.clientY);
       eraseAtPoint(pt.x, pt.y);
       return;
     }
 
+    const nativeEv = e.nativeEvent as PointerEvent & {
+      getCoalescedEvents?: () => PointerEvent[];
+    };
+    const coalesced = nativeEv.getCoalescedEvents?.();
+    const samples = coalesced && coalesced.length > 0 ? coalesced : [nativeEv];
+    const cachedRect = cachedDrawEnvRef.current?.rect ?? viewportRef.current?.getBoundingClientRect();
+    if (!cachedRect) return;
+    const { x: vx, y: vy, zoom } = projectRef.current.viewport;
     const pts = activeStrokeRef.current.points;
-    const last = pts[pts.length - 1];
-    if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 1.5) return;
-    const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.7;
-    pts.push({ x: pt.x, y: pt.y, p });
-    if (activeStrokeRef.current.opacity >= 0.99) {
-      drawIncrementalStrokeSegment(activeStrokeRef.current);
-    } else if (!inkRafRef.current) {
+    const isSolid = activeStrokeRef.current.opacity >= 0.99;
+    let added = false;
+
+    for (const evSample of samples) {
+      const bx = (evSample.clientX - cachedRect.left - vx) / zoom;
+      const by = (evSample.clientY - cachedRect.top - vy) / zoom;
+      const last = pts[pts.length - 1];
+      if (last && Math.hypot(bx - last.x, by - last.y) < 1.5) continue;
+      const p = evSample.pointerType === 'pen' && evSample.pressure > 0 ? evSample.pressure : 0.7;
+      pts.push({ x: bx, y: by, p });
+      added = true;
+      if (isSolid) {
+        drawIncrementalStrokeSegment(activeStrokeRef.current);
+      }
+    }
+
+    if (added && !isSolid && !inkRafRef.current) {
       inkRafRef.current = requestAnimationFrame(() => {
         inkRafRef.current = 0;
         redrawInkCanvas();
@@ -1017,6 +1177,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     if (activePointersRef.current.size < 2) {
       pinchStartRef.current = null;
     }
+    cachedDrawEnvRef.current = null;
     try {
       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1038,6 +1199,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     if (!finished || finished.id === 'erasing') return;
     if (finished.points.length === 0) return;
 
+    if (finished.opacity >= 0.99) {
+      skipNextRedrawStrokeIdRef.current = finished.id;
+    }
     commitPages((pages, idx) => ({
       pages: pages.map((pg, i) =>
         i === idx ? { ...pg, strokes: [...pg.strokes, finished] } : pg
@@ -1096,12 +1260,71 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     });
   };
 
-  const resetViewport = () => {
-    onUpdateProject({
-      ...project,
-      viewport: { x: 0, y: 0, zoom: 1 },
+  const fitSlideToViewport = useCallback(
+    (presentOverride?: boolean) => {
+      const wrap = viewportRef.current;
+      if (!wrap) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w < 60 || h < 60) return;
+      const isPres = presentOverride ?? presentationMode;
+      const pad = isPres ? 16 : 36;
+      const zoom = Math.max(
+        0.25,
+        Math.min(1.5, Math.min((w - pad) / SLIDE_W, (h - pad) / SLIDE_H))
+      );
+      const nx = (w - SLIDE_W * zoom) / 2;
+      const ny = (h - SLIDE_H * zoom) / 2;
+      onUpdateProject({
+        ...projectRef.current,
+        viewport: {
+          x: Math.round(nx),
+          y: Math.round(ny),
+          zoom: Number(zoom.toFixed(3)),
+        },
+      });
+    },
+    [onUpdateProject, presentationMode]
+  );
+
+  // Auto-center the 16:9 PowerPoint slide cleanly on open, slide switch, sidebar toggle, or Presentation Mode change
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      fitSlideToViewport();
     });
+    return () => cancelAnimationFrame(id);
+  }, [project.id, activePageIdx, presentationMode, pagesPanelOpen, fitSlideToViewport]);
+
+  const resetViewport = () => {
+    fitSlideToViewport();
   };
+
+  const panToDownwardExtension = useCallback(() => {
+    const wrap = viewportRef.current;
+    if (!wrap) return;
+    const zoom = projectRef.current.viewport.zoom;
+    const h = wrap.clientHeight;
+    const targetBoardY = SLIDE_H - 120;
+    const nextY = Math.round(h * 0.12 - targetBoardY * zoom);
+    onUpdateProject({
+      ...projectRef.current,
+      viewport: {
+        ...projectRef.current.viewport,
+        x: Math.round((wrap.clientWidth - SLIDE_W * zoom) / 2),
+        y: nextY,
+      },
+    });
+  }, [onUpdateProject]);
+
+  const extendBoardDownward = useCallback(
+    (delta = 450) => {
+      const nextExtra = Math.min(3600, currentPageExtraH + delta);
+      updateCurrentPage({ extraHeight: nextExtra });
+      requestAnimationFrame(() => panToDownwardExtension());
+      onToast('تم تمديد السبورة للأسفل لكتابة خطوات وحلول إضافية', 'info');
+    },
+    [currentPageExtraH, onToast, panToDownwardExtension, updateCurrentPage]
+  );
 
   const fitAllContent = () => {
     const wrap = viewportRef.current;
@@ -1525,7 +1748,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     window.addEventListener('pointerup', onUp);
   };
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts + Desktop PowerPoint Slide/Step Navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1543,6 +1766,34 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         return;
       }
       if (isTyping) return;
+
+      if (presentationMode) {
+        if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (stepRevealActive && pageMaxStep > 0 && currentRevealStep < pageMaxStep) {
+            setCurrentPageRevealStep(currentRevealStep + 1);
+          } else if (activePageIdx < projectRef.current.pages.length - 1) {
+            onUpdateProject({
+              ...projectRef.current,
+              activePageIndex: activePageIdx + 1,
+            });
+          }
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageUp' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (stepRevealActive && pageMaxStep > 0 && currentRevealStep > 0) {
+            setCurrentPageRevealStep(currentRevealStep - 1);
+          } else if (activePageIdx > 0) {
+            onUpdateProject({
+              ...projectRef.current,
+              activePageIndex: activePageIdx - 1,
+            });
+          }
+          return;
+        }
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) handleRedo();
@@ -1568,12 +1819,18 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       window.removeEventListener('keyup', onKeyUp);
     };
   }, [
+    activePageIdx,
     copySelected,
+    currentRevealStep,
     deleteSelected,
     handleRedo,
     handleUndo,
+    onUpdateProject,
+    pageMaxStep,
     pasteClipboard,
     presentationMode,
+    setCurrentPageRevealStep,
+    stepRevealActive,
   ]);
 
   // Camera Control
@@ -1822,12 +2079,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         let lastStaticKey = '';
         let lastElementsRef: BoardElement[] | null = null;
         let lastDrawTime = 0;
+        let lastOverlayKey = '';
+        inkDirtyRef.current = true;
 
         const drawFrame = (now = performance.now()) => {
           recRafRef.current = requestAnimationFrame(drawFrame);
           if (!cctx || !sctx) return;
           if (isPausedRef.current) return;
-          if (now - lastDrawTime < 41) return; // ~24fps keeps tablet stylus super responsive
+          if (now - lastDrawTime < 55) return; // ~18fps keeps stylus ultra-responsive on tablets
           lastDrawTime = now;
 
           const wrap = viewportRef.current;
@@ -1854,20 +2113,22 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             }
           }
 
-          const staticKey = `${pg.id}|${pg.background}|${pg.customBgColor || ''}|${curProj.viewport.x}|${curProj.viewport.y}|${curProj.viewport.zoom}|${activeReveal}|${pageStep}|${viewW}x${viewH}|${readyImgs}`;
+          const pgExtraH = Math.max(360, pg.extraHeight ?? DEFAULT_EXTEND_H);
+          const totalBoardH = SLIDE_H + pgExtraH;
+          const staticKey = `${pg.id}|${pg.background}|${pg.customBgColor || ''}|${pgExtraH}|${curProj.viewport.x}|${curProj.viewport.y}|${curProj.viewport.zoom}|${activeReveal}|${pageStep}|${viewW}x${viewH}|${readyImgs}`;
+          let staticChanged = false;
           if (staticKey !== lastStaticKey || pg.elements !== lastElementsRef) {
             lastStaticKey = staticKey;
             lastElementsRef = pg.elements;
+            staticChanged = true;
 
-            sctx.fillStyle =
-              pg.customBgColor ||
-              (pg.background === 'dark' ? '#0f172a' : '#ffffff');
+            // Outer desktop stage backdrop matching PowerPoint presentation deck
+            sctx.fillStyle = settings.theme === 'dark' ? '#060b16' : '#dce3ee';
             sctx.fillRect(0, 0, width, height);
 
             sctx.save();
             sctx.translate(padX, padY);
             sctx.scale(fitScale, fitScale);
-            drawGridOnCanvas(sctx, pg, viewW, viewH);
 
             const maxStepOnPage = pg.elements.reduce(
               (m, el) => Math.max(m, el.step || 0),
@@ -1877,6 +2138,29 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             sctx.save();
             sctx.translate(curProj.viewport.x, curProj.viewport.y);
             sctx.scale(curProj.viewport.zoom, curProj.viewport.zoom);
+
+            // Framed 16:9 Slide + seamless Downward Board Extension surface
+            sctx.fillStyle =
+              pg.customBgColor ||
+              (pg.background === 'dark' ? '#0f172a' : '#ffffff');
+            sctx.fillRect(0, 0, SLIDE_W, totalBoardH);
+            drawGridOnCanvas(sctx, pg, SLIDE_W, totalBoardH);
+
+            // Crisp 16:9 Slide Boundary + subtle dashed extension divider
+            sctx.save();
+            sctx.strokeStyle =
+              pg.background === 'dark'
+                ? 'rgba(245,158,11,0.35)'
+                : 'rgba(15,23,42,0.16)';
+            sctx.lineWidth = 2;
+            sctx.strokeRect(0, 0, SLIDE_W, totalBoardH);
+            sctx.setLineDash([12, 8]);
+            sctx.strokeStyle = 'rgba(245,158,11,0.45)';
+            sctx.beginPath();
+            sctx.moveTo(0, SLIDE_H);
+            sctx.lineTo(SLIDE_W, SLIDE_H);
+            sctx.stroke();
+            sctx.restore();
 
             for (const el of pg.elements) {
               if (el.hidden) continue;
@@ -1921,6 +2205,20 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             sctx.restore();
           }
 
+          const hasLaser = laserPointsRef.current.length > 0;
+          const camVid = camVideoRef.current;
+          const camCfg = cameraConfigRef.current;
+          const hasCam = Boolean(camCfg.active && camVid && camVid.readyState >= 2);
+          const overlayKey = `${curtainActiveRef.current ? curtainPercentRef.current : -1}|${hasCam ? `${camCfg.xPct}-${camCfg.yPct}-${camCfg.size}-${camCfg.shape}` : 'nocam'}`;
+          const overlayChanged = overlayKey !== lastOverlayKey;
+          lastOverlayKey = overlayKey;
+
+          // Skip GPU/CPU frame composite completely when the board is idle
+          if (!staticChanged && !inkDirtyRef.current && !hasLaser && !hasCam && !overlayChanged) {
+            return;
+          }
+          inkDirtyRef.current = false;
+
           // Fast blit of cached static slide layer
           cctx.drawImage(staticCanvas, 0, 0);
 
@@ -1934,7 +2232,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           }
           if (
             laserCv &&
-            laserPointsRef.current.length > 0 &&
+            hasLaser &&
             laserCv.width > 0 &&
             laserCv.height > 0
           ) {
@@ -1957,9 +2255,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           cctx.restore();
 
           // Composite live camera PIP onto recording video if active (safe for Chrome 55+)
-          const camVid = camVideoRef.current;
-          const camCfg = cameraConfigRef.current;
-          if (camCfg.active && camVid && camVid.readyState >= 2) {
+          if (hasCam && camVid) {
             const cw =
               camCfg.size === 'sm'
                 ? width * 0.16
@@ -2000,7 +2296,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
           }
         };
         drawFrame(performance.now());
-        videoStream = compCanvas.captureStream(24);
+        videoStream = compCanvas.captureStream(18);
       }
 
       const tracks = [...videoStream.getTracks()];
@@ -2009,18 +2305,28 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
         tracks.push(micAudioTrack);
       }
 
+      // Prioritize VP8 / H264 before VP9 — VP9 software encoding severely lags Android tablets
       const preferredTypes = [
-        'video/webm;codecs=vp9,opus',
         'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=h264,opus',
         'video/webm',
         'video/mp4',
+        'video/webm;codecs=vp9,opus',
       ];
       const mimeType =
         (typeof MediaRecorder !== 'undefined' &&
         typeof MediaRecorder.isTypeSupported === 'function'
           ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t))
           : undefined) || 'video/webm';
-      const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
+      let recorder: MediaRecorder;
+      try {
+        recorder = new MediaRecorder(new MediaStream(tracks), {
+          mimeType,
+          videoBitsPerSecond: recQuality === '1080p' ? 2_400_000 : 1_350_000,
+        });
+      } catch {
+        recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
+      }
       recChunksRef.current = [];
       recTracksRef.current = tracks;
       recElapsedRef.current = 0;
@@ -2133,23 +2439,18 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
     return page.elements.find((e) => e.id === selectedIds[0]) ?? null;
   }, [page.elements, selectedIds]);
 
-  // Background Pattern Style
-  const bgStyle: React.CSSProperties = useMemo(() => {
+  // Slide + Downward Extension Pattern Style (applied directly to the 1600px framed stage)
+  const slideBgStyle: React.CSSProperties = useMemo(() => {
     const baseColor =
       page.customBgColor || (page.background === 'dark' ? '#0f172a' : '#ffffff');
     const isDark = page.background === 'dark';
-    const { x, y, zoom } = project.viewport;
-    const step = 40 * zoom;
-    const dotStep = 32 * zoom;
-    const lineStep = 44 * zoom;
 
     if (page.background === 'grid' || page.background === 'geometry') {
       const lineCol = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
       return {
         backgroundColor: baseColor,
         backgroundImage: `linear-gradient(to right, ${lineCol} 1px, transparent 1px), linear-gradient(to bottom, ${lineCol} 1px, transparent 1px)`,
-        backgroundSize: `${step}px ${step}px`,
-        backgroundPosition: `${x}px ${y}px`,
+        backgroundSize: '40px 40px',
       };
     }
     if (page.background === 'lined') {
@@ -2157,21 +2458,20 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
       return {
         backgroundColor: baseColor,
         backgroundImage: `linear-gradient(to bottom, ${lineCol} 1px, transparent 1px)`,
-        backgroundSize: `100% ${lineStep}px`,
-        backgroundPosition: `0px ${y}px`,
+        backgroundSize: '100% 44px',
+        backgroundPosition: '0px 16px',
       };
     }
     if (page.background === 'dots') {
       const dotCol = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(15,23,42,0.2)';
       return {
         backgroundColor: baseColor,
-        backgroundImage: `radial-gradient(${dotCol} ${Math.max(1.2, 1.8 * zoom)}px, transparent 1.8px)`,
-        backgroundSize: `${dotStep}px ${dotStep}px`,
-        backgroundPosition: `${x}px ${y}px`,
+        backgroundImage: `radial-gradient(${dotCol} 1.8px, transparent 1.8px)`,
+        backgroundSize: '32px 32px',
       };
     }
     return { backgroundColor: baseColor };
-  }, [page.background, page.customBgColor, project.viewport]);
+  }, [page.background, page.customBgColor]);
 
   const toolBtn = (active: boolean) =>
     `flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -3070,11 +3370,11 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
 
       {/* Main Board Area + Optional Pages Panel */}
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        {/* Optional Pages Sidebar */}
+        {/* Desktop PowerPoint Slide Navigator Sidebar (16:9 Live Thumbnails + Reorder) */}
         {!presentationMode && pagesPanelOpen && (
-          <aside className="w-52 shrink-0 bg-white dark:bg-[#0f172a] border-l border-slate-200 dark:border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto studio-scroll z-20">
+          <aside className="w-56 shrink-0 bg-white dark:bg-[#0f172a] border-l border-slate-200 dark:border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto studio-scroll z-20">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-bold whitespace-nowrap">صفحات الدرس</span>
+              <span className="text-xs font-bold whitespace-nowrap">شرائح العرض</span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -3086,14 +3386,14 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                   }
                   className="text-[10px] px-2 py-0.5 rounded bg-sky-600/15 text-sky-500 font-bold cursor-pointer whitespace-nowrap"
                 >
-                  {project.mode === 'infinite' ? 'سبورة ممتدة' : 'وضع الصفحات'}
+                  {project.mode === 'infinite' ? 'سبورة ممتدة' : 'عرض شرائح'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPagesPanelOpen(false)}
                   className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer"
-                  title="إغلاق قائمة الصفحات"
-                  aria-label="إغلاق قائمة الصفحات"
+                  title="إغلاق شريط الشرائح"
+                  aria-label="إغلاق شريط الشرائح"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -3105,7 +3405,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               onClick={() => {
                 const nextPg = createPageFromTemplate(
                   project.template,
-                  `الصفحة ${project.pages.length + 1}`
+                  `الشريحة ${project.pages.length + 1}`
                 );
                 commitPages((pages) => ({
                   pages: [...pages, nextPg],
@@ -3115,7 +3415,7 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة صفحة</span>
+              <span>شريحة جديدة</span>
             </button>
 
             <div className="grid grid-cols-2 gap-1.5">
@@ -3159,83 +3459,138 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               </button>
             </div>
 
-            <div className="space-y-2 flex-1">
-              {project.pages.map((pg, idx) => (
-                <div
-                  key={pg.id}
-                  onClick={() =>
-                    onUpdateProject({ ...project, activePageIndex: idx })
-                  }
-                  className={`p-2.5 rounded-xl border cursor-pointer transition-colors ${
-                    idx === activePageIdx
-                      ? 'border-amber-500 bg-amber-500/10'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="truncate">{pg.title}</span>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      {idx + 1}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-400">
-                    <span>{pg.strokes.length + pg.elements.length} عنصر</span>
-                    <div
-                      className="flex items-center gap-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const clone: BoardPage = {
-                            ...structuredClone(pg),
-                            id: makeId('pg'),
-                            title: `${pg.title} (نسخة)`,
-                          };
-                          commitPages((pages) => {
-                            const next = [...pages];
-                            next.splice(idx + 1, 0, clone);
-                            return { pages: next, activePageIndex: idx + 1 };
-                          });
-                        }}
-                        className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                        title="نسخ الصفحة"
+            <div className="space-y-2.5 flex-1">
+              {project.pages.map((pg, idx) => {
+                const thumbUrl = slideThumbs[pg.id]?.url;
+                return (
+                  <div
+                    key={pg.id}
+                    onClick={() =>
+                      onUpdateProject({ ...project, activePageIndex: idx })
+                    }
+                    className={`p-2 rounded-xl border cursor-pointer transition-colors ${
+                      idx === activePageIdx
+                        ? 'border-amber-500 bg-amber-500/10 shadow-xs'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                    }`}
+                  >
+                    {/* 16:9 Live Slide Preview Thumbnail */}
+                    <div className="aspect-video w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#0b1220] relative mb-1.5">
+                      {thumbUrl ? (
+                        <img
+                          src={thumbUrl}
+                          alt={pg.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-mono">
+                          16:9
+                        </div>
+                      )}
+                      <span
+                        className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold ${
+                          idx === activePageIdx
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'bg-slate-950/75 text-white'
+                        }`}
                       >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                      {project.pages.length > 1 && (
+                        {idx + 1}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] font-bold gap-1">
+                      <span className="truncate">{pg.title}</span>
+                      <div
+                        className="flex items-center gap-0.5 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            if (idx === 0) return;
+                            commitPages((pages) => {
+                              const next = [...pages];
+                              const [moved] = next.splice(idx, 1);
+                              next.splice(idx - 1, 0, moved);
+                              return { pages: next, activePageIndex: idx - 1 };
+                            });
+                          }}
+                          className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-25 cursor-pointer"
+                          title="تحريك للأعلى"
+                        >
+                          <ChevronUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === project.pages.length - 1}
+                          onClick={() => {
+                            if (idx === project.pages.length - 1) return;
+                            commitPages((pages) => {
+                              const next = [...pages];
+                              const [moved] = next.splice(idx, 1);
+                              next.splice(idx + 1, 0, moved);
+                              return { pages: next, activePageIndex: idx + 1 };
+                            });
+                          }}
+                          className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-25 cursor-pointer"
+                          title="تحريك للأسفل"
+                        >
+                          <ChevronDown className="w-3 h-3" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
-                            commitPages((pages) => ({
-                              pages: pages.filter((_, i) => i !== idx),
-                              activePageIndex: Math.max(0, idx - 1),
-                            }));
+                            const clone: BoardPage = {
+                              ...structuredClone(pg),
+                              id: makeId('pg'),
+                              title: `${pg.title} (نسخة)`,
+                            };
+                            commitPages((pages) => {
+                              const next = [...pages];
+                              next.splice(idx + 1, 0, clone);
+                              return { pages: next, activePageIndex: idx + 1 };
+                            });
                           }}
-                          className="p-1 rounded hover:bg-red-500/20 text-red-500 cursor-pointer"
-                          title="حذف الصفحة"
+                          className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                          title="نسخ الشريحة"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Copy className="w-3 h-3" />
                         </button>
-                      )}
+                        {project.pages.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              commitPages((pages) => ({
+                                pages: pages.filter((_, i) => i !== idx),
+                                activePageIndex: Math.max(0, idx - 1),
+                              }));
+                            }}
+                            className="p-0.5 rounded hover:bg-red-500/20 text-red-500 cursor-pointer"
+                            title="حذف الشريحة"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </aside>
         )}
 
-        {/* Infinite Vector Canvas Viewport */}
+        {/* Desktop PowerPoint Framed 16:9 Stage + Downward Board Extension Viewport */}
         <div
           ref={viewportRef}
-          style={{ ...bgStyle, touchAction: 'none' }}
+          style={{ touchAction: 'none' }}
           onPointerDown={handleBoardPointerDown}
           onPointerMove={handleBoardPointerMove}
           onPointerUp={handleBoardPointerUp}
           onPointerCancel={handleBoardPointerUp}
           onWheel={handleWheel}
-          className={`flex-1 relative overflow-hidden touch-none select-none ${
+          className={`flex-1 relative overflow-hidden touch-none select-none bg-[#dce3ee] dark:bg-[#060b16] ${
             tool === 'pan'
               ? 'cursor-grab active:cursor-grabbing'
               : tool === 'pen' || tool === 'finePen' || tool === 'thickPen' || tool === 'highlighter'
@@ -3245,7 +3600,58 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               : 'cursor-default'
           }`}
         >
-          {/* Geometry Cartesian Center Axes */}
+          {/* PowerPoint 16:9 Slide Surface + Seamless Downward Extension */}
+          <div
+            style={{
+              transform: `translate(${project.viewport.x}px, ${project.viewport.y}px) scale(${project.viewport.zoom})`,
+              transformOrigin: '0 0',
+              width: SLIDE_W,
+              height: SLIDE_H + currentPageExtraH,
+              ...slideBgStyle,
+            }}
+            className="absolute top-0 left-0 pointer-events-none shadow-2xl ring-1 ring-slate-400/50 dark:ring-amber-500/35"
+          >
+            {/* Subtle slide header badge (editor only, hidden during recording/presentation) */}
+            {!presentationMode && (
+              <div className="absolute -top-7 right-0 flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 pointer-events-none">
+                <span>شريحة العرض 16:9 ({activePageIdx + 1}/{project.pages.length})</span>
+              </div>
+            )}
+
+            {/* Dashed divider between 16:9 PowerPoint Slide & Downward Extension Zone */}
+            <div
+              style={{ top: SLIDE_H }}
+              className="absolute inset-x-0 border-t-2 border-dashed border-amber-500/50 pointer-events-none"
+            >
+              {!isRecording && !(presentationMode && hideControlsInPresent) && (
+                <div className="flex items-center justify-between px-4 pt-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400/80">
+                  <span>امتداد السبورة للأسفل — مساحة إضافية للشرح والبرهان</span>
+                  <span className="font-mono tabular-nums">{currentPageExtraH}px</span>
+                </div>
+              )}
+            </div>
+
+            {/* Expand downward board height button at bottom edge */}
+            {!isRecording && !(presentationMode && hideControlsInPresent) && (
+              <div
+                style={{ top: SLIDE_H + currentPageExtraH - 44 }}
+                className="absolute inset-x-0 flex justify-center pointer-events-auto"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => extendBoardDownward(450)}
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer"
+                  title="إضافة مساحة سفلية إضافية للسبورة"
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                  <span>+ تمديد السبورة للأسفل</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Geometry Cartesian Center Axes inside 1600x900 Slide */}
           {page.background === 'geometry' && (
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
@@ -3256,19 +3662,19 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               }}
             >
               <line
-                x1={-4000}
-                y1={360}
-                x2={4000}
-                y2={360}
+                x1={60}
+                y1={450}
+                x2={1540}
+                y2={450}
                 stroke="#0284c7"
                 strokeOpacity={0.45}
                 strokeWidth={2}
               />
               <line
-                x1={640}
-                y1={-4000}
-                x2={640}
-                y2={4000}
+                x1={800}
+                y1={60}
+                x2={800}
+                y2={840}
                 stroke="#0284c7"
                 strokeOpacity={0.45}
                 strokeWidth={2}
@@ -3531,34 +3937,79 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Bottom-Right Viewport Zoom, Pan & Reset Controls */}
-          {(!presentationMode || !hideControlsInPresent) && (
-            <div className="absolute bottom-3 right-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/90 dark:bg-[#111a2e]/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs">
+          {/* Bottom-Left Quick PowerPoint Slide & Step Flipper in Presentation Mode */}
+          {presentationMode && !hideControlsInPresent && (
+            <div className="absolute bottom-3 left-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-[#111a2e]/95 text-white border border-slate-700 shadow-lg text-xs">
               <button
                 type="button"
+                disabled={activePageIdx === 0}
                 onClick={() =>
                   onUpdateProject({
                     ...project,
-                    viewport: { ...project.viewport, x: project.viewport.x + 240 },
+                    activePageIndex: activePageIdx - 1,
                   })
                 }
-                className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="تحريك السبورة لليمين"
+                className="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 font-bold cursor-pointer whitespace-nowrap"
+                title="الشريحة السابقة"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
+                <span>السابق</span>
+              </button>
+              <span className="px-2 font-mono tabular-nums font-extrabold text-amber-400">
+                {activePageIdx + 1} / {project.pages.length}
+              </span>
+              <button
+                type="button"
+                disabled={activePageIdx >= project.pages.length - 1}
+                onClick={() =>
+                  onUpdateProject({
+                    ...project,
+                    activePageIndex: activePageIdx + 1,
+                  })
+                }
+                className="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-35 text-slate-950 font-extrabold cursor-pointer whitespace-nowrap"
+                title="الشريحة التالية"
+              >
+                <span>التالي</span>
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              {stepRevealActive && pageMaxStep > 0 && currentRevealStep < pageMaxStep && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentPageRevealStep(currentRevealStep + 1)}
+                  className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold cursor-pointer whitespace-nowrap"
+                  title="إظهار الخطوة التالية"
+                >
+                  + خطوة ({currentRevealStep}/{pageMaxStep})
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Bottom-Right Viewport Zoom, Pan, Slide Fit & Downward Board Extension Controls */}
+          {(!presentationMode || !hideControlsInPresent) && (
+            <div
+              className={`absolute bottom-3 right-3 z-35 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/95 dark:bg-[#111a2e]/95 border border-slate-200 dark:border-slate-700 shadow-lg text-xs ${
+                isRecording ? '' : 'backdrop-blur-md'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={panToDownwardExtension}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 font-bold cursor-pointer whitespace-nowrap"
+                title="النزول إلى امتداد السبورة أسفل الشريحة"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">امتداد ↓</span>
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  onUpdateProject({
-                    ...project,
-                    viewport: { ...project.viewport, x: project.viewport.x - 240 },
-                  })
-                }
-                className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="تحريك السبورة لليسار"
+                onClick={() => fitSlideToViewport()}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-600/15 hover:bg-sky-600 text-sky-600 dark:text-sky-400 hover:text-white font-bold cursor-pointer whitespace-nowrap"
+                title="ملاءمة شريحة PowerPoint 16:9 في وسط الشاشة"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ArrowUp className="w-3.5 h-3.5" />
+                <span>16:9</span>
               </button>
               <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" />
               <button
@@ -3571,9 +4022,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               </button>
               <button
                 type="button"
-                onClick={resetViewport}
+                onClick={() => fitSlideToViewport()}
                 className="px-2 py-1 rounded-lg font-mono tabular-nums font-bold hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="إعادة التكبير إلى 100%"
+                title="توسيط وملاءمة الشريحة"
               >
                 {Math.round(project.viewport.zoom * 100)}%
               </button>
@@ -3585,24 +4036,15 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
-              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5" />
-              <button
-                type="button"
-                onClick={resetViewport}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="العودة إلى موضع الكتابة"
-              >
-                <Focus className="w-3.5 h-3.5 text-amber-500" />
-                <span className="hidden sm:inline">موضع البداية</span>
-              </button>
+              <span className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-0.5 hidden sm:inline" />
               <button
                 type="button"
                 onClick={fitAllContent}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                title="عرض كامل محتوى السبورة"
+                className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                title="عرض كامل محتوى السبورة والامتداد"
               >
                 <Maximize className="w-3.5 h-3.5 text-sky-500" />
-                <span className="hidden sm:inline">عرض الكل</span>
+                <span>عرض الكل</span>
               </button>
             </div>
           )}
@@ -3710,7 +4152,9 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                     ? { left: dockPos.x, top: dockPos.y }
                     : undefined
                 }
-                className={`fixed z-50 w-[224px] max-h-[92vh] overflow-y-auto studio-scroll flex flex-col gap-2 p-2.5 rounded-2xl bg-[#111a2e]/95 backdrop-blur-md text-white border border-slate-700/90 shadow-2xl text-xs ${
+                className={`fixed z-50 w-[224px] max-h-[92vh] overflow-y-auto studio-scroll flex flex-col gap-2 p-2.5 rounded-2xl bg-[#111a2e]/95 text-white border border-slate-700/90 shadow-2xl text-xs ${
+                  isRecording ? '' : 'backdrop-blur-md'
+                } ${
                   dockPos ? '' : 'left-3 top-1/2 -translate-y-1/2'
                 }`}
               >
@@ -4133,6 +4577,27 @@ export const BoardWorkspace: React.FC<BoardWorkspaceProps> = ({
                       </button>
                     </div>
                   )}
+
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      onClick={panToDownwardExtension}
+                      className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold cursor-pointer"
+                      title="النزول إلى مساحة الامتداد أسفل الشريحة"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                      <span>امتداد ↓</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fitSlideToViewport()}
+                      className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white font-bold cursor-pointer"
+                      title="العودة وتوسيط الشريحة 16:9"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                      <span>الشريحة ↑</span>
+                    </button>
+                  </div>
 
                   <button
                     type="button"

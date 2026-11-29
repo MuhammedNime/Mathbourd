@@ -429,7 +429,8 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
 export async function renderPageToDataUrl(
   page: BoardPage,
   width = 1600,
-  height = 900
+  height = 900,
+  logicalHeight = 900
 ): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -437,9 +438,17 @@ export async function renderPageToDataUrl(
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
+  const baseW = 1600;
+  const baseH = Math.max(900, logicalHeight);
+  const scaleX = width / baseW;
+  const scaleY = height / baseH;
+
+  ctx.save();
+  ctx.scale(scaleX, scaleY);
+
   ctx.fillStyle = getPageBgHex(page);
-  ctx.fillRect(0, 0, width, height);
-  drawGridOnCanvas(ctx, page, width, height);
+  ctx.fillRect(0, 0, baseW, baseH);
+  drawGridOnCanvas(ctx, page, baseW, baseH);
 
   for (const el of page.elements) {
     if (el.hidden) continue;
@@ -466,6 +475,7 @@ export async function renderPageToDataUrl(
     drawStrokeOnContext(ctx, stroke);
   }
 
+  ctx.restore();
   return canvas.toDataURL('image/png');
 }
 
@@ -473,7 +483,21 @@ export async function downloadPagePng(
   page: BoardPage,
   fileName: string
 ): Promise<SaveBlobResult> {
-  const url = await renderPageToDataUrl(page, 1920, 1080);
+  let maxY = 900;
+  for (const el of page.elements) {
+    if (!el.hidden) maxY = Math.max(maxY, el.y + el.height + 40);
+  }
+  for (const s of page.strokes) {
+    if (!s.hidden) {
+      for (const p of s.points) {
+        maxY = Math.max(maxY, p.y + 40);
+      }
+    }
+  }
+  const logicalH = maxY > 920 ? Math.min(3600, Math.ceil(maxY)) : 900;
+  const outW = 1920;
+  const outH = Math.round((logicalH / 1600) * outW);
+  const url = await renderPageToDataUrl(page, outW, outH, logicalH);
   const res = await fetch(url);
   const blob = await res.blob();
   const safeName = (fileName || 'math_board').replace(
