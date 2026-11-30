@@ -22,7 +22,7 @@
   function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
   function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
   function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-  System.register(["./index-legacy-D8iO1qqU.js"], function (_export, _context) {
+  System.register(["./index-legacy-CeaKHFDn.js"], function (_export, _context) {
     "use strict";
 
     var _objectSpread2, drawEquationElementOnContext, saveBlobSmart, drawGeometryElementOnContext, __commonJSMin, computePageBounds, decodeHtmlEntities, drawStrokeOnContext, __vitePreload, __toESM, __require, makeId, require_jszip_min, import_jszip_min, EMU, ONEPT, CRLF, LAYOUT_IDX_SERIES_BASE, REGEX_HEX_COLOR, LINEH_MODIFIER, DEF_BULLET_MARGIN, DEF_CELL_BORDER, DEF_CELL_MARGIN_IN, DEF_CHART_BORDER, DEF_CHART_GRIDLINE, DEF_FONT_COLOR, DEF_FONT_SIZE, DEF_FONT_TITLE_SIZE, DEF_PRES_LAYOUT, DEF_PRES_LAYOUT_NAME, DEF_SHAPE_LINE_COLOR, DEF_SHAPE_SHADOW, DEF_SLIDE_MARGIN_IN, DEF_TEXT_SHADOW, DEF_TEXT_GLOW, AXIS_ID_VALUE_PRIMARY, AXIS_ID_VALUE_SECONDARY, AXIS_ID_CATEGORY_PRIMARY, AXIS_ID_CATEGORY_SECONDARY, AXIS_ID_SERIES_PRIMARY, LETTERS, BARCHART_COLORS, PIECHART_COLORS, TEXT_HALIGN, TEXT_VALIGN, SLDNUMFLDID, OutputType, ChartType, ShapeType, SchemeColor, AlignH, AlignV, SHAPE_TYPE, CHART_TYPE, SCHEME_COLOR_NAMES, MASTER_OBJECTS, SLIDE_OBJECT_TYPES, PLACEHOLDER_TYPES, BULLET_TYPES, IMG_BROKEN, IMG_PLAYBTN, _chartCounter, Slide, ImageSizingXml, VERSION, PptxGenJS, BOARD_W, BOARD_H;
@@ -2971,7 +2971,7 @@
               case 0:
                 _context3.n = 1;
                 return __vitePreload(function () {
-                  return _context.import("./__vite-browser-external-legacy-PB3wLc5h.js").then(function (m) {
+                  return _context.import("./__vite-browser-external-legacy-0DGDhezf.js").then(function (m) {
                     return /* @__PURE__ */__toESM(m.default);
                   });
                 }, void 0);
@@ -2980,7 +2980,7 @@
                 fs = _yield$__vitePreload.default;
                 _context3.n = 2;
                 return __vitePreload(function () {
-                  return _context.import("./__vite-browser-external-legacy-PB3wLc5h.js").then(function (m) {
+                  return _context.import("./__vite-browser-external-legacy-0DGDhezf.js").then(function (m) {
                     return /* @__PURE__ */__toESM(m.default);
                   });
                 }, void 0);
@@ -10181,7 +10181,7 @@
                       }
                       _context12.n = 2;
                       return __vitePreload(function () {
-                        return _context.import("./__vite-browser-external-legacy-PB3wLc5h.js").then(function (m) {
+                        return _context.import("./__vite-browser-external-legacy-0DGDhezf.js").then(function (m) {
                           return /* @__PURE__ */__toESM(m.default);
                         });
                       }, void 0);

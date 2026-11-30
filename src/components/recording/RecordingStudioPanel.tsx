@@ -89,10 +89,12 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
   const canDisplayMedia =
     typeof navigator !== 'undefined' &&
     Boolean(navigator.mediaDevices?.getDisplayMedia);
+  const canRecordVideo = typeof MediaRecorder !== 'undefined';
 
   return (
     <div
       dir="rtl"
+      onPointerDown={(e) => e.stopPropagation()}
       className="fixed bottom-4 left-4 z-[60] w-[348px] max-w-[94vw] max-h-[86vh] overflow-y-auto studio-scroll rounded-2xl bg-white/95 dark:bg-[#111a2e]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100 space-y-3.5"
     >
       {/* Header */}
@@ -118,6 +120,12 @@ export const RecordingStudioPanel: React.FC<RecordingStudioPanelProps> = ({
           <X className="w-4 h-4" />
         </button>
       </div>
+
+      {!canRecordVideo && (
+        <div className="rounded-xl bg-red-500/15 border border-red-500/40 px-3 py-2 text-[11px] font-bold text-red-600 dark:text-red-300">
+          هذا المتصفح لا يدعم تسجيل الفيديو المباشر (MediaRecorder). استخدم متصفح Chrome حديثاً أو تطبيق الأندرويد.
+        </div>
+      )}
 
       {/* Live Timer & State */}
       <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#0b1220] border border-slate-200 dark:border-slate-800">

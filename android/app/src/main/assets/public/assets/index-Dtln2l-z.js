@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PptxImportModal-DEUp_Nnm.js","assets/loader-circle-vbhYDaDR.js","assets/type-BDuzP8WM.js","assets/pptxEngine-Cq9IwvhX.js","assets/BoardWorkspace-DaHv8XTb.js","assets/MediaLibraryModal-DXwibsYm.js","assets/VideosLibraryModal-Bv7eZ7sl.js"])))=>i.map(i=>d[i]);
-import "data:text/javascript,\"assets/index-_MZEJz_k.js\";if(!import.meta.resolve)throw Error(\"import.meta.resolve not supported\")";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PptxImportModal-B2nWWlss.js","assets/loader-circle-BHLbHJwb.js","assets/type-BTJivJdj.js","assets/pptxEngine-B6sKyrou.js","assets/BoardWorkspace-DsDLGLDj.js","assets/MediaLibraryModal-CNUouOkP.js","assets/VideosLibraryModal-CfmvS1YC.js"])))=>i.map(i=>d[i]);
+import "data:text/javascript,\"assets/index-Dtln2l-z.js\";if(!import.meta.resolve)throw Error(\"import.meta.resolve not supported\")";
 export function __vite_legacy_guard() {
 	import.meta.url;
 	import("_").catch(() => 1);
@@ -12917,7 +12917,7 @@ async function exportProjectPdf(project, options) {
 	var _project$pages$projec;
 	const pagesToExport = options.scope === "current" ? [(_project$pages$projec = project.pages[project.activePageIndex]) !== null && _project$pages$projec !== void 0 ? _project$pages$projec : project.pages[0]] : project.pages;
 	const { jsPDF } = await __vitePreload(async () => {
-		const { jsPDF } = await import("./jspdf.es.min-CB9mlrO7.js");
+		const { jsPDF } = await import("./jspdf.es.min-CxLAfX7C.js");
 		return { jsPDF };
 	}, []);
 	const is16x9 = options.format === "16x9";
@@ -14797,7 +14797,7 @@ var PWAInstallButton = () => {
 // src/assets/app-icon.png
 var app_icon_default = "/assets/app-icon-Chl2xvj9.png";
 // src/components/home/HomeDashboard.tsx
-var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-DEUp_Nnm.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([0,1,2,3])));
+var PptxImportModal = import_react.lazy(() => __vitePreload(() => import("./PptxImportModal-B2nWWlss.js").then((m) => ({ default: m.PptxImportModal })), __vite__mapDeps([0,1,2,3])));
 var FOLDER_COLORS = [
 	"#0284c7",
 	"#d97706",
@@ -15476,7 +15476,7 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 															type: "button",
 															onClick: async () => {
 																const { exportProjectPptx } = await __vitePreload(async () => {
-																	const { exportProjectPptx } = await import("./pptxEngine-Cq9IwvhX.js");
+																	const { exportProjectPptx } = await import("./pptxEngine-B6sKyrou.js");
 																	return { exportProjectPptx };
 																}, []);
 																await exportProjectPptx(p, { scope: "all" });
@@ -15560,7 +15560,7 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 												type: "button",
 												onClick: async () => {
 													const { exportProjectPptx } = await __vitePreload(async () => {
-														const { exportProjectPptx } = await import("./pptxEngine-Cq9IwvhX.js");
+														const { exportProjectPptx } = await import("./pptxEngine-B6sKyrou.js");
 														return { exportProjectPptx };
 													}, []);
 													await exportProjectPptx(p, { scope: "all" });
@@ -15924,10 +15924,10 @@ var HomeDashboard = ({ projects, folders, settings, mediaCount, videosCount, onO
 	});
 };
 // src/App.tsx
-var BoardWorkspace = import_react.lazy(() => __vitePreload(() => import("./BoardWorkspace-DaHv8XTb.js").then((m) => ({ default: m.BoardWorkspace })), __vite__mapDeps([4,5,2])));
-var SettingsModal = import_react.lazy(() => __vitePreload(() => import("./SettingsModal-BUOIyOTI.js").then((m) => ({ default: m.SettingsModal })), []));
-var MediaLibraryModal = import_react.lazy(() => __vitePreload(() => import("./MediaLibraryModal-DXwibsYm.js").then((m) => ({ default: m.MediaLibraryModal })), []));
-var VideosLibraryModal = import_react.lazy(() => __vitePreload(() => import("./VideosLibraryModal-Bv7eZ7sl.js").then((m) => ({ default: m.VideosLibraryModal })), __vite__mapDeps([6,1])));
+var BoardWorkspace = import_react.lazy(() => __vitePreload(() => import("./BoardWorkspace-DsDLGLDj.js").then((m) => ({ default: m.BoardWorkspace })), __vite__mapDeps([4,5,2])));
+var SettingsModal = import_react.lazy(() => __vitePreload(() => import("./SettingsModal-D28VUJ35.js").then((m) => ({ default: m.SettingsModal })), []));
+var MediaLibraryModal = import_react.lazy(() => __vitePreload(() => import("./MediaLibraryModal-CNUouOkP.js").then((m) => ({ default: m.MediaLibraryModal })), []));
+var VideosLibraryModal = import_react.lazy(() => __vitePreload(() => import("./VideosLibraryModal-CfmvS1YC.js").then((m) => ({ default: m.VideosLibraryModal })), __vite__mapDeps([6,1])));
 function App() {
 	var _projects$find;
 	const [ready, setReady] = (0, import_react.useState)(false);

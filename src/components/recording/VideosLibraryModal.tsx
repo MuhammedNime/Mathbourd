@@ -132,7 +132,7 @@ export const VideosLibraryModal: React.FC<VideosLibraryModalProps> = ({
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div

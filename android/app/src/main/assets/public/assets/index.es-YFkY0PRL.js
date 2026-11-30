@@ -1,5 +1,5 @@
-import { J as __commonJSMin, X as __toESM } from "./index-_MZEJz_k.js";
-import { t as _typeof$1 } from "./jspdf.es.min-CB9mlrO7.js";
+import { J as __commonJSMin, X as __toESM } from "./index-Dtln2l-z.js";
+import { t as _typeof$1 } from "./jspdf.es.min-CxLAfX7C.js";
 // node_modules/core-js/internals/global-this.js
 var require_global_this = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
 	var check = function(it) {

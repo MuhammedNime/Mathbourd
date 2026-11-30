@@ -91,14 +91,13 @@ public class MainActivity extends BridgeActivity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == MEDIA_REQ_CODE && getBridge() != null && getBridge().getWebView() != null) {
-            boolean hasCam = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            final boolean hasCam = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                     == PackageManager.PERMISSION_GRANTED;
-            boolean hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            final boolean hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                     == PackageManager.PERMISSION_GRANTED;
-            final boolean granted = hasCam && hasMic;
             WebView webView = getBridge().getWebView();
             webView.post(() -> webView.evaluateJavascript(
-                    "window.__mbsOnAndroidMediaPerm && window.__mbsOnAndroidMediaPerm(" + granted + ");",
+                    "window.__mbsOnAndroidMediaPerm && window.__mbsOnAndroidMediaPerm({cam:" + hasCam + ",mic:" + hasMic + "});",
                     null
             ));
         }
@@ -108,24 +107,38 @@ public class MainActivity extends BridgeActivity {
         private final Map<String, File> pendingFiles = new ConcurrentHashMap<>();
 
         @JavascriptInterface
-        public boolean hasMediaPermissions() {
+        public boolean hasCameraPermission() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
-            boolean hasCam = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+            return ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
                     == PackageManager.PERMISSION_GRANTED;
-            boolean hasMic = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+        }
+
+        @JavascriptInterface
+        public boolean hasAudioPermission() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+            return ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
                     == PackageManager.PERMISSION_GRANTED;
-            return hasCam && hasMic;
+        }
+
+        @JavascriptInterface
+        public boolean hasMediaPermissions() {
+            return hasCameraPermission() && hasAudioPermission();
         }
 
         @JavascriptInterface
         public boolean ensureMediaPermissions() {
+            return ensureMediaPermissionsFor(true, true);
+        }
+
+        @JavascriptInterface
+        public boolean ensureMediaPermissionsFor(boolean needCamera, boolean needAudio) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
             List<String> needed = new ArrayList<>();
-            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+            if (needCamera && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
                     != PackageManager.PERMISSION_GRANTED) {
                 needed.add(Manifest.permission.CAMERA);
             }
-            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+            if (needAudio && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
                     != PackageManager.PERMISSION_GRANTED) {
                 needed.add(Manifest.permission.RECORD_AUDIO);
             }

@@ -1,5 +1,5 @@
-import { C as Check, G as saveBlobSmart, K as shareBlobSmart, X as __toESM, a as Trash2, b as Download, l as Share2, n as X, p as Pencil, q as require_react, t as require_jsx_runtime, y as Film } from "./index-_MZEJz_k.js";
-import { t as LoaderCircle } from "./loader-circle-vbhYDaDR.js";
+import { C as Check, G as saveBlobSmart, K as shareBlobSmart, X as __toESM, a as Trash2, b as Download, l as Share2, n as X, p as Pencil, q as require_react, t as require_jsx_runtime, y as Film } from "./index-Dtln2l-z.js";
+import { t as LoaderCircle } from "./loader-circle-BHLbHJwb.js";
 // src/components/recording/VideosLibraryModal.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -67,7 +67,7 @@ var VideosLibraryModal = ({ videos, onRenameVideo, onDeleteVideo, onToast, onClo
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		dir: "rtl",
-		className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4",
+		className: "fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4",
 		onClick: onClose,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100",
